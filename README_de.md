@@ -23,6 +23,23 @@ Dienste. Weitere Diagramme und Quellen: [docs/architecture/README_de.md](docs/ar
 
 ## Installation
 
+### Fertige Programme für macOS
+
+Für Apple Silicon ab macOS 14 enthält das Release die fertigen Programme:
+
+```sh
+curl -LO https://github.com/Zheng-Bote/lm-tools/releases/download/v0.1.0/lm-tools-v0.1.0-macos-arm64.tar.gz
+tar xzf lm-tools-v0.1.0-macos-arm64.tar.gz
+mkdir -p ~/.local/bin
+cp lm-tools-v0.1.0-macos-arm64/bin/* ~/.local/bin/
+```
+
+Die Programme sind nicht mit einem Apple-Zertifikat signiert. Wer das Archiv mit dem Browser
+lädt, bei dem sperrt macOS sie; `xattr -d com.apple.quarantine ~/.local/bin/lm-*` hebt die Sperre
+auf. Prüfsummen und SBOMs hängen am [Release](https://github.com/Zheng-Bote/lm-tools/releases).
+
+### Aus dem Quellcode
+
 ```sh
 for tool in lm-text lm-log lm-db lm-git lm-models lm-route lm-web; do
   cargo install --locked --root ~/.local --path crates/$tool
@@ -65,7 +82,7 @@ Anleitungen je Werkzeug: [How-to Guides](docs/README_de.md#how-to-guides). Die A
 
 ## Bekannte Grenzen
 
-- Geprüft wurde nur auf Apple Silicon (M5 Max, 64 GB) mit Qwen3-8B Q4_K_M. Linux ist
+- Geprüft wurde nur auf Apple Silicon (M5 Max, 64 GB, macOS 27) mit Qwen3-8B Q4_K_M. Linux ist
   noch nie gebaut oder getestet worden.
 - `lm-git` wurde mit GitHub nur gegen einen Ersatz für `gh` getestet.
 - PostgreSQL für `lm-db` und Multi-GPU sind zurückgestellt.

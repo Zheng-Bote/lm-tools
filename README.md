@@ -23,6 +23,23 @@ services. More diagrams and sources: [docs/architecture/README.md](docs/architec
 
 ## Installation
 
+### Prebuilt programs for macOS
+
+For Apple Silicon with macOS 14 or later, the release contains the finished programs:
+
+```sh
+curl -LO https://github.com/Zheng-Bote/lm-tools/releases/download/v0.1.0/lm-tools-v0.1.0-macos-arm64.tar.gz
+tar xzf lm-tools-v0.1.0-macos-arm64.tar.gz
+mkdir -p ~/.local/bin
+cp lm-tools-v0.1.0-macos-arm64/bin/* ~/.local/bin/
+```
+
+The programs are not signed with an Apple certificate. If you download the archive with a
+browser, macOS blocks them; `xattr -d com.apple.quarantine ~/.local/bin/lm-*` removes the block.
+Checksums and SBOMs are attached to the [release](https://github.com/Zheng-Bote/lm-tools/releases).
+
+### From source
+
 ```sh
 for tool in lm-text lm-log lm-db lm-git lm-models lm-route lm-web; do
   cargo install --locked --root ~/.local --path crates/$tool
@@ -65,7 +82,7 @@ Guides per tool: [How-to Guides](docs/README.md#how-to-guides). Output with
 
 ## Known Limitations
 
-- Verified only on Apple Silicon (M5 Max, 64 GB) with Qwen3-8B Q4_K_M. Linux has
+- Verified only on Apple Silicon (M5 Max, 64 GB, macOS 27) with Qwen3-8B Q4_K_M. Linux has
   never been built or tested.
 - `lm-git` with GitHub was tested only against a stand-in for `gh`.
 - PostgreSQL for `lm-db` and multi-GPU are deferred.

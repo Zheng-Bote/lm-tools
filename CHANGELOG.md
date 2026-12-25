@@ -26,6 +26,8 @@ First release.
   Markdown, HTTP path and Chromium path with local checking proxy.
 - Documentation in English (`<name>.md`) and German (`<name>_de.md`).
 - `NOTICE` with copyright and origin.
+- Prebuilt programs for macOS (Apple Silicon) with license texts, SBOMs, and checksums, built by
+  `scripts/release/macos.sh`.
 - Security checks in GitHub Actions (Trivy, OSV Scanner, `cargo-audit`,
   `cargo-deny`) and the `release-sbom` workflow for CycloneDX and SPDX SBOMs.
 

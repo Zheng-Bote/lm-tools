@@ -6,6 +6,7 @@ accepted = [
 targets = ["aarch64-apple-darwin"]
 ignore-dev-dependencies = true
 ignore-build-dependencies = true
+private = { ignore = true }
 
 [cssparser]
 accepted = ["MPL-2.0"]

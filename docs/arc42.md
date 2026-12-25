@@ -205,6 +205,10 @@ seven programs are built from the workspace and installed to `~/.local/bin` (or
 another `cargo install --root`). There is no database migration and no
 deployment process.
 
+For macOS on Apple Silicon, `scripts/release/macos.sh` builds the release files locally from the
+last commit: the programs with license texts, one SBOM per program (CycloneDX and SPDX), and
+checksums. The programs carry only an ad-hoc signature and are not notarized by Apple.
+
 Runtime data is on the local machine:
 
 - the model directory from `--models-dir` or `LM_MODELS_DIR` with GGUF files;
