@@ -1,4 +1,4 @@
-# rust-tools
+# lm-tools
 
 CLI-Werkzeuge in Rust, die mit lokalen Sprachmodellen arbeiten. Primär für macOS
 (Apple Silicon, Metal), sekundär für Linux (CPU, noch nicht getestet). Deutsch und Englisch.
