@@ -2,3 +2,12 @@
 /models
 *.gguf
 .DS_Store
+.sbom/
+
+# Agenten-Dateien, nur lokal
+.agents/
+.claude/
+.doc-gate.json
+.gemini/
+.mcp.json
+.opencode/
