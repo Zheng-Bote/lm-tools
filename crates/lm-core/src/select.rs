@@ -43,7 +43,8 @@ pub enum SelectError {
     NoMatch { found: usize, recommended: String },
 }
 
-/// Sucht rekursiv nach GGUF-Modellen. Projektoren und Folgeteile werden übersprungen.
+/// Sucht rekursiv nach GGUF-Modellen. Projektoren, Folgeteile und
+/// unvollständige geteilte Modelle werden übersprungen.
 pub fn scan(dir: &Path) -> Result<Vec<ModelFile>, SelectError> {
     let mut paths = Vec::new();
     // Nur das angegebene Verzeichnis muss lesbar sein, einzelne Unterordner nicht.
@@ -61,11 +62,13 @@ pub fn scan(dir: &Path) -> Result<Vec<ModelFile>, SelectError> {
                 .file_name()
                 .map(|n| n.to_string_lossy().to_lowercase())
                 .unwrap_or_default();
-            !name.starts_with("mmproj") && split_part(&name).is_none_or(|(_, part)| part == 1)
+            !name.contains("mmproj") && split_part(&name).is_none_or(|split| split.part == 1)
         })
-        .map(|(path, size)| ModelFile {
-            path: path.clone(),
-            size: total_size(path, *size, &paths),
+        .filter_map(|(path, size)| {
+            Some(ModelFile {
+                path: path.clone(),
+                size: total_size(path, *size, &paths)?,
+            })
         })
         .collect())
 }
@@ -91,27 +94,50 @@ fn collect(entries: fs::ReadDir, depth: usize, found: &mut Vec<(PathBuf, u64)>) 
     }
 }
 
-/// Zerlegt `name-00001-of-00003.gguf` in Stamm und Nummer des Teils.
-fn split_part(name: &str) -> Option<(&str, u32)> {
+struct SplitPart {
+    base: String,
+    part: u32,
+    total: u32,
+}
+
+/// Zerlegt `name-00001-of-00003.gguf` in Stamm, Nummer des Teils und Anzahl.
+fn split_part(name: &str) -> Option<SplitPart> {
     let stem = name.strip_suffix(".gguf")?;
     let (rest, total) = stem.rsplit_once("-of-")?;
     let (base, part) = rest.rsplit_once('-')?;
-    total.parse::<u32>().ok()?;
-    Some((base, part.parse().ok()?))
+    Some(SplitPart {
+        base: base.to_owned(),
+        part: part.parse().ok()?,
+        total: total.parse().ok()?,
+    })
 }
 
-fn total_size(path: &Path, own: u64, all: &[(PathBuf, u64)]) -> u64 {
-    let base_of = |p: &Path| {
-        let name = p.file_name()?.to_string_lossy().to_lowercase();
-        split_part(&name).map(|(base, _)| base.to_owned())
+/// Größe samt aller Teile; `None`, wenn Teile fehlen.
+fn total_size(path: &Path, own: u64, all: &[(PathBuf, u64)]) -> Option<u64> {
+    let parse = |p: &Path| split_part(&p.file_name()?.to_string_lossy().to_lowercase());
+    let Some(first) = parse(path) else {
+        return Some(own);
     };
-    let Some(base) = base_of(path) else {
-        return own;
-    };
-    all.iter()
-        .filter(|(p, _)| p.parent() == path.parent() && base_of(p).as_ref() == Some(&base))
-        .map(|(_, size)| size)
+    (1..=first.total)
+        .map(|part| {
+            all.iter()
+                .find(|(p, _)| {
+                    p.parent() == path.parent()
+                        && parse(p).is_some_and(|other| {
+                            other.part == part
+                                && other.total == first.total
+                                && other.base == first.base
+                        })
+                })
+                .map(|(_, size)| *size)
+        })
         .sum()
+}
+
+/// Ob die Datei das Chat-Modell ist, nicht etwa die Base-Variante ohne Chat-Vorlage.
+fn is_variant_of(name: &str, pattern: &str) -> bool {
+    name.split_once(pattern)
+        .is_some_and(|(_, rest)| !rest.contains("base"))
 }
 
 /// Kleinere Zahl = bevorzugte Quantisierung. Metal hat Luft für Qualität, die CPU braucht Tempo.
@@ -140,7 +166,7 @@ pub fn select(
         let kv_bytes = entry.kv_kib_per_token * 1024 * u64::from(context_tokens);
         let best = files
             .iter()
-            .filter(|file| file.file_name().contains(&entry.pattern))
+            .filter(|file| is_variant_of(&file.file_name(), &entry.pattern))
             .filter(|file| file.size + kv_bytes <= budget)
             .min_by_key(|file| quantization_rank(&file.file_name(), hardware.accelerator));
         if let Some(model) = best {
@@ -280,6 +306,31 @@ mod tests {
                 ("single.gguf".to_owned(), 5)
             ]
         );
+    }
+
+    #[test]
+    fn scan_skips_incomplete_split_models() {
+        let dir = tempfile::tempdir().unwrap();
+        for name in [
+            "a-00001-of-00003.gguf",
+            "a-00003-of-00003.gguf",
+            "a-00001-of-00002.gguf",
+            "a-00002-of-00002.gguf",
+            "Qwen3-8B-mmproj-F16.gguf",
+        ] {
+            fs::write(dir.path().join(name), "xy").unwrap();
+        }
+        let found = scan(dir.path()).unwrap();
+        assert_eq!(found.len(), 1);
+        assert_eq!(found[0].file_name(), "a-00001-of-00002.gguf");
+        assert_eq!(found[0].size, 4);
+    }
+
+    #[test]
+    fn base_models_are_not_selected() {
+        let files = vec![file("Qwen3-8B-Base-Q8_0.gguf", 5_000)];
+        let hw = hardware(Accelerator::Metal, 64);
+        assert!(select(&files, &catalog(), &hw, CTX).is_err());
     }
 
     #[test]

@@ -7,23 +7,39 @@ pub mod translate;
 
 use lm_core::engine::{EngineError, Generator};
 
-/// Reserve für Anweisungen und Chat-Vorlage.
-const PROMPT_RESERVE: usize = 512;
+/// Reserve für Chat-Vorlage, Schlussanweisung und Ungenauigkeit beim Zählen.
+const TEMPLATE_RESERVE: usize = 256;
+/// Darunter lohnt sich kein Aufruf mehr.
+const MIN_INPUT: usize = 128;
 
 #[derive(Debug, thiserror::Error)]
 pub enum TaskError {
     #[error(transparent)]
     Engine(#[from] EngineError),
+    #[error("der Kontext des Modells ist mit {0} Tokens zu klein für diese Aufgabe")]
+    ContextTooSmall(usize),
     #[error("das Modell lieferte kein gültiges Ergebnis: {0}")]
     InvalidOutput(String),
 }
 
-/// Platz für Eingabetext, wenn `output` Tokens für die Antwort frei bleiben sollen.
-fn input_budget(generator: &dyn Generator, output: usize) -> usize {
+/// Platz für Text und Antwort neben den Anweisungen in `system`.
+fn available(generator: &dyn Generator, system: &str) -> usize {
     generator
         .context_size()
-        .saturating_sub(PROMPT_RESERVE + output)
-        .max(1)
+        .saturating_sub(TEMPLATE_RESERVE + generator.count_tokens(system))
+}
+
+/// Platz für Eingabetext, wenn `output` Tokens für die Antwort frei bleiben sollen.
+fn input_budget(
+    generator: &dyn Generator,
+    system: &str,
+    output: usize,
+) -> Result<usize, TaskError> {
+    let budget = available(generator, system).saturating_sub(output);
+    if budget < MIN_INPUT {
+        return Err(TaskError::ContextTooSmall(generator.context_size()));
+    }
+    Ok(budget)
 }
 
 #[cfg(test)]
@@ -53,7 +69,8 @@ pub mod fake {
 
     impl Generator for Fake {
         fn generate(&self, request: &Request<'_>) -> Result<String, EngineError> {
-            assert!(self.count_tokens(request.user) + request.max_tokens <= self.context);
+            let prompt = self.count_tokens(request.system) + self.count_tokens(request.user);
+            assert!(prompt + request.max_tokens <= self.context);
             self.seen.borrow_mut().push(request.user.to_owned());
             Ok((self.reply)(request))
         }

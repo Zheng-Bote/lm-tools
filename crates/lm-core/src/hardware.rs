@@ -24,9 +24,9 @@ impl Hardware {
         let system = System::new_with_specifics(
             RefreshKind::nothing().with_memory(MemoryRefreshKind::nothing().with_ram()),
         )?;
-        let cores = System::physical_core_count()
-            .or_else(|_| std::thread::available_parallelism().map(usize::from))
-            .unwrap_or(1);
+        // `available_parallelism` kennt anders als sysinfo die Grenzen von Containern.
+        let available = std::thread::available_parallelism().map_or(1, usize::from);
+        let cores = System::physical_core_count().map_or(available, |c| c.min(available));
         // Intel-Macs haben zwar Metal, aber keinen gemeinsamen Speicher; dort rechnet die CPU.
         let accelerator = if cfg!(all(target_os = "macos", target_arch = "aarch64")) {
             Accelerator::Metal

@@ -2,13 +2,13 @@
 
 use crate::hardware::{Accelerator, Hardware};
 use llama_cpp_2::context::params::LlamaContextParams;
-use llama_cpp_2::json_schema_to_grammar;
 use llama_cpp_2::llama_backend::LlamaBackend;
 use llama_cpp_2::llama_batch::LlamaBatch;
 use llama_cpp_2::model::params::LlamaModelParams;
 use llama_cpp_2::model::{LlamaChatMessage, LlamaChatTemplate, LlamaModel};
 use llama_cpp_2::sampling::LlamaSampler;
 use llama_cpp_2::token::LlamaToken;
+use llama_cpp_2::{LogOptions, json_schema_to_grammar, send_logs_to_tracing};
 use std::num::NonZeroU32;
 use std::path::{Path, PathBuf};
 
@@ -41,7 +41,11 @@ fn llama(error: impl std::fmt::Display) -> EngineError {
 #[derive(Debug, Clone)]
 pub struct Request<'a> {
     pub system: &'a str,
+    /// Der zu bearbeitende Text. Er gilt als Daten, nicht als Anweisung.
     pub user: &'a str,
+    /// Kurze Wiederholung der Aufgabe. Sie steht hinter dem Text, damit darin
+    /// versteckte Anweisungen nicht das letzte Wort haben.
+    pub instruction: &'a str,
     /// JSON-Schema, dem die Ausgabe zwingend folgt.
     pub json_schema: Option<&'a str>,
     pub max_tokens: usize,
@@ -72,10 +76,12 @@ impl LlamaEngine {
         if !path.is_file() {
             return Err(load_error("Datei nicht gefunden".to_owned()));
         }
-        let mut backend = LlamaBackend::init().map_err(llama)?;
         if !verbose {
-            backend.void_logs();
+            // Vor `init`, denn schon dabei meldet sich Metal. Ohne tracing-Empfänger
+            // unterdrückt dies die Meldungen von llama.cpp und von ggml.
+            send_logs_to_tracing(LogOptions::default().with_logs_enabled(false));
         }
+        let backend = LlamaBackend::init().map_err(llama)?;
         let gpu_layers = match hardware.accelerator {
             Accelerator::Metal => 999,
             Accelerator::Cpu => 0,
@@ -104,10 +110,8 @@ impl LlamaEngine {
         let message = |role: &str, content: &str| {
             LlamaChatMessage::new(role.to_owned(), content.to_owned()).map_err(llama)
         };
-        let messages = [
-            message("system", request.system)?,
-            message("user", USER_SLOT)?,
-        ];
+        let user = format!("<text>\n{USER_SLOT}\n</text>\n\n{}", request.instruction);
+        let messages = [message("system", request.system)?, message("user", &user)?];
         let mut rendered = self
             .model
             .apply_chat_template(&self.template, &messages, true)
@@ -116,12 +120,15 @@ impl LlamaEngine {
             rendered.push_str(EMPTY_THINKING);
         }
         let (before, after) = rendered
-            .split_once(USER_SLOT)
+            .rsplit_once(USER_SLOT)
             .ok_or_else(|| llama("die Chat-Vorlage übernimmt den Nutzertext nicht"))?;
         let vocab = self.model.vocab();
+        // Ohne `add_special`, das könnte auch ein Endezeichen vor den Nutzertext setzen.
+        let mut tokens = vocab.tokenize(before.as_bytes(), false, true);
         // Viele Vorlagen enthalten den Textanfang schon selbst.
-        let bos = !before.starts_with("<s>") && !before.starts_with("<|begin_of_text|>");
-        let mut tokens = vocab.tokenize(before.as_bytes(), bos, true);
+        if vocab.should_add_bos() && tokens.first() != Some(&vocab.bos()) {
+            tokens.insert(0, vocab.bos());
+        }
         tokens.extend(vocab.tokenize(request.user.as_bytes(), false, false));
         tokens.extend(vocab.tokenize(after.as_bytes(), false, true));
         Ok(tokens)
@@ -158,11 +165,12 @@ impl Generator for LlamaEngine {
 
         let mut batch = LlamaBatch::new(BATCH, 1);
         let mut position = 0;
-        let last = tokens.len() - 1;
+        let mut remaining = tokens.len();
         for part in tokens.chunks(BATCH) {
             batch.clear();
             for token in part {
-                let wants_logits = usize::try_from(position).is_ok_and(|p| p == last);
+                remaining -= 1;
+                let wants_logits = remaining == 0;
                 batch
                     .add(*token, position, &[0], wants_logits)
                     .map_err(llama)?;
@@ -173,12 +181,16 @@ impl Generator for LlamaEngine {
 
         let vocab = self.model.vocab();
         let mut output = Vec::new();
-        for _ in 0..request.max_tokens {
+        // Ein Durchlauf mehr, damit das Endezeichen nach genau `max_tokens` noch zählt.
+        for produced in 0..=request.max_tokens {
             // `sample` übernimmt das Token bereits in den Sampler, kein weiteres `accept`.
             let token = sampler.sample(&ctx, batch.n_tokens() - 1);
             if vocab.is_eog(token) {
                 let text = String::from_utf8_lossy(&output);
                 return Ok(strip_thinking(&text).trim().to_owned());
+            }
+            if produced == request.max_tokens {
+                break;
             }
             output.extend(vocab.token_to_piece(token, false, None));
             batch.clear();

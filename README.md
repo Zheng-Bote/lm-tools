@@ -10,7 +10,8 @@ CLI-Werkzeuge in Rust, die mit lokalen Sprachmodellen arbeiten. Primär für mac
 
 ## Installation
 
-Benötigt werden Rust, CMake, ein C++-Compiler und libclang (macOS: Xcode Command Line Tools).
+Benötigt werden Rust, CMake, ein C++-Compiler und libclang (macOS: Xcode Command Line Tools),
+auf Linux zusätzlich OpenMP (`libgomp`).
 
 ```sh
 cargo install --path crates/lm-text
@@ -21,7 +22,7 @@ cargo install --path crates/lm-text
 Die Werkzeuge laden keine Modelle herunter. Sie brauchen ein Verzeichnis mit GGUF-Dateien:
 
 ```sh
-export LM_MODELS_DIR=~/models
+export LM_MODELS_DIR=/Volumes/1TB_NVME/gguf
 lm-text models      # zeigt Hardware, gefundene Modelle und die Auswahl
 ```
 
@@ -39,6 +40,9 @@ lm-text categorize mail.txt --categories Rechnung,Termin,Werbung
 ```
 
 Ohne Datei wird stdin gelesen. `--lang de|en` legt die Sprache der Eingabe fest.
+
+Anweisungen im Text behandeln die Prompts als Daten. Das ist kein sicherer Schutz: Ausgaben zu
+fremden Texten nicht ungeprüft weiterverarbeiten.
 
 ## JSON-Ausgabe
 
@@ -75,5 +79,5 @@ Regeln, Fehler- und Exit-Codes: [ADR 0002](docs/adr/0002-json-contract.md),
 cargo fmt --check
 cargo clippy --workspace --all-targets -- -D warnings
 cargo test --workspace
-LM_MODELS_DIR=~/models cargo test --release -p lm-text --test model -- --ignored --test-threads=1
+LM_MODELS_DIR=/Volumes/1TB_NVME/gguf cargo test --release -p lm-text --test model -- --ignored --test-threads=1
 ```

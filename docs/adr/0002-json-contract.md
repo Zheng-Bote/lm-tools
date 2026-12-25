@@ -12,6 +12,7 @@ Jeder Aufruf mit `--json` schreibt genau ein JSON-Objekt auf stdout, auch bei
 Fehlern und falschen Parametern. Der Umschlag steht in `lm-core::contract` und als
 Schema in [`envelope.v1.schema.json`](../contract/envelope.v1.schema.json).
 
+- Ausnahme: `--help` und `--version` geben immer Klartext aus.
 - Alle Felder sind immer vorhanden, nicht Zutreffendes ist `null`.
 - `data` enthält das Ergebnis und ist je Befehl ein Objekt, nie ein nackter Wert.
 - `error.code` ist maschinenlesbar und stabil, `error.message` ist für Menschen.
