@@ -22,7 +22,7 @@ cargo install --path crates/lm-text
 Die Werkzeuge laden keine Modelle herunter. Sie brauchen ein Verzeichnis mit GGUF-Dateien:
 
 ```sh
-export LM_MODELS_DIR=/Volumes/1TB_NVME/gguf
+export LM_MODELS_DIR=/pfad/zu/gguf
 lm-text models      # zeigt Hardware, gefundene Modelle und die Auswahl
 ```
 
@@ -79,5 +79,9 @@ Regeln, Fehler- und Exit-Codes: [ADR 0002](docs/adr/0002-json-contract.md),
 cargo fmt --check
 cargo clippy --workspace --all-targets -- -D warnings
 cargo test --workspace
-LM_MODELS_DIR=/Volumes/1TB_NVME/gguf cargo test --release -p lm-text --test model -- --ignored --test-threads=1
+LM_MODELS_DIR=/pfad/zu/gguf cargo test --release -p lm-text --test model -- --ignored --test-threads=1
 ```
+
+## Lizenz
+
+Apache-2.0, siehe [LICENSE](LICENSE).

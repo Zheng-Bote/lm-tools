@@ -5,6 +5,8 @@ members = ["crates/lm-core", "crates/lm-text"]
 [workspace.package]
 version = "0.1.0"
 edition = "2024"
+license = "Apache-2.0"
+repository = "https://github.com/Zheng-Bote/lm-tools"
 
 [workspace.dependencies]
 lm-core = { path = "crates/lm-core" }

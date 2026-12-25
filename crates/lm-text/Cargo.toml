@@ -3,6 +3,8 @@ name = "lm-text"
 description = "Texte lokal zusammenfassen, übersetzen, verschlagworten und kategorisieren"
 version.workspace = true
 edition.workspace = true
+license.workspace = true
+repository.workspace = true
 
 [dependencies]
 clap.workspace = true
