@@ -12,6 +12,7 @@ CLI-Werkzeuge in Rust, die mit lokalen Sprachmodellen arbeiten. Primär für mac
 | `lm-db` | SQLite lesend untersuchen, in SQL oder in Alltagssprache abfragen |
 | `lm-git` | Änderungen beschreiben, Commits, Issues und Pull Requests entwerfen |
 | `lm-models` | empfohlene Modelle auflisten und herunterladen |
+| `lm-web` | Webseiten als Markdown laden, zusammenfassen, befragen |
 | `lm-route` | Prompts anhand einer Matrix einem Agenten zuordnen |
 
 ## Installation
@@ -20,7 +21,7 @@ Benötigt werden Rust, CMake, ein C++-Compiler und libclang (macOS: Xcode Comman
 auf Linux zusätzlich OpenMP (`libgomp`).
 
 ```sh
-for tool in lm-text lm-log lm-db lm-git lm-models lm-route; do
+for tool in lm-text lm-log lm-db lm-git lm-models lm-route lm-web; do
   cargo install --locked --root ~/.local --path crates/$tool
 done
 ```
@@ -75,6 +76,11 @@ lm-git issue notizen.txt --update 7
 lm-git branch-create feat/neu
 lm-git push
 
+lm-web fetch https://example.com/artikel   # Hauptinhalt als Markdown, ohne Modell
+lm-web summarize https://example.com/artikel --to de
+lm-web ask https://example.com/preise "Was kostet das?"
+lm-web fetch https://example.com/app --js  # mit Chromium, für Seiten mit JavaScript
+
 echo "Schreib ein Backup-Skript" | lm-route route
 lm-route matrix                            # eigene Matrix mit --matrix oder LM_ROUTES
 ```
@@ -83,6 +89,13 @@ lm-route matrix                            # eigene Matrix mit --matrix oder LM_
   erzeugte SQL immer in der Ausgabe; es kann die Frage falsch verstehen. PostgreSQL fehlt noch.
 - `lm-git` schreibt auf GitHub nur mit `--create`, `--update` oder `push`. Den Hauptbranch
   pusht es nur mit `--allow-default`. Für Issues und Pull Requests wird `gh` benötigt.
+- `lm-web` lädt nur `http` und `https`. Lokale und private Adressen brauchen `--allow-local`.
+  Für `--js` muss Chrome oder Chromium installiert sein. Eine geladene Seite kann dort selbst
+  weitere Adressen abrufen, das begrenzt nur der Browser. Seiten mit Login oder Bot-Schutz
+  gehen nicht.
+- `lm-web ask` antwortet nur mit Belegen, die wörtlich auf der Seite stehen. Trotzdem kann ein
+  Beleg an der Frage vorbeigehen, deshalb werden die Textstellen mit ausgegeben. Bei langen
+  Seiten dauert das eine halbe Minute.
 - `lm-route` empfiehlt nur und führt nichts aus.
 
 Ohne Datei wird stdin gelesen. `--lang de|en` legt die Sprache der Eingabe fest.
@@ -126,6 +139,9 @@ Mit `--json` liefern alle Werkzeuge denselben Umschlag, auch bei Fehlern:
 | `lm-git pull` | `before`, `after` |
 | `lm-models list` | `hardware`, `models` |
 | `lm-models download` | `name`, `repository`, `path`, `files`, `size_bytes`, `status` (`planned`, `downloaded`, `present`) |
+| `lm-web fetch` | `url`, `title`, `markdown` |
+| `lm-web summarize` | `url`, `title`, `summary` |
+| `lm-web ask` | `url`, `title`, `found`, `answer` (`null`, wenn die Seite nichts dazu enthält), `quotes` (belegende Textstellen) |
 | `lm-route route` | `route`, `agent` |
 | `lm-route matrix` | `routes` |
 | `models` (alle außer `lm-models`) | `hardware`, `memory_budget_bytes`, `models`, `selected`, `hint` |
