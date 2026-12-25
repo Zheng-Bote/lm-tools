@@ -17,7 +17,7 @@
       "additionalProperties": false,
       "required": ["code", "message"],
       "properties": {
-        "code": { "enum": ["usage", "input", "model", "generation", "internal"] },
+        "code": { "enum": ["usage", "input", "model", "generation", "external", "internal"] },
         "message": { "type": "string" }
       }
     },

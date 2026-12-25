@@ -8,3 +8,4 @@ pub mod engine;
 pub mod hardware;
 pub mod language;
 pub mod select;
+pub mod tasks;
