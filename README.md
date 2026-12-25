@@ -20,8 +20,14 @@ Benötigt werden Rust, CMake, ein C++-Compiler und libclang (macOS: Xcode Comman
 auf Linux zusätzlich OpenMP (`libgomp`).
 
 ```sh
-for tool in lm-text lm-log lm-db lm-git lm-models lm-route; do cargo install --path crates/$tool; done
+for tool in lm-text lm-log lm-db lm-git lm-models lm-route; do
+  cargo install --locked --root ~/.local --path crates/$tool
+done
 ```
+
+Die Programme liegen danach in `~/.local/bin`; der Ordner muss im `PATH` sein. Ohne
+`--root ~/.local` landen sie in `~/.cargo/bin`. Zum Aktualisieren denselben Befehl erneut
+ausführen, zum Entfernen `cargo uninstall --root ~/.local lm-text`.
 
 ## Modelle
 
