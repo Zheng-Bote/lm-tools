@@ -1,0 +1,17 @@
+THIRD-PARTY LICENSES
+
+The lm-tools programs contain the following Rust libraries. The source code of
+each library, including those under MPL-2.0, is available unmodified at the
+address given.
+{{#each licenses}}
+
+================================================================================
+{{{name}}} ({{{id}}})
+
+Used by:
+{{#each used_by}}
+- {{{crate.name}}} {{{crate.version}}}: https://crates.io/crates/{{{crate.name}}}/{{{crate.version}}}
+{{/each}}
+
+{{{text}}}
+{{/each}}

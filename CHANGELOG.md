@@ -3,10 +3,13 @@
 English | [Deutsch](CHANGELOG_de.md)
 
 All notable changes to `lm-tools`. The format follows
-[Keep a Changelog](https://keepachangelog.com/en/1.0.0/). There is no release yet;
-all changes are under `Unreleased`.
+[Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
-## Unreleased
+## [Unreleased]
+
+## [0.1.0] - 2026-12-25
+
+First release.
 
 ### Added
 
@@ -23,6 +26,8 @@ all changes are under `Unreleased`.
   Markdown, HTTP path and Chromium path with local checking proxy.
 - Documentation in English (`<name>.md`) and German (`<name>_de.md`).
 - `NOTICE` with copyright and origin.
+- Prebuilt programs for macOS (Apple Silicon) with license texts, SBOMs, and checksums, built by
+  `scripts/release/macos.sh`.
 - Security checks in GitHub Actions (Trivy, OSV Scanner, `cargo-audit`,
   `cargo-deny`) and the `release-sbom` workflow for CycloneDX and SPDX SBOMs.
 
@@ -48,3 +53,6 @@ all changes are under `Unreleased`.
 - Protection against local and private targets in `lm-web` via verified name resolution and
   a checking proxy for Chromium; checking download names and checksums in
   `lm-models`.
+
+[Unreleased]: https://github.com/Zheng-Bote/lm-tools/compare/v0.1.0...HEAD
+[0.1.0]: https://github.com/Zheng-Bote/lm-tools/releases/tag/v0.1.0
