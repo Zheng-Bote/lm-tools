@@ -1,0 +1,150 @@
+# Reusable cargo-deny baseline configuration (cargo-deny >= 0.16 / verified on 0.22.3)
+#
+# Usage:
+#   Copy to `<project-root>/deny.toml` and adjust project-specific sections
+#   (e.g., `graph.targets`, `licenses.exceptions`, `bans.deny`, `bans.skip`).
+#   Executed automatically by `dev-gate --pr` (`cargo deny check`) and CI.
+#
+# Governance:
+#   - Deny-by-default for licenses, unknown registries, git dependencies, and wildcards.
+#   - Every exception (`advisories.ignore`, `licenses.exceptions`, `bans.skip`,
+#     `sources.allow-git`) MUST include a `reason` (with issue/ADR reference)
+#     and requires explicit review — never silence security findings silently.
+
+[graph]
+# Empty = check all targets present in Cargo.lock (safest cross-platform default).
+# Restrict per project if platform-specific dependencies cause noise:
+targets = [
+    # "x86_64-unknown-linux-gnu",
+    # "aarch64-apple-darwin",
+    # "x86_64-pc-windows-msvc",
+    # "wasm32-wasip2",
+]
+all-features = false
+no-default-features = false
+
+[output]
+# Keep inclusion graphs concise in CI and dev-gate logs.
+feature-depth = 1
+
+# ---------------------------------------------------------------------------
+# Advisories (RustSec)
+# Docs: https://embarkstudios.github.io/cargo-deny/checks/advisories/cfg.html
+# ---------------------------------------------------------------------------
+[advisories]
+# Security vulnerabilities (RUSTSEC) are denied by default.
+# Reject yanked crates in Cargo.lock.
+yanked = "deny"
+# Flag unmaintained direct workspace dependencies without breaking on deep
+# transitive crates; tighten to "all" for high-assurance repos.
+unmaintained = "workspace"
+# Catch soundness advisories anywhere in the dependency graph.
+unsound = "all"
+# Warn on stale ignore entries so temporary waivers get cleaned up promptly.
+unused-ignored-advisory = "warn"
+
+# Temporary waivers only — always document why and when it can be removed:
+ignore = [
+    # { id = "RUSTSEC-0000-0000", reason = "Tracked in #<issue>; not reachable via <path>; remove after upgrading <crate>" },
+]
+
+# ---------------------------------------------------------------------------
+# Licenses (SPDX 3.11+ allowlist, deny-by-default)
+# Docs: https://embarkstudios.github.io/cargo-deny/checks/licenses/cfg.html
+# ---------------------------------------------------------------------------
+[licenses]
+# Permissive licenses widely used across the Rust / WASM / TLS / Unicode ecosystem.
+# Weak copyleft (e.g. MPL-2.0) and non-standard licenses (e.g. OpenSSL) are
+# intentionally NOT globally allowed — add them per crate in `exceptions` (or
+# globally only after an explicit project/ADR decision).
+# Strong copyleft (GPL-*, AGPL-*) remains denied.
+allow = [
+    "MIT",
+    "MIT-0",
+    "Apache-2.0",
+    "Apache-2.0 WITH LLVM-exception",
+    "BSD-2-Clause",
+    "BSD-3-Clause",
+    "ISC",
+    "Zlib",
+    "Unicode-3.0",
+    "BSL-1.0",
+    "CC0-1.0",
+    "0BSD",
+    "CDLA-Permissive-2.0",
+]
+confidence-threshold = 0.8
+# Keep "allow" in the shared baseline so smaller repos don't get noisy warnings
+# for unused allowlist entries; tighten to "warn" after pruning `allow` per repo.
+unused-allowed-license = "allow"
+
+# Per-crate exceptions (prefer this over widening the global `allow` list):
+exceptions = [
+    # Unverändert genutzt für das Auswerten von HTML in lm-web (über dom_smoothie).
+    { allow = ["MPL-2.0"], crate = "cssparser" },
+    { allow = ["MPL-2.0"], crate = "cssparser-macros" },
+    { allow = ["MPL-2.0"], crate = "dtoa-short" },
+    { allow = ["MPL-2.0"], crate = "selectors" },
+]
+
+# Manual license clarifications for crates lacking machine-readable SPDX metadata:
+# [[licenses.clarify]]
+# crate = "ring"
+# expression = "MIT AND ISC AND OpenSSL"
+# license-files = [
+#     { path = "LICENSE", hash = 0xbd0eed23 },
+# ]
+
+[licenses.private]
+# Require workspace crates to declare a valid `license` field in Cargo.toml.
+# Set to `true` for internal/proprietary workspaces without public license metadata.
+ignore = false
+registries = []
+
+# ---------------------------------------------------------------------------
+# Bans (version hygiene, wildcards, forbidden crates)
+# Docs: https://embarkstudios.github.io/cargo-deny/checks/bans/cfg.html
+# ---------------------------------------------------------------------------
+[bans]
+# Warn on duplicate crate versions (common in transitive Rust graphs);
+# tighten to "deny" with an explicit `skip` list once the graph is deduplicated.
+multiple-versions = "warn"
+# Forbid `"*"` version requirements for reproducibility and supply-chain safety.
+wildcards = "deny"
+# Still permit local workspace path dependencies without a pinned version field.
+# Note: cargo-deny only applies this to crates with `publish = false`; publishable
+# workspace crates must also specify `version = "..."` alongside `path = "..."`.
+allow-wildcard-paths = true
+highlight = "all"
+workspace-default-features = "allow"
+external-default-features = "allow"
+allow = []
+allow-workspace = false
+
+# Explicitly forbidden crates (uncomment or extend per project):
+deny = [
+    # Example: enforce pure-Rust TLS (rustls) instead of system OpenSSL
+    # { crate = "openssl-sys", reason = "Use rustls instead of native OpenSSL" },
+]
+
+# Crates exempt from `multiple-versions` duplicate checks:
+skip = [
+    # { crate = "syn@1", reason = "Transitive proc-macro split" },
+]
+skip-tree = []
+
+# ---------------------------------------------------------------------------
+# Sources (supply-chain integrity)
+# Docs: https://embarkstudios.github.io/cargo-deny/checks/sources/cfg.html
+# ---------------------------------------------------------------------------
+[sources]
+# Only allow crates from crates.io unless explicitly approved below.
+unknown-registry = "deny"
+unknown-git = "deny"
+allow-registry = ["https://github.com/rust-lang/crates.io-index"]
+allow-git = []
+
+[sources.allow-org]
+github = []
+gitlab = []
+bitbucket = []
