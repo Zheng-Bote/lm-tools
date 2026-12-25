@@ -3,10 +3,13 @@
 [English](CHANGELOG.md) | Deutsch
 
 Alle nennenswerten Änderungen an `lm-tools`. Das Format folgt
-[Keep a Changelog](https://keepachangelog.com/de/1.0.0/). Es gibt noch kein Release;
-alle Änderungen stehen unter `Unreleased`.
+[Keep a Changelog](https://keepachangelog.com/de/1.0.0/).
 
-## Unreleased
+## [Unreleased]
+
+## [0.1.0] - 2026-12-25
+
+Erstes Release.
 
 ### Added
 
@@ -48,3 +51,6 @@ alle Änderungen stehen unter `Unreleased`.
 - Schutz vor lokalen und privaten Zielen in `lm-web` über geprüfte Namensauflösung und
   einen Prüf-Proxy für Chromium; Prüfung von Download-Namen und Prüfsummen in
   `lm-models`.
+
+[Unreleased]: https://github.com/Zheng-Bote/lm-tools/compare/v0.1.0...HEAD
+[0.1.0]: https://github.com/Zheng-Bote/lm-tools/releases/tag/v0.1.0

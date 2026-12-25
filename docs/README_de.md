@@ -48,7 +48,7 @@ stehen im [README](../README_de.md). Jede Seite gibt es auf Englisch
 | [Architekturdiagramme](architecture/README_de.md) | Index der D2- und C4-Diagramme, Quellen, Rendering |
 | [ADR 0001](adr/0001-inference-llama-cpp-2_de.md) | Inferenz mit llama-cpp-2 |
 | [ADR 0002](adr/0002-json-contract_de.md) | Einheitlicher JSON-Contract |
-| [Änderungen](../CHANGELOG_de.md) | Keep a Changelog, Stand `Unreleased` |
+| [Änderungen](../CHANGELOG_de.md) | Alle nennenswerten Änderungen je Version |
 
 ## Projektstatus
 
