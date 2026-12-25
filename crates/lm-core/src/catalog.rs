@@ -15,6 +15,14 @@ pub struct CatalogEntry {
 }
 
 impl CatalogEntry {
+    /// Name des Repositorys auf Hugging Face, etwa `Qwen/Qwen3-8B-GGUF`.
+    #[must_use]
+    pub fn repository(&self) -> &str {
+        self.download
+            .strip_prefix("https://huggingface.co/")
+            .unwrap_or(&self.download)
+    }
+
     /// Ob das Modell auf dieser Hardware überhaupt empfohlen ist.
     #[must_use]
     pub fn suits(&self, hardware: &Hardware) -> bool {

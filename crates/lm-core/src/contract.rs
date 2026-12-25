@@ -30,7 +30,7 @@ pub enum ErrorCode {
     Model,
     /// Fehler bei der Texterzeugung.
     Generation,
-    /// Ein aufgerufenes Programm wie `git` oder `gh` ist gescheitert.
+    /// Ein Programm wie `git` oder `gh` oder ein Dienst im Netz ist gescheitert.
     External,
     /// Alles Übrige.
     Internal,

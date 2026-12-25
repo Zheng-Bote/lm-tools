@@ -1,7 +1,8 @@
 //! Erkennung der Hardware, soweit sie für die Modellauswahl zählt.
 
 use serde::Serialize;
-use sysinfo::{MemoryRefreshKind, RefreshKind, System};
+use std::path::Path;
+use sysinfo::{Disks, MemoryRefreshKind, RefreshKind, System};
 
 pub const GIB: u64 = 1024 * 1024 * 1024;
 
@@ -49,4 +50,16 @@ impl Hardware {
         };
         self.ram_bytes / 100 * percent
     }
+}
+
+/// Freier Platz auf dem Datenträger mit diesem Pfad; `None`, wenn unbekannt.
+#[must_use]
+pub fn free_space(path: &Path) -> Option<u64> {
+    let path = path.canonicalize().ok()?;
+    let disks = Disks::new_with_refreshed_list().ok()?;
+    disks
+        .iter()
+        .filter(|disk| path.starts_with(disk.mount_point()))
+        .max_by_key(|disk| disk.mount_point().as_os_str().len())
+        .map(|disk| disk.available_space())
 }

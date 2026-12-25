@@ -245,18 +245,23 @@ pub fn load_engine(options: &Options, report: &mut Report) -> Result<LlamaEngine
         .map_err(|e| Failure::new(ErrorCode::Model, e))
 }
 
-fn detect_hardware() -> Result<Hardware, Failure> {
+/// Hardware dieses Rechners.
+pub fn detect_hardware() -> Result<Hardware, Failure> {
     Hardware::detect().map_err(|e| Failure::new(ErrorCode::Internal, e))
 }
 
-fn scan(options: &Options) -> Result<Vec<ModelFile>, Failure> {
-    let dir = options.models_dir.as_deref().ok_or_else(|| {
+/// Das Modellverzeichnis aus `--models-dir` oder `LM_MODELS_DIR`.
+pub fn models_dir(options: &Options) -> Result<&Path, Failure> {
+    options.models_dir.as_deref().ok_or_else(|| {
         Failure::new(
             ErrorCode::Usage,
-            "kein Modell angegeben: --models-dir, LM_MODELS_DIR oder --model setzen",
+            "kein Modellverzeichnis angegeben: --models-dir oder LM_MODELS_DIR setzen",
         )
-    })?;
-    select::scan(dir).map_err(|e| Failure::new(ErrorCode::Model, e))
+    })
+}
+
+fn scan(options: &Options) -> Result<Vec<ModelFile>, Failure> {
+    select::scan(models_dir(options)?).map_err(|e| Failure::new(ErrorCode::Model, e))
 }
 
 /// Zeigt Hardware, gefundene Modelle und die Auswahl.

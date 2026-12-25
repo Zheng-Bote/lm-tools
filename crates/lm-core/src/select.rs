@@ -53,9 +53,14 @@ pub fn scan(dir: &Path) -> Result<Vec<ModelFile>, SelectError> {
         source,
     })?;
     collect(entries, 0, &mut paths);
-    paths.sort();
+    Ok(group(paths))
+}
 
-    Ok(paths
+/// Fasst Dateien (Pfad und Größe) zu Modellen zusammen, siehe [`scan`].
+#[must_use]
+pub fn group(mut paths: Vec<(PathBuf, u64)>) -> Vec<ModelFile> {
+    paths.sort();
+    paths
         .iter()
         .filter(|(path, _)| {
             let name = path
@@ -70,7 +75,7 @@ pub fn scan(dir: &Path) -> Result<Vec<ModelFile>, SelectError> {
                 size: total_size(path, *size, &paths)?,
             })
         })
-        .collect())
+        .collect()
 }
 
 fn collect(entries: fs::ReadDir, depth: usize, found: &mut Vec<(PathBuf, u64)>) {
@@ -153,6 +158,37 @@ fn quantization_rank(name: &str, accelerator: Accelerator) -> usize {
         .unwrap_or(order.len())
 }
 
+/// Dateinamen aller Teile eines Modells; bei ungeteilten nur der Name selbst.
+#[must_use]
+pub fn part_names(first: &str) -> Vec<String> {
+    match split_part(&first.to_lowercase()) {
+        Some(split) if first.contains("-00001-of-") => (1..=split.total)
+            .map(|part| first.replacen("-00001-of-", &format!("-{part:05}-of-"), 1))
+            .collect(),
+        _ => vec![first.to_owned()],
+    }
+}
+
+/// Speicherbedarf des Modells samt Kontext.
+fn memory(file: &ModelFile, entry: &CatalogEntry, context_tokens: u32) -> u64 {
+    file.size + entry.kv_kib_per_token * 1024 * u64::from(context_tokens)
+}
+
+/// Die beste Datei dieses Modells, die samt Kontext ins Speicherbudget passt.
+#[must_use]
+pub fn best_file<'a>(
+    files: &'a [ModelFile],
+    entry: &CatalogEntry,
+    hardware: &Hardware,
+    context_tokens: u32,
+) -> Option<&'a ModelFile> {
+    files
+        .iter()
+        .filter(|file| is_variant_of(&file.file_name(), &entry.pattern))
+        .filter(|file| memory(file, entry, context_tokens) <= hardware.memory_budget())
+        .min_by_key(|file| quantization_rank(&file.file_name(), hardware.accelerator))
+}
+
 /// Wählt das ranghöchste Modell, das samt Kontext ins Speicherbudget passt.
 pub fn select(
     files: &[ModelFile],
@@ -164,19 +200,13 @@ pub fn select(
     let suitable = || catalog.iter().filter(|entry| entry.suits(hardware));
 
     for entry in suitable() {
-        let kv_bytes = entry.kv_kib_per_token * 1024 * u64::from(context_tokens);
-        let best = files
-            .iter()
-            .filter(|file| is_variant_of(&file.file_name(), &entry.pattern))
-            .filter(|file| file.size + kv_bytes <= budget)
-            .min_by_key(|file| quantization_rank(&file.file_name(), hardware.accelerator));
-        if let Some(model) = best {
+        if let Some(model) = best_file(files, entry, hardware, context_tokens) {
             return Ok(Selection {
                 model: model.clone(),
                 name: entry.name.clone(),
                 reason: format!(
                     "bestes vorhandenes Modell für diese Hardware; braucht etwa {} von {} GiB Budget",
-                    gib(model.size + kv_bytes),
+                    gib(memory(model, entry, context_tokens)),
                     gib(budget)
                 ),
             });
@@ -332,6 +362,15 @@ mod tests {
         let files = vec![file("Qwen3-8B-Base-Q8_0.gguf", 5_000)];
         let hw = hardware(Accelerator::Metal, 64);
         assert!(select(&files, &catalog(), &hw, CTX).is_err());
+    }
+
+    #[test]
+    fn part_names_cover_all_parts() {
+        assert_eq!(part_names("A-Q8.gguf"), ["A-Q8.gguf"]);
+        assert_eq!(
+            part_names("A-00001-of-00002.gguf"),
+            ["A-00001-of-00002.gguf", "A-00002-of-00002.gguf"]
+        );
     }
 
     #[test]
