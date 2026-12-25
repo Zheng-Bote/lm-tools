@@ -26,6 +26,7 @@ Schema in [`envelope.v1.schema.json`](../contract/envelope.v1.schema.json).
 | `input` | 3 | Eingabe fehlt, ist leer oder nicht lesbar |
 | `model` | 4 | kein passendes Modell oder nicht ladbar |
 | `generation` | 5 | Fehler bei der Texterzeugung |
+| `external` | 6 | ein aufgerufenes Programm (`git`, `gh`) ist gescheitert |
 
 Die Exit-Codes gelten auch ohne `--json`.
 

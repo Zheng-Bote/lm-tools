@@ -1,8 +1,11 @@
 //! Gemeinsame Aufgaben. Sie kennen nur den Trait `Generator` und sind so ohne Modell testbar.
 
+pub mod classify;
 pub mod summarize;
 
-use crate::engine::{EngineError, Generator};
+use crate::engine::{EngineError, Generator, Request};
+use serde::de::DeserializeOwned;
+pub use summarize::condense;
 
 /// Reserve für Chat-Vorlage, Schlussanweisung und Ungenauigkeit beim Zählen.
 const TEMPLATE_RESERVE: usize = 256;
@@ -38,6 +41,16 @@ pub fn input_budget(
         return Err(TaskError::ContextTooSmall(generator.context_size()));
     }
     Ok(budget)
+}
+
+/// Erzeugt JSON nach dem Schema der Anfrage und liest es ein.
+pub fn generate_json<T: DeserializeOwned>(
+    generator: &dyn Generator,
+    request: &Request<'_>,
+) -> Result<T, TaskError> {
+    debug_assert!(request.json_schema.is_some());
+    let raw = generator.generate(request)?;
+    serde_json::from_str(&raw).map_err(|e| TaskError::InvalidOutput(e.to_string()))
 }
 
 /// Ersatz für das Modell in Tests, auch für andere Crates (Feature `testing`).

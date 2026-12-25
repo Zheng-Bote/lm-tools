@@ -1,0 +1,21 @@
+[package]
+name = "lm-git"
+description = "Änderungen beschreiben, Issues und Pull Requests mit git und gh verwalten"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[dependencies]
+clap.workspace = true
+lm-cli.workspace = true
+lm-core.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+
+[dev-dependencies]
+lm-core = { workspace = true, features = ["testing"] }
+tempfile.workspace = true
+
+[lints]
+workspace = true

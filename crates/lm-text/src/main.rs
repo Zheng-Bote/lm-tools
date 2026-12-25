@@ -7,6 +7,7 @@ use lm_cli::{
     ErrorCode, Failure, Language, LanguageArg, Options, Output, Report, Tool, load_engine,
     read_text,
 };
+use lm_core::tasks::classify::{self, Category};
 use lm_core::tasks::summarize;
 use serde_json::json;
 use std::path::PathBuf;
@@ -125,7 +126,7 @@ impl lm_cli::Cli for Cli {
                 let categories = categories_from(categories)?;
                 let (text, language) = read_text(file.as_deref(), options, report)?;
                 let engine = load_engine(options, report)?;
-                let category = tasks::categorize::run(&engine, &text, language, &categories)?;
+                let category = classify::run(&engine, &text, language, &categories)?;
                 Ok(Output {
                     data: json!({ "category": category }),
                     text: category,
@@ -135,7 +136,7 @@ impl lm_cli::Cli for Cli {
     }
 }
 
-fn categories_from(raw: &[String]) -> Result<Vec<String>, Failure> {
+fn categories_from(raw: &[String]) -> Result<Vec<Category>, Failure> {
     let mut categories: Vec<String> = Vec::new();
     for name in raw.iter().map(|c| c.trim()).filter(|c| !c.is_empty()) {
         if !categories.iter().any(|known| known == name) {
@@ -148,5 +149,5 @@ fn categories_from(raw: &[String]) -> Result<Vec<String>, Failure> {
             "--categories braucht mindestens zwei verschiedene Kategorien",
         ));
     }
-    Ok(categories)
+    Ok(categories.into_iter().map(Category::from).collect())
 }

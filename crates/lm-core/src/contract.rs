@@ -30,6 +30,8 @@ pub enum ErrorCode {
     Model,
     /// Fehler bei der Texterzeugung.
     Generation,
+    /// Ein aufgerufenes Programm wie `git` oder `gh` ist gescheitert.
+    External,
     /// Alles Übrige.
     Internal,
 }
@@ -42,6 +44,7 @@ impl ErrorCode {
             Self::Input => 3,
             Self::Model => 4,
             Self::Generation => 5,
+            Self::External => 6,
             Self::Internal => 1,
         }
     }
