@@ -1,5 +1,7 @@
 # ADR 0001: Inferenz mit llama-cpp-2
 
+[English](0001-inference-llama-cpp-2.md) | Deutsch
+
 Status: angenommen, 2026-12-25
 
 ## Kontext

@@ -1,0 +1,50 @@
+# Changelog
+
+English | [Deutsch](CHANGELOG_de.md)
+
+All notable changes to `lm-tools`. The format follows
+[Keep a Changelog](https://keepachangelog.com/en/1.0.0/). There is no release yet;
+all changes are under `Unreleased`.
+
+## Unreleased
+
+### Added
+
+- Shared core `lm-core` and the text tool `lm-text`: hardware detection,
+  model selection, local inference with `llama-cpp-2` and GGUF models, summarizing,
+  translating, tags, and categories.
+- Unified JSON contract `lm-tools/v1` with schema and ADR 0002.
+- `lm-log` for counting and grouping logs and for reports, `lm-db` for read-only
+  SQLite queries, SQL translation, and reports, `lm-git` for diffs, commits, issues,
+  pull requests, and branches, `lm-route` for mapping prompts to agents.
+- `lm-models` for listing and downloading recommended models from Hugging Face, with
+  resume, range checking, and SHA-256 checksum.
+- `lm-web` for loading, summarizing, and questioning websites: main content as
+  Markdown, HTTP path and Chromium path with local checking proxy.
+- Documentation in English (`<name>.md`) and German (`<name>_de.md`).
+- `NOTICE` with copyright and origin.
+- Security checks in GitHub Actions (Trivy, OSV Scanner, `cargo-audit`,
+  `cargo-deny`) and the `release-sbom` workflow for CycloneDX and SPDX SBOMs.
+
+### Changed
+
+- Shared CLI behavior moved to `lm-cli`.
+- Installation to `~/.local/bin` documented.
+- Project renamed to `lm-tools`.
+- Documentation split into tutorial, how-to guides, reference, explanation, arc42, and
+  architecture diagrams; README reduced to an overview.
+
+### Fixed
+
+- Findings from reviews fixed, including address protection and redirects in
+  `lm-web`, unencrypted pages with `--js`, checksums and resume in
+  `lm-models`, read-only protection in `lm-db`, model selection, and grouping in `lm-log`.
+- Model paths in the documentation kept neutral.
+
+### Security
+
+- `cargo deny` baseline with license allowlist, pinned GitHub Actions, and
+  source restriction to crates.io.
+- Protection against local and private targets in `lm-web` via verified name resolution and
+  a checking proxy for Chromium; checking download names and checksums in
+  `lm-models`.
