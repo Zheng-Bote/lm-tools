@@ -15,6 +15,9 @@ pub enum AddressError {
     Local(String),
 }
 
+/// Entscheidet, ob eine IP-Adresse erreichbar sein darf.
+pub type Policy = fn(IpAddr) -> bool;
+
 pub fn parse(text: &str) -> Result<Url, AddressError> {
     let url = Url::parse(text).map_err(|_| AddressError::Invalid(text.to_owned()))?;
     if !matches!(url.scheme(), "http" | "https") || url.host().is_none() {

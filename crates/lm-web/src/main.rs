@@ -5,6 +5,9 @@ mod ask;
 mod browser;
 mod extract;
 mod http;
+mod proxy;
+#[cfg(test)]
+mod testing;
 
 use address::AddressError;
 use clap::{Args, Parser, Subcommand};
@@ -28,6 +31,12 @@ pub struct Loaded {
 pub enum WebError {
     #[error(transparent)]
     Address(#[from] AddressError),
+    #[error("die Seite führt zu {0}, einer lokalen oder privaten Adresse")]
+    Redirect(String),
+    #[error("die Seite ist mit {0} Zeichen zu groß")]
+    TooLarge(u64),
+    #[error("die Seite ist zu tief verschachtelt oder zu aufwendig")]
+    TooComplex,
     #[error("der Server antwortet mit HTTP {0}")]
     Status(u16),
     #[error("die Seite lässt sich nicht laden: {0}")]
@@ -46,12 +55,16 @@ impl From<WebError> for Failure {
     fn from(error: WebError) -> Self {
         let code = match error {
             WebError::Address(AddressError::Unresolved(_))
+            | WebError::Redirect(_)
             | WebError::Status(_)
             | WebError::Load(_)
             | WebError::Browser(_)
             | WebError::Timeout(_) => ErrorCode::External,
             WebError::Address(_) => ErrorCode::Usage,
-            WebError::Unsupported(_) | WebError::Empty => ErrorCode::Input,
+            WebError::Unsupported(_)
+            | WebError::Empty
+            | WebError::TooLarge(_)
+            | WebError::TooComplex => ErrorCode::Input,
         };
         Self::new(code, error)
     }
@@ -134,7 +147,7 @@ impl lm_cli::Cli for Cli {
         match &self.command {
             Command::Models => lm_cli::models(&self.options),
             Command::Fetch { source } => {
-                let page = load(source, report)?;
+                let page = load(source, &self.options, report)?;
                 let text = if page.title.is_empty() {
                     page.markdown.clone()
                 } else {
@@ -148,7 +161,7 @@ impl lm_cli::Cli for Cli {
                 })
             }
             Command::Summarize { source, to } => {
-                let page = load(source, report)?;
+                let page = load(source, &self.options, report)?;
                 let engine = load_engine(&self.options, report)?;
                 let summary = summarize::run(&engine, &page.plain, (*to).into())?;
                 Ok(Output {
@@ -161,7 +174,7 @@ impl lm_cli::Cli for Cli {
                 question,
                 to,
             } => {
-                let page = load(source, report)?;
+                let page = load(source, &self.options, report)?;
                 let engine = load_engine(&self.options, report)?;
                 let text = format!("{}\n\n{}", page.title, page.plain);
                 let answer = ask::run(&engine, &text, question, (*to).into())?;
@@ -192,7 +205,7 @@ fn quoted(quotes: &[String]) -> String {
     quotes.join("\n\n").replace('\n', "\n> ")
 }
 
-fn load(source: &Source, report: &mut Report) -> Result<Document, Failure> {
+fn load(source: &Source, options: &Options, report: &mut Report) -> Result<Document, Failure> {
     let url = address::parse(&source.url).map_err(WebError::from)?;
     let loaded = if source.js {
         browser::load(&url, source.allow_local)?
@@ -205,6 +218,9 @@ fn load(source: &Source, report: &mut Report) -> Result<Document, Failure> {
             "kein Hauptinhalt erkannt, die Ausgabe enthält die ganze Seite samt Menüs".to_owned(),
         );
     }
-    report.meta.language = Language::detect(&page.plain);
+    report.meta.language = options
+        .lang
+        .map(Into::into)
+        .or_else(|| Language::detect(&page.plain));
     Ok(page)
 }

@@ -90,9 +90,9 @@ lm-route matrix                            # eigene Matrix mit --matrix oder LM_
 - `lm-git` schreibt auf GitHub nur mit `--create`, `--update` oder `push`. Den Hauptbranch
   pusht es nur mit `--allow-default`. Für Issues und Pull Requests wird `gh` benötigt.
 - `lm-web` lädt nur `http` und `https`. Lokale und private Adressen brauchen `--allow-local`.
-  Für `--js` muss Chrome oder Chromium installiert sein. Eine geladene Seite kann dort selbst
-  weitere Adressen abrufen, das begrenzt nur der Browser. Seiten mit Login oder Bot-Schutz
-  gehen nicht.
+  Das gilt auch für Weiterleitungen und mit `--js` für alles, was die Seite nachlädt. Proxys aus
+  der Umgebung nutzt es deshalb nur mit `--allow-local`. Für `--js` muss Chrome oder Chromium
+  installiert sein. Seiten mit Login oder Bot-Schutz gehen nicht.
 - `lm-web ask` antwortet nur mit Belegen, die wörtlich auf der Seite stehen. Trotzdem kann ein
   Beleg an der Frage vorbeigehen, deshalb werden die Textstellen mit ausgegeben. Bei langen
   Seiten dauert das eine halbe Minute.

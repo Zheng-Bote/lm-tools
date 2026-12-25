@@ -1,9 +1,19 @@
 //! Hauptinhalt einer Seite als Markdown.
 
 use crate::{Loaded, WebError};
-use dom_smoothie::Readability;
+use dom_smoothie::{Config, Readability};
 use htmd::element_handler::{Element, Handlers};
+use htmd::options::{NestingDepthLimit, Options};
 use htmd::{HtmlToMarkdown, HtmlToMarkdownBuilder};
+use std::sync::mpsc;
+use std::thread;
+use std::time::Duration;
+
+/// Übliche Seiten bleiben unter 100 Ebenen und 50 000 Elementen.
+const MAX_DEPTH: usize = 1000;
+const MAX_ELEMENTS: usize = 300_000;
+const STACK: usize = 256 * 1024 * 1024;
+const TIME_LIMIT: Duration = Duration::from_secs(30);
 
 pub struct Document {
     pub url: String,
@@ -15,10 +25,30 @@ pub struct Document {
     pub whole_page: bool,
 }
 
+/// Bösartige Seiten können die Verarbeitung lähmen oder den Stapel sprengen.
+/// Deshalb läuft sie begrenzt in einem eigenen Thread; nach dem Zeitlimit endet
+/// das Programm mit einem Fehler und der Thread mit ihm.
 pub fn extract(loaded: Loaded) -> Result<Document, WebError> {
+    let (sender, receiver) = mpsc::channel();
+    thread::Builder::new()
+        .stack_size(STACK)
+        .spawn(move || sender.send(process(loaded)))
+        .map_err(|e| WebError::Load(e.to_string()))?;
+    receiver
+        .recv_timeout(TIME_LIMIT)
+        .unwrap_or(Err(WebError::TooComplex))
+}
+
+fn process(loaded: Loaded) -> Result<Document, WebError> {
     let Loaded { url, body, is_html } = loaded;
     let document = if is_html {
-        let article = Readability::new(body.as_str(), Some(&url), None)
+        // Prüft zugleich die Tiefe, bevor Readability den Baum rekursiv durchläuft.
+        let whole = to_markdown(&body)?;
+        let config = Config {
+            max_elements_to_parse: MAX_ELEMENTS,
+            ..Config::default()
+        };
+        let article = Readability::new(body.as_str(), Some(&url), Some(config))
             .and_then(|mut readability| readability.parse())
             .ok()
             .filter(|article| !article.text_content.trim().is_empty());
@@ -33,7 +63,7 @@ pub fn extract(loaded: Loaded) -> Result<Document, WebError> {
             None => Document {
                 url,
                 title: String::new(),
-                markdown: to_markdown(&body)?,
+                markdown: whole,
                 plain: to_plain(&body)?,
                 whole_page: true,
             },
@@ -54,7 +84,11 @@ pub fn extract(loaded: Loaded) -> Result<Document, WebError> {
 }
 
 fn builder() -> HtmlToMarkdownBuilder {
-    HtmlToMarkdown::builder().skip_tags(vec![
+    let options = Options {
+        nesting_depth_limit: NestingDepthLimit::Error(MAX_DEPTH),
+        ..Options::default()
+    };
+    HtmlToMarkdown::builder().options(options).skip_tags(vec![
         "script", "style", "noscript", "template", "svg", "iframe", "head",
     ])
 }
@@ -74,9 +108,10 @@ fn to_plain(html: &str) -> Result<String, WebError> {
 }
 
 fn convert(converter: &HtmlToMarkdown, html: &str) -> Result<String, WebError> {
-    let markdown = converter
-        .convert(html)
-        .map_err(|e| WebError::Load(e.to_string()))?;
+    let markdown = converter.convert(html).map_err(|e| match e.kind() {
+        std::io::ErrorKind::InvalidData => WebError::TooComplex,
+        _ => WebError::Load(e.to_string()),
+    })?;
     Ok(markdown.trim().to_owned())
 }
 
@@ -124,6 +159,15 @@ mod tests {
         );
         for unwanted in ["geheim", "Startseite", "Impressum"] {
             assert!(!document.markdown.contains(unwanted), "{unwanted}");
+        }
+    }
+
+    #[test]
+    fn deeply_nested_pages_do_not_crash() {
+        for tag in ["div", "b", "ul><li"] {
+            let page = format!("<body>{}Text", format!("<{tag}>").repeat(3_000));
+            let result = extract(html(page));
+            assert!(matches!(result, Err(WebError::TooComplex)), "{tag}");
         }
     }
 
