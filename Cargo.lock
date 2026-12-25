@@ -386,6 +386,15 @@ dependencies = [
 ]
 
 [[package]]
+name = "lm-cli"
+version = "0.1.0"
+dependencies = [
+ "clap",
+ "lm-core",
+ "serde_json",
+]
+
+[[package]]
 name = "lm-core"
 version = "0.1.0"
 dependencies = [
@@ -404,11 +413,11 @@ name = "lm-text"
 version = "0.1.0"
 dependencies = [
  "clap",
+ "lm-cli",
  "lm-core",
  "serde",
  "serde_json",
  "tempfile",
- "thiserror",
 ]
 
 [[package]]

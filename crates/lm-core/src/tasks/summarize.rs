@@ -1,7 +1,7 @@
 use super::{TaskError, input_budget};
-use lm_core::chunk;
-use lm_core::engine::{Generator, Request};
-use lm_core::language::Language;
+use crate::chunk;
+use crate::engine::{Generator, Request};
+use crate::language::Language;
 
 const MAX_OUTPUT: usize = 1024;
 

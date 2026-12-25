@@ -1,6 +1,6 @@
 [workspace]
 resolver = "3"
-members = ["crates/lm-core", "crates/lm-text"]
+members = ["crates/*"]
 
 [workspace.package]
 version = "0.1.0"
@@ -9,6 +9,7 @@ license = "Apache-2.0"
 repository = "https://github.com/Zheng-Bote/lm-tools"
 
 [workspace.dependencies]
+lm-cli = { path = "crates/lm-cli" }
 lm-core = { path = "crates/lm-core" }
 clap = { version = "4.6.10", features = ["derive", "env"] }
 serde = { version = "1.0.230", features = ["derive"] }

@@ -1,6 +1,6 @@
-use super::{TaskError, input_budget, summarize};
 use lm_core::engine::{Generator, Request};
 use lm_core::language::Language;
+use lm_core::tasks::{TaskError, input_budget, summarize};
 use serde::Deserialize;
 use serde_json::json;
 
@@ -55,7 +55,7 @@ pub fn run(
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::tasks::fake::Fake;
+    use lm_core::tasks::fake::Fake;
 
     #[test]
     fn many_categories_reduce_the_room_for_text() {

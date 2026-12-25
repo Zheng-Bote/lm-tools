@@ -1,6 +1,6 @@
-use super::{TaskError, input_budget, summarize};
 use lm_core::engine::{Generator, Request};
 use lm_core::language::Language;
+use lm_core::tasks::{TaskError, input_budget, summarize};
 use serde::Deserialize;
 use serde_json::json;
 
@@ -76,7 +76,7 @@ fn clean(tags: Vec<String>, max: u8) -> Vec<String> {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::tasks::fake::Fake;
+    use lm_core::tasks::fake::Fake;
 
     #[test]
     fn cleans_and_limits_tags() {

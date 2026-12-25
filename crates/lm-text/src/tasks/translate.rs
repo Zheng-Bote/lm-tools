@@ -1,7 +1,7 @@
-use super::{MIN_INPUT, TaskError, available};
 use lm_core::chunk;
 use lm_core::engine::{Generator, Request};
 use lm_core::language::Language;
+use lm_core::tasks::{MIN_INPUT, TaskError, available};
 
 /// Kleinere Stücke übersetzen genauer und lassen nichts aus.
 const MAX_CHUNK: usize = 1500;
@@ -61,7 +61,7 @@ pub fn run(
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::tasks::fake::Fake;
+    use lm_core::tasks::fake::Fake;
 
     #[test]
     fn keeps_whitespace_between_chunks() {
