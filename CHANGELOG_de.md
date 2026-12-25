@@ -1,0 +1,50 @@
+# Changelog
+
+[English](CHANGELOG.md) | Deutsch
+
+Alle nennenswerten Änderungen an `lm-tools`. Das Format folgt
+[Keep a Changelog](https://keepachangelog.com/de/1.0.0/). Es gibt noch kein Release;
+alle Änderungen stehen unter `Unreleased`.
+
+## Unreleased
+
+### Added
+
+- Gemeinsamer Kern `lm-core` und das Text-Werkzeug `lm-text`: Hardware-Erkennung,
+  Modellauswahl, lokale Inferenz mit `llama-cpp-2` und GGUF-Modellen, Zusammenfassen,
+  Übersetzen, Schlagwörter und Kategorien.
+- Einheitlicher JSON-Contract `lm-tools/v1` mit Schema und ADR 0002.
+- `lm-log` zum Zählen und Gruppieren von Logs und für Berichte, `lm-db` für nur lesende
+  SQLite-Abfragen, SQL-Übersetzung und Berichte, `lm-git` für Diffs, Commits, Issues,
+  Pull Requests und Branches, `lm-route` zum Zuordnen von Prompts zu Agenten.
+- `lm-models` zum Auflisten und Herunterladen empfohlener Modelle von Hugging Face, mit
+  Fortsetzen, Bereichsprüfung und SHA-256-Prüfsumme.
+- `lm-web` zum Laden, Zusammenfassen und Befragen von Webseiten: Hauptinhalt als
+  Markdown, HTTP-Weg und Chromium-Weg mit lokalem Prüf-Proxy.
+- Dokumentation auf Englisch (`<name>.md`) und Deutsch (`<name>_de.md`).
+- `NOTICE` mit Urheberrecht und Herkunft.
+- Sicherheitsprüfungen in GitHub Actions (Trivy, OSV-Scanner, `cargo-audit`,
+  `cargo-deny`) und der Workflow `release-sbom` für CycloneDX- und SPDX-SBOMs.
+
+### Changed
+
+- Gemeinsames CLI-Verhalten nach `lm-cli` ausgelagert.
+- Installation nach `~/.local/bin` beschrieben.
+- Projekt in `lm-tools` umbenannt.
+- Dokumentation in Tutorial, How-to Guides, Referenz, Explanation, arc42 und
+  Architekturdiagramme aufgeteilt; README auf Überblick reduziert.
+
+### Fixed
+
+- Befunde aus den Reviews behoben, darunter Adressschutz und Weiterleitungen in
+  `lm-web`, unverschlüsselte Seiten mit `--js`, Prüfsummen und Fortsetzen in
+  `lm-models`, nur lesender Schutz in `lm-db`, Modellauswahl und Gruppierung in `lm-log`.
+- Modellpfade in der Dokumentation neutral gehalten.
+
+### Security
+
+- `cargo deny`-Baseline mit Lizenz-Allowlist, gepinnten GitHub-Actions und
+  Quellenbeschränkung auf crates.io.
+- Schutz vor lokalen und privaten Zielen in `lm-web` über geprüfte Namensauflösung und
+  einen Prüf-Proxy für Chromium; Prüfung von Download-Namen und Prüfsummen in
+  `lm-models`.

@@ -1,35 +1,37 @@
-# ADR 0002: Einheitlicher JSON-Contract
+# ADR 0002: Unified JSON Contract
 
-Status: angenommen, 2026-12-25
+English | [Deutsch](0002-json-contract_de.md)
 
-## Kontext
+Status: accepted, 2026-12-25
 
-Skripte und Agenten sollen die Ausgaben aller Werkzeuge gleich auswerten können.
+## Context
 
-## Entscheidung
+Scripts and agents should be able to evaluate the output of all tools in the same way.
 
-Jeder Aufruf mit `--json` schreibt genau ein JSON-Objekt auf stdout, auch bei
-Fehlern und falschen Parametern. Der Umschlag steht in `lm-core::contract` und als
-Schema in [`envelope.v1.schema.json`](../contract/envelope.v1.schema.json).
+## Decision
 
-- Ausnahme: `--help` und `--version` geben immer Klartext aus.
-- Alle Felder sind immer vorhanden, nicht Zutreffendes ist `null`.
-- `data` enthält das Ergebnis und ist je Befehl ein Objekt, nie ein nackter Wert.
-- `error.code` ist maschinenlesbar und stabil, `error.message` ist für Menschen.
-- `contract` steigt nur bei inkompatiblen Änderungen. Neue Felder in `data` sind
-  kompatibel, Nutzer müssen unbekannte Felder dort ignorieren.
+Every call with `--json` writes exactly one JSON object to stdout, even on
+errors and invalid parameters. The envelope is defined in `lm-core::contract` and as a
+schema in [`envelope.v1.schema.json`](../contract/envelope.v1.schema.json).
 
-| `error.code` | Exit-Code | Bedeutung |
+- Exception: `--help` and `--version` always print plain text.
+- All fields are always present, anything not applicable is `null`.
+- `data` contains the result and is an object for every command, never a bare value.
+- `error.code` is machine-readable and stable, `error.message` is for humans.
+- `contract` increases only on incompatible changes. New fields in `data` are
+  compatible, users must ignore unknown fields there.
+
+| `error.code` | Exit code | Meaning |
 |---|---|---|
-| `internal` | 1 | unerwarteter Fehler |
-| `usage` | 2 | falsche Parameter |
-| `input` | 3 | Eingabe fehlt, ist leer oder nicht lesbar |
-| `model` | 4 | kein passendes Modell oder nicht ladbar |
-| `generation` | 5 | Fehler bei der Texterzeugung |
-| `external` | 6 | ein Programm (`git`, `gh`) oder ein Dienst im Netz ist gescheitert |
+| `internal` | 1 | unexpected error |
+| `usage` | 2 | invalid parameters |
+| `input` | 3 | input is missing, empty, or unreadable |
+| `model` | 4 | no matching model, or it cannot be loaded |
+| `generation` | 5 | error during text generation |
+| `external` | 6 | a program (`git`, `gh`) or a network service failed |
 
-Die Exit-Codes gelten auch ohne `--json`.
+The exit codes also apply without `--json`.
 
-## Folgen
+## Consequences
 
-Neue Werkzeuge definieren kein eigenes Außenformat, sondern nur ihr `data`.
+New tools do not define an outer format of their own, only their `data`.

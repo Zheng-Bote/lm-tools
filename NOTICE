@@ -1,0 +1,16 @@
+lm-tools
+Copyright 2026 Zheng-Bote
+
+This product includes software developed by Zheng-Bote
+(https://github.com/Zheng-Bote/lm-tools).
+
+Licensed under the Apache License, Version 2.0 (see LICENSE).
+
+The page processing in lm-web (load, extract main content, convert to Markdown)
+is adapted from the project mcp-web-fetcher by Zheng-Bote
+(https://github.com/Zheng-Bote/mcp-web-fetcher).
+
+Third-party libraries are not part of this repository. Cargo downloads them at
+build time; Cargo.lock lists them with their versions, and each one keeps its
+own license. deny.toml lists the accepted licenses. Models are not included
+either; the license of the respective model applies.

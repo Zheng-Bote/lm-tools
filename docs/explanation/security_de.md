@@ -1,5 +1,7 @@
 # Sicherheit
 
+[English](security.md) | Deutsch
+
 Diese Seite beschreibt die Vertrauensgrenzen und die Schutzmechanismen der Werkzeuge.
 Sie ist keine Betriebsanleitung für einen Dienst: `lm-tools` sind lokale
 Kommandozeilenprogramme ohne Server.
@@ -94,7 +96,7 @@ Verbindungen erneut.
 Der HTTP-Weg nimmt nur die Inhaltstypen `text/html`, `application/xhtml+xml`, `text/plain`
 und `text/markdown` an. Mit `--js` wird der Inhaltstyp nicht geprüft, die Seite gilt immer
 als HTML. Grenzen wie Login- oder Bot-Schutz stehen
-unter [Webseiten auswerten](../how-to/webseiten-auswerten.md). `--allow-local` hebelt den
+unter [Webseiten auswerten](../how-to/analyze-web-pages_de.md). `--allow-local` hebelt den
 Adressschutz bewusst aus und sollte nur für vertrauenswürdige Adressen verwendet werden.
 
 ## Prüfung von Downloads
@@ -130,8 +132,8 @@ Eingabe wartet. Branch-Namen werden vor dem Aufruf abgelehnt, wenn sie mit `-` b
 oder `git check-ref-format --branch` scheitern; Basen werden mit `--end-of-options`
 aufgelöst. Auf GitHub schreibt `lm-git` nur mit `--create`, `--update` oder `push`.
 `lm-route` empfiehlt nur und führt nichts aus. Plattform-, Test- und CI-Status stehen
-unter [Bekannte Grenzen](../../README.md#bekannte-grenzen).
+unter [Bekannte Grenzen](../../README_de.md#bekannte-grenzen).
 
 Die Werkzeuge nutzen kein `unsafe` (Workspace-Lint `unsafe_code = "forbid"`); die
 Abhängigkeiten prüft der Workflow `security` auf bekannte Lücken und Lizenzen (siehe
-[Verteilung](../arc42.md#7-verteilung)).
+[Verteilung](../arc42_de.md#7-verteilung)).

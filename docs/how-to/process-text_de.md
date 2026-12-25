@@ -1,8 +1,10 @@
 # Texte bearbeiten
 
+[English](process-text.md) | Deutsch
+
 Diese Anleitung zeigt, wie du mit `lm-text` Texte zusammenfasst, übersetzt,
 verschlagwortest und kategorisierst. Die Optionen stehen unter
-[Befehle](../reference/befehle.md#lm-text).
+[Befehle](../reference/commands_de.md#lm-text).
 
 ## Zusammenfassen
 
@@ -66,10 +68,10 @@ lm-route matrix
 ```
 
 Die eingebaute Matrix und das Format eigener Matrixdateien stehen unter
-[lm-route](../reference/befehle.md#lm-route).
+[lm-route](../reference/commands_de.md#lm-route).
 
 ## Ausgabe in Skripten
 
 Mit `--json` liefern alle Befehle denselben Umschlag; Beispiele mit `jq` stehen unter
-[In Skripten nutzen](in-skripten-nutzen.md). Die Ausgabeformate stehen im
-[JSON-Contract](../reference/json-contract.md).
+[In Skripten nutzen](use-in-scripts_de.md). Die Ausgabeformate stehen im
+[JSON-Contract](../reference/json-contract_de.md).

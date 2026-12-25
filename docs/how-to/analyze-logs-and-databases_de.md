@@ -1,8 +1,10 @@
 # Logs und Datenbanken auswerten
 
+[English](analyze-logs-and-databases.md) | Deutsch
+
 Diese Anleitung zeigt, wie du Logdateien mit `lm-log` und SQLite-Datenbanken mit `lm-db`
-auswertest. Die Optionen stehen unter [Befehle](../reference/befehle.md#lm-log) und
-[Befehle](../reference/befehle.md#lm-db).
+auswertest. Die Optionen stehen unter [Befehle](../reference/commands_de.md#lm-log) und
+[Befehle](../reference/commands_de.md#lm-db).
 
 ## Logs zählen und gruppieren
 
@@ -37,7 +39,7 @@ Zahlen der Auswertung; der Bericht darüber ist eine Modellantwort und wird nich
 ## Datenbank ansehen und abfragen
 
 `lm-db info` und `lm-db query` brauchen kein Modell. `lm-db` öffnet nur lesend und lässt
-nur `SELECT` zu; Einzelheiten stehen unter [lm-db nur lesend](../explanation/sicherheit.md#lm-db-nur-lesend):
+nur `SELECT` zu; Einzelheiten stehen unter [lm-db nur lesend](../explanation/security_de.md#lm-db-nur-lesend):
 
 ```sh
 lm-db info shop.db
@@ -63,7 +65,7 @@ lm-db ask shop.db "Wie viele Kunden wohnen in Berlin?"
 Mit `--dry-run` wird nur das SQL gezeigt. Ist das SQL fehlerhaft, versucht der Befehl
 einmal eine Korrektur mit der Fehlermeldung. Bei Zeitüberschreitung oder Lesefehlern bricht
 er sofort ab. Unterstützt wird SQLite; zu PostgreSQL siehe
-[Bekannte Grenzen](../../README.md#bekannte-grenzen).
+[Bekannte Grenzen](../../README_de.md#bekannte-grenzen).
 
 ## Abfrageergebnis beschreiben
 
@@ -75,5 +77,5 @@ lm-db report shop.db "SELECT ort, count(*) FROM kunden GROUP BY ort"
 lm-db report shop.db "SELECT * FROM kunden" --to en --limit 50
 ```
 
-Siehe auch [JSON-Contract](../reference/json-contract.md) und
-[In Skripten nutzen](in-skripten-nutzen.md).
+Siehe auch [JSON-Contract](../reference/json-contract_de.md) und
+[In Skripten nutzen](use-in-scripts_de.md).

@@ -1,13 +1,15 @@
 # Erste Schritte
 
+[English](getting-started.md) | Deutsch
+
 In diesem Tutorial installierst du die Werkzeuge, lädst ein Modell und fasst einen Text
 zusammen. Der Ablauf ist für Apple Silicon mit Qwen3-8B Q4_K_M ausgelegt; die geprüfte
 Umgebung und die bekannten Grenzen stehen unter
-[Bekannte Grenzen](../../README.md#bekannte-grenzen).
+[Bekannte Grenzen](../../README_de.md#bekannte-grenzen).
 
 ## 1. Werkzeuge installieren
 
-Installiere die sieben Werkzeuge wie im [README unter Installation](../../README.md#installation)
+Installiere die sieben Werkzeuge wie im [README unter Installation](../../README_de.md#installation)
 beschrieben. Danach liegen sie in `~/.local/bin`; dieser Ordner muss im `PATH` sein.
 Prüfe die Installation:
 
@@ -75,11 +77,11 @@ cat bericht.txt | lm-text summarize
 
 ## Nächste Schritte
 
-- [Modelle verwalten](../how-to/modelle-verwalten.md): Katalog, eigene Verzeichnisse,
+- [Modelle verwalten](../how-to/manage-models_de.md): Katalog, eigene Verzeichnisse,
   einzelne Modelldateien.
-- [Texte bearbeiten](../how-to/texte-bearbeiten.md): übersetzen, verschlagworten,
+- [Texte bearbeiten](../how-to/process-text_de.md): übersetzen, verschlagworten,
   kategorisieren, routen.
-- [Befehle](../reference/befehle.md) und [JSON-Contract](../reference/json-contract.md):
+- [Befehle](../reference/commands_de.md) und [JSON-Contract](../reference/json-contract_de.md):
   alle Optionen und die maschinenlesbare Ausgabe.
-- [Modellauswahl](../explanation/modellauswahl.md): warum welches Modell gewählt wird.
-- [Sicherheit](../explanation/sicherheit.md): Vertrauensgrenzen und Schutzmechanismen.
+- [Modellauswahl](../explanation/model-selection_de.md): warum welches Modell gewählt wird.
+- [Sicherheit](../explanation/security_de.md): Vertrauensgrenzen und Schutzmechanismen.

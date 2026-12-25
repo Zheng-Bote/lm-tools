@@ -1,7 +1,9 @@
 # Modelle: Katalog und Auswahlregeln
 
+[English](models.md) | Deutsch
+
 Diese Seite beschreibt den eingebauten Modellkatalog und die Auswahlregeln. Die Gründe
-dahinter stehen unter [Modellauswahl](../explanation/modellauswahl.md).
+dahinter stehen unter [Modellauswahl](../explanation/model-selection_de.md).
 
 ## Katalog
 
@@ -74,6 +76,6 @@ vorgeschlagen. Die Download-Adresse in `models.toml` ist
   Modellverzeichnis muss existieren und wird nicht angelegt.
 - Der Status in der Ausgabe ist `planned` (mit `--dry-run`), `downloaded` oder `present`.
 - Die Prüfungen und das Fortsetzen des Downloads stehen unter
-  [Sicherheit](../explanation/sicherheit.md#prüfung-von-downloads).
+  [Sicherheit](../explanation/security_de.md#prüfung-von-downloads).
 
-Siehe auch [Befehle](befehle.md#lm-models) und [JSON-Contract](json-contract.md).
+Siehe auch [Befehle](commands_de.md#lm-models) und [JSON-Contract](json-contract_de.md).

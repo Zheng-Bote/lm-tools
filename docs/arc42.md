@@ -1,343 +1,345 @@
-# lm-tools: arc42-Architekturdokumentation
+# lm-tools: arc42 Architecture Documentation
 
-Stand: 2026-12-25, Commit `1f12121`. Die Diagramme sind auf Englisch beschriftet; die
-Erklärungen stehen hier. Einzelheiten zu Befehlen, Modellen und Sicherheit stehen in den
-verlinkten Seiten.
+English | [Deutsch](arc42_de.md)
 
-## 1. Einführung und Ziele
+State: 2026-12-25, commit `1f12121`. The diagrams are labeled in English; the
+explanations are here. Details on commands, models, and security are in the linked pages.
 
-`lm-tools` ist eine Sammlung von sieben Kommandozeilenwerkzeugen in Rust, die mit lokalen
-GGUF-Sprachmodellen arbeiten. Die Werkzeuge decken Texte, Logs, SQLite-Datenbanken,
-Git/GitHub, Modellverwaltung, Prompt-Routing und Webseiten ab. Sie sind primär für macOS
-(Apple Silicon, Metal) gedacht, sekundär für Linux (CPU); Deutsch und Englisch werden
-unterstützt.
+## 1. Introduction and Goals
 
-Die wichtigsten Anforderungen:
+`lm-tools` is a collection of seven command-line tools in Rust that work with local
+GGUF language models. The tools cover texts, logs, SQLite databases,
+Git/GitHub, model management, prompt routing, and websites. They are primarily intended for macOS
+(Apple Silicon, Metal), secondarily for Linux (CPU); German and English are
+supported.
 
-- Modellverzeichnis per Parameter oder Umgebung, Deutsch und Englisch, Auswahl nach
-  Hardware, RAM und vorhandenen Dateien, optionaler Downloader.
-- Texte zusammenfassen, übersetzen, verschlagworten (höchstens fünf) und kategorisieren.
-- Logs zählen, gruppieren und berichten; SQLite lesend untersuchen, abfragen und
-  beschreiben; GitHub über `git` und `gh`; Prompts lokal einem Agenten zuordnen.
-- Einheitliche maschinenlesbare Ausgabe über den JSON-Contract `lm-tools/v1`.
+The most important requirements:
 
-Wichtige Qualitätsziele sind Sicherheit an den Vertrauensgrenzen (nur lesender
-Datenbankzugriff, Adressschutz beim Webabruf, geprüfte Downloads), Korrektheit der
-Ausgaben, klare Fehler mit stabilen Exit-Codes, leichte Wartbarkeit durch gemeinsame
-Crates und Portabilität. Messwerte oder Benchmarks sind nicht dokumentiert und werden
-hier nicht behauptet.
+- Model directory via parameter or environment, German and English, selection by
+  hardware, RAM, and existing files, optional downloader.
+- Summarize, translate, tag (at most five), and categorize texts.
+- Count, group, and report logs; inspect, query, and describe SQLite read-only;
+  GitHub via `git` and `gh`; map prompts to an agent locally.
+- Unified machine-readable output via JSON contract `lm-tools/v1`.
 
-Stakeholder sind die Nutzer:innen der Werkzeuge, Entwickler:innen und der Eigentümer des
-Repositorys.
+Important quality goals are security at the trust boundaries (read-only
+database access, address protection during web retrieval, verified downloads), correctness of
+outputs, clear errors with stable exit codes, easy maintainability through shared
+crates, and portability. Measurements or benchmarks are not documented and are not
+claimed here.
 
-## 2. Randbedingungen
+Stakeholders are the users of the tools, developers, and the owner of the
+repository.
 
-**Technisch**
+## 2. Constraints
 
-- Rust, Edition 2024, Workspace-Version `0.1.0`, Lizenz Apache-2.0, `publish = false`.
-- Kein `unsafe`: Der Workspace-Lint setzt `unsafe_code = "forbid"`.
-- Inferenz mit `llama-cpp-2` `=0.1.161`, auf macOS mit den Features `common` und
-  `metal`, sonst mit `common` und `openmp` (siehe
-  [ADR 0001](adr/0001-inferenz-llama-cpp-2.md)). Nur `lm-core::engine` kennt die
-  Bibliothek; der Rest nutzt den Trait `Generator`.
-- Lokale GGUF-Modelle, SQLite über `rusqlite` mit `bundled`, `hooks` und `limits`,
-  HTML-Extraktion über `dom_smoothie` und `htmd`, Netzwerk über `ureq`, optionales
-  JavaScript-Laden über `chromiumoxide`.
-- Kein Dienst, keine Weboberfläche, keine OpenAPI-Schnittstelle. Die Schnittstelle ist
-  die Kommandozeile und der JSON-Umschlag in
+**Technical**
+
+- Rust, Edition 2024, workspace version `0.1.0`, license Apache-2.0, `publish = false`.
+- No `unsafe`: the workspace lint sets `unsafe_code = "forbid"`.
+- Inference with `llama-cpp-2` `=0.1.161`, on macOS with the `common` and
+  `metal` features, otherwise with `common` and `openmp` (see
+  [ADR 0001](adr/0001-inference-llama-cpp-2.md)). Only `lm-core::engine` knows the
+  library; the rest uses the `Generator` trait.
+- Local GGUF models, SQLite via `rusqlite` with `bundled`, `hooks`, and `limits`,
+  HTML extraction via `dom_smoothie` and `htmd`, network via `ureq`, optional
+  JavaScript loading via `chromiumoxide`.
+- No service, no web interface, no OpenAPI interface. The interface is
+  the command line and the JSON envelope in
   [docs/contract/envelope.v1.schema.json](contract/envelope.v1.schema.json).
-- Die Modellliste `crates/lm-core/src/models.toml` und die Routing-Matrix
-  `crates/lm-route/src/routes.toml` sind einkompiliert.
-- Konfiguration über Umgebungsvariablen: `LM_MODELS_DIR`, `LM_ROUTES`.
-- `cargo-deny` erlaubt eine Allowlist permissiver Lizenzen; MPL-2.0 ist nur für
-  `cssparser`, `cssparser-macros`, `dtoa-short` und `selectors` (über `dom_smoothie` in
-  `lm-web`) als Ausnahme eingetragen.
+- The model list `crates/lm-core/src/models.toml` and the routing matrix
+  `crates/lm-route/src/routes.toml` are compiled in.
+- Configuration via environment variables: `LM_MODELS_DIR`, `LM_ROUTES`.
+- `cargo-deny` allows an allowlist of permissive licenses; MPL-2.0 is registered as an exception
+  only for `cssparser`, `cssparser-macros`, `dtoa-short`, and `selectors` (via `dom_smoothie` in
+  `lm-web`).
 
-**Organisatorisch**
+**Organizational**
 
-- Die Dokumentation ist deutsch, Diagramme sind englisch. Es gibt keine Docs-Site und
-  keine Versionierung der Dokumentation.
-- Das Projekt nutzt kein sdd; es gibt keine Tech Specs oder PRDs. ADRs stehen in
+- Every page exists in English (`<name>.md`) and German (`<name>_de.md`); diagrams
+  are in English. There is no docs site and
+  no documentation versioning.
+- The project does not use sdd; there are no tech specs or PRDs. ADRs are in
   `docs/adr/`.
-- Plattform-, Test- und Projektstatus (Linux, `gh`-Ersatz, PostgreSQL, Multi-GPU,
-  `release-sbom`, Actions): siehe [Bekannte Grenzen](../README.md#bekannte-grenzen).
+- Platform, test, and project status (Linux, `gh` stand-in, PostgreSQL, multi-GPU,
+  `release-sbom`, Actions): see [Known Limitations](../README.md#known-limitations).
 
-## 3. Kontextabgrenzung
+## 3. Context and Scope
 
-Nutzer:innen rufen die CLI-Werkzeuge auf. Die Werkzeuge lesen und schreiben lokale
-Dateien, laden Modelle von Hugging Face, verwalten GitHub über `git` und `gh` und rufen
-Webseiten über HTTP oder Chromium ab. Die Abgrenzung zeigt das D2-Diagramm:
+Users invoke the CLI tools. The tools read and write local
+files, download models from Hugging Face, manage GitHub via `git` and `gh`, and retrieve
+websites via HTTP or Chromium. The boundary is shown by the D2 diagram:
 
 ![System context](architecture/00-system-context.svg)
 
-Dieselben Beteiligten und Beziehungen aus Sicht des C4-System-Context:
+The same participants and relationships from the perspective of the C4 System Context:
 
 ![System context C4](architecture/structurizr/SystemContext.svg)
 
-Legende des C4-Diagramms:
+Legend of the C4 diagram:
 
 ![C4 legend](architecture/structurizr/SystemContext-key.svg)
 
-Das D2-Diagramm zeigt die Kanäle und Datenarten kompakt; das Structurizr-Diagramm trennt
-Person, System in Scope und externe Systeme mit ihren Beziehungen und Technologien. Die
-Beteiligten und Beziehungen sind in beiden Darstellungen gleich.
+The D2 diagram shows channels and data types compactly; the Structurizr diagram separates
+person, system in scope, and external systems with their relationships and technologies. The
+participants and relationships are the same in both representations.
 
-- **System in Scope:** `lm-tools` mit den sieben Werkzeugen `lm-text`, `lm-log`, `lm-db`,
-  `lm-git`, `lm-models`, `lm-route` und `lm-web`.
-- **Nutzer:** ein Mensch an der Kommandozeile oder ein Skript, das die Programme aufruft.
-- **Lokale Dateien:** GGUF-Modelle im Modellverzeichnis, SQLite-Datenbanken (nur lesend)
-  und Logdateien. `lm-models` schreibt heruntergeladene Modelle in das Modellverzeichnis.
-- **Hugging Face:** einzige Downloadquelle für Katalogmodelle, immer über HTTPS.
-- **GitHub:** `lm-git` ruft `git` und für Issues und Pull Requests `gh` als Kindprozesse
-  auf; geschrieben wird nur mit `--create`, `--update` oder `push`.
-- **Websites:** `lm-web` lädt Seiten ohne Browser über `ureq` oder mit `--js` über
-  Chromium, im geschützten Modus immer durch einen Prüf-Proxy.
+- **System in scope:** `lm-tools` with the seven tools `lm-text`, `lm-log`, `lm-db`,
+  `lm-git`, `lm-models`, `lm-route`, and `lm-web`.
+- **Users:** a human at the command line or a script that calls the programs.
+- **Local files:** GGUF models in the model directory, SQLite databases (read-only),
+  and log files. `lm-models` writes downloaded models into the model directory.
+- **Hugging Face:** only download source for catalog models, always via HTTPS.
+- **GitHub:** `lm-git` calls `git` and, for issues and pull requests, `gh` as child processes;
+  writing happens only with `--create`, `--update`, or `push`.
+- **Websites:** `lm-web` loads pages without a browser via `ureq` or with `--js` via
+  Chromium, in protected mode always through a checking proxy.
 
-Technische Schnittstellen: Dateipfade und stdin/stdout/stderr, JSON auf stdout, Aufrufe
-von `git` und `gh`, HTTPS zu Hugging Face, HTTP/HTTPS zu Webseiten und SQLite-Dateien.
-Die Details der Webseiten-Sicherheit stehen unter
-[lm-web Adressschutz](explanation/sicherheit.md#lm-web-adressschutz).
+Technical interfaces: file paths and stdin/stdout/stderr, JSON on stdout, calls
+to `git` and `gh`, HTTPS to Hugging Face, HTTP/HTTPS to websites, and SQLite files.
+Details of website security are under
+[lm-web Address Protection](explanation/security.md#lm-web-address-protection).
 
-## 4. Lösungsstrategie
+## 4. Solution Strategy
 
-- **Gemeinsamer Kern, dünne Werkzeuge.** `lm-core` enthält Hardware-Erkennung,
-  Modellkatalog, Auswahl, Inferenz, Aufteilen, Sprachen und JSON-Contract. `lm-cli`
-  bündelt Optionen, Eingabe, Modellladen, Fehlerbehandlung und Ausgabe. Die sieben
-  Werkzeug-Crates setzen nur ihre Unterbefehle und Aufgaben um.
-- **Lokale Inferenz hinter einem Trait.** Der Trait `Generator` trennt die Aufgaben von
-  `llama-cpp-2`; `LlamaEngine` ist die Implementierung. Aufgaben sind mit einem
-  Ersatz-Generator ohne Modell testbar. Die gepinnte Version der Bibliothek steckt nur
+- **Shared core, thin tools.** `lm-core` contains hardware detection,
+  model catalog, selection, inference, chunking, languages, and JSON contract. `lm-cli`
+  bundles options, input, model loading, error handling, and output. The seven
+  tool crates implement only their subcommands and tasks.
+- **Local inference behind a trait.** The `Generator` trait separates the tasks from
+  `llama-cpp-2`; `LlamaEngine` is the implementation. Tasks are testable with a
+  replacement generator without a model. The pinned version of the library is only
   in `crates/lm-core/src/engine.rs`.
-- **Ein Außenformat.** Jeder Aufruf mit `--json` schreibt genau einen Umschlag
-  `lm-tools/v1`; neue Werkzeuge definieren nur ihr `data` (ADR 0002).
-- **Sicherheit an den Grenzen.** `lm-db` öffnet nur lesend und erlaubt nur lesende
-  Anweisungen; `lm-web` prüft Adressen vor jeder Verbindung und nutzt für Chromium einen
-  Prüf-Proxy; `lm-models` prüft Dateinamen, Größen und SHA-256; Prompts behandeln
-  Nutzertext als Daten. Details unter [Sicherheit](explanation/sicherheit.md).
-- **Offline-fähige Dokumentation.** Diagramme sind gerenderte SVGs ohne externe
-  Ressourcen; die Quellen liegen bei.
+- **One external format.** Every call with `--json` writes exactly one envelope
+  `lm-tools/v1`; new tools define only their `data` (ADR 0002).
+- **Security at the boundaries.** `lm-db` opens read-only and allows only read
+  statements; `lm-web` checks addresses before every connection and uses a
+  checking proxy for Chromium; `lm-models` checks file names, sizes, and SHA-256; prompts treat
+  user text as data. Details under [Security](explanation/security.md).
+- **Offline-capable documentation.** Diagrams are rendered SVGs without external
+  resources; the sources are included.
 
-## 5. Bausteinsicht
+## 5. Building Block View
 
-Die Bausteine und Abhängigkeiten:
+The building blocks and dependencies:
 
 ![Crates and dependencies](architecture/01-crates-and-dependencies.svg)
 
-- Die sieben Werkzeug-Crates hängen an `lm-cli` und direkt an `lm-core`; `lm-cli` hängt
-  an `lm-core`. Die gemeinsamen Crates sind grün, Laufzeitabhängigkeiten gestrichelt.
-- `lm-core` nutzt `llama-cpp-2` für die Inferenz; nur dieses Crate bindet die
-  C++-Bibliothek ein. `lm-db` nutzt `rusqlite`, `lm-web` nutzt `chromiumoxide`,
-  `dom_smoothie`/`htmd` und `ureq`, `lm-models` nutzt `ureq`, `lm-git` ruft `git` und
-  `gh` als Prozesse auf.
-- Die Werkzeuge `lm-text`, `lm-log`, `lm-git`, `lm-models`, `lm-route` und `lm-web`
-  haben eigene Aufgaben- oder Schnittstellenmodule; `lm-db` kapselt Datenbank und
-  SQL-Übersetzung. Alle nutzen denselben `Cli`-Rahmen aus `lm-cli`.
-- Die Diagramme 02 und 03 in §6 zeigen die Abläufe; die genauen Optionen stehen in
-  [Befehle](reference/befehle.md), die Modellregeln in [Modelle](reference/modelle.md).
+- The seven tool crates depend on `lm-cli` and directly on `lm-core`; `lm-cli` depends
+  on `lm-core`. The shared crates are green, runtime dependencies dashed.
+- `lm-core` uses `llama-cpp-2` for inference; only this crate includes the
+  C++ library. `lm-db` uses `rusqlite`, `lm-web` uses `chromiumoxide`,
+  `dom_smoothie`/`htmd`, and `ureq`, `lm-models` uses `ureq`, `lm-git` calls `git` and
+  `gh` as processes.
+- The tools `lm-text`, `lm-log`, `lm-git`, `lm-models`, `lm-route`, and `lm-web`
+  have their own task or interface modules; `lm-db` encapsulates the database and
+  SQL translation. All use the same `Cli` framework from `lm-cli`.
+- Diagrams 02 and 03 in §6 show the flows; the exact options are in
+  [Commands](reference/commands.md), the model rules in [Models](reference/models.md).
 
-**Bausteine im Einzelnen**
+**Building Blocks in Detail**
 
-| Baustein | Verantwortung |
+| Building Block | Responsibility |
 | :--- | :--- |
-| `lm-core::hardware` | RAM, Kerne, Metal/CPU erkennen, Speicherbudget berechnen, freien Platz ermitteln |
-| `lm-core::catalog`, `lm-core::select` | Eingebauter Katalog, Eignung, GGUF-Suche, geteilte Dateien, Modell- und Quantisierungswahl |
-| `lm-core::engine` | Chat-Vorlage, Prompt-Bau, Kontextprüfung, llama.cpp, JSON-Grammatik, Denkblock entfernen |
-| `lm-core::chunk`, `lm-core::tasks`, `lm-core::language` | Verlustfreie Aufteilung, Budgets, Zusammenfassen, Klassifizieren, Spracherkennung |
-| `lm-core::contract` | Envelope, Fehlercodes, Exit-Codes, Meta-Daten |
-| `lm-cli` | Globale Optionen, `Cli`-Trait, Ausführung, stdin/Datei lesen, Sprache erkennen, Modell laden, `models`-Ausgabe |
-| `lm-text` | Aufgaben `tag` und `translate`; Unterbefehle für Texte |
-| `lm-log` | Log-Zerlegung (`parse`), Gruppierung, Bericht (`report`) |
-| `lm-db` | Lesender SQLite-Zugriff (`database`), SQL-Übersetzung und Bericht (`ask`) |
-| `lm-git` | Git-/gh-Aufrufe (`repo`), Entwürfe für Commit, PR und Issue (`draft`) |
-| `lm-models` | Katalogliste, Download-Auswahl und Hugging-Face-Zugriff (`hub`) |
-| `lm-route` | Routing-Matrix (`matrix`) und Zuordnung über `lm-core::tasks::classify` |
-| `lm-web` | Adressprüfung (`address`), HTTP (`http`), Chromium (`browser`), Prüf-Proxy (`proxy`), Extraktion (`extract`), Fragen (`ask`) |
+| `lm-core::hardware` | Detect RAM, cores, Metal/CPU; calculate memory budget; determine free space |
+| `lm-core::catalog`, `lm-core::select` | Built-in catalog, suitability, GGUF search, split files, model and quantization selection |
+| `lm-core::engine` | Chat template, prompt construction, context check, llama.cpp, JSON grammar, removing thinking block |
+| `lm-core::chunk`, `lm-core::tasks`, `lm-core::language` | Lossless splitting, budgets, summarizing, classifying, language detection |
+| `lm-core::contract` | Envelope, error codes, exit codes, metadata |
+| `lm-cli` | Global options, `Cli` trait, execution, reading stdin/file, detecting language, loading model, `models` output |
+| `lm-text` | Tasks `tag` and `translate`; subcommands for texts |
+| `lm-log` | Log parsing (`parse`), grouping, report (`report`) |
+| `lm-db` | Read-only SQLite access (`database`), SQL translation and report (`ask`) |
+| `lm-git` | Git/gh calls (`repo`), drafts for commit, PR, and issue (`draft`) |
+| `lm-models` | Catalog list, download selection, and Hugging Face access (`hub`) |
+| `lm-route` | Routing matrix (`matrix`) and assignment via `lm-core::tasks::classify` |
+| `lm-web` | Address check (`address`), HTTP (`http`), Chromium (`browser`), checking proxy (`proxy`), extraction (`extract`), questions (`ask`) |
 
-Der Ablauf Laden, Hauptinhalt, Markdown in `lm-web` stammt aus dem Projekt
+The load, main content, Markdown flow in `lm-web` comes from the project
 Zheng-Bote/mcp-web-fetcher.
 
-## 6. Laufzeitsicht
+## 6. Runtime View
 
-### Textaufgaben und Modellauswahl
+### Text Tasks and Model Selection
 
 ![Text task flow](architecture/02-text-task-flow.svg)
 
-- Textaufgaben lesen eine Datei oder stdin. `lm-cli` prüft UTF-8, lehnt leeren Text ab und
-  bestimmt die Sprache, wenn `--lang` fehlt.
-- Braucht ein Befehl kein Modell, geht er direkt zur Ausgabe: `models` bei allen
-  Werkzeugen außer `lm-models`, `lm-models list` und `download`, `lm-log stats`, `lm-db info` und `query`,
-  `lm-web fetch`, `lm-route matrix` sowie `lm-git branch-create`, `branch-delete`,
-  `push` und `pull`.
-- Sonst wird Hardware erkannt, das Modellverzeichnis rekursiv durchsucht und das erste
-  passende Katalogmodell im Budget gewählt; `--model` umgeht die Auswahl. Fehler enden im
-  Fehlerpfad mit `error.code` und Exit-Code.
-- Die Engine lädt das Modell, prüft die Chat-Vorlage und legt die Kontextgröße fest.
-  Lange Texte werden verlustfrei aufgeteilt oder verdichtet, dann erzeugt das Modell die
-  Antwort.
-- Jeder Erfolg und jeder Fehler endet in einem Ausgabepfad: Klartext oder ein JSON-Objekt
-  mit `warnings`, `meta` und Exit-Code. Details: [JSON-Contract](reference/json-contract.md).
+- Text tasks read a file or stdin. `lm-cli` checks UTF-8, rejects empty text, and
+  determines the language if `--lang` is missing.
+- If a command does not need a model, it goes directly to output: `models` in all
+  tools except `lm-models`, `lm-models list` and `download`, `lm-log stats`, `lm-db info` and `query`,
+  `lm-web fetch`, `lm-route matrix`, and `lm-git branch-create`, `branch-delete`,
+  `push`, and `pull`.
+- Otherwise hardware is detected, the model directory is searched recursively, and the first
+  matching catalog model within budget is selected; `--model` bypasses selection. Errors end in the
+  error path with `error.code` and exit code.
+- The engine loads the model, checks the chat template, and sets the context size.
+  Long texts are split losslessly or condensed, then the model generates the
+  response.
+- Every success and every error ends in one output path: plain text or a JSON object
+  with `warnings`, `meta`, and exit code. Details: [JSON Contract](reference/json-contract.md).
 
-### Webseiten-Abruf und Adressschutz
+### Website Fetch and Address Protection
 
 ![lm-web fetch and address protection](architecture/03-lm-web-fetch-and-address-protection.svg)
 
-- Die Adressprüfung akzeptiert nur HTTP und HTTPS ohne Zugangsdaten und prüft ohne
-  `--allow-local` alle aufgelösten IP-Adressen auf Öffentlichkeit.
-- Der HTTP-Weg (`ureq`) nutzt im geschützten Modus einen Resolver, der jede Verbindung
-  und jede Weiterleitung erneut prüft, und schaltet Umgebungsproxys ab.
-- Der Chromium-Weg startet Chromium mit temporärem Profil und Sandbox. Ohne
-  `--allow-local` läuft jede Anfrage des Browsers, auch für Skripte, Bilder und
-  Weiterleitungen, durch einen lokalen Prüf-Proxy. Er prüft die aufgelösten Adressen und
-  meldet bei Sperre `403`. Mit `--allow-local` entfällt der Proxy.
-- Wird das Hauptdokument gesperrt, entsteht ein Weiterleitungsfehler; gesperrte
-  Unterressourcen machen eine sonst erfolgreiche Seite nicht ungültig.
-- Beide Wege enden in der Extraktion (Readability, `htmd`, Zeit- und Tiefenlimits) und
-  dann in Markdown, Zusammenfassung oder Antwort. Einzelheiten:
-  [Sicherheit](explanation/sicherheit.md#lm-web-adressschutz) und
-  [Webseiten auswerten](how-to/webseiten-auswerten.md).
+- Address protection accepts only HTTP and HTTPS without credentials and, without
+  `--allow-local`, checks all resolved IP addresses for public reachability.
+- The HTTP path (`ureq`) uses a resolver in protected mode that checks every connection
+  and every redirect again, and disables environment proxies.
+- The Chromium path starts Chromium with a temporary profile and sandbox. Without
+  `--allow-local`, every request of the browser, including for scripts, images, and
+  redirects, runs through a local checking proxy. It checks the resolved addresses and
+  reports `403` when blocked. With `--allow-local`, the proxy is omitted.
+- If the main document is blocked, a redirect error results; blocked
+  subresources do not invalidate an otherwise successful page.
+- Both paths end in extraction (Readability, `htmd`, time and depth limits) and
+  then in Markdown, summary, or answer. Details:
+  [Security](explanation/security.md#lm-web-address-protection) and
+  [Analyze Web Pages](how-to/analyze-web-pages.md).
 
-## 7. Verteilung
+## 7. Deployment View
 
-`lm-tools` ist eine lokale Kommandozeilen-Sammlung, kein Server und kein Container. Die
-sieben Programme werden aus dem Workspace gebaut und nach `~/.local/bin` (oder in ein
-anderes `cargo install --root`) installiert. Es gibt keine Datenbankmigration und keinen
-Deployment-Prozess.
+`lm-tools` is a local command-line collection, not a server and not a container. The
+seven programs are built from the workspace and installed to `~/.local/bin` (or
+another `cargo install --root`). There is no database migration and no
+deployment process.
 
-Laufzeitdaten liegen auf dem lokalen Rechner:
+Runtime data is on the local machine:
 
-- das Modellverzeichnis aus `--models-dir` oder `LM_MODELS_DIR` mit GGUF-Dateien;
-- heruntergeladene Modelle unter `<Modellverzeichnis>/<klein geschriebener Katalogname>/`;
-- SQLite-Datenbanken, die `lm-db` nur lesend öffnet;
-- Logdateien, die `lm-log` liest; Webseiten werden nicht dauerhaft gespeichert.
+- the model directory from `--models-dir` or `LM_MODELS_DIR` with GGUF files;
+- downloaded models under `<model directory>/<lowercase catalog name>/`;
+- SQLite databases that `lm-db` opens read-only;
+- log files that `lm-log` reads; websites are not stored permanently.
 
-Die GitHub-Workflows unter `.github/workflows/` sind:
+The GitHub workflows under `.github/workflows/` are:
 
-- `security.yml` bei Pull Requests, Pushes auf `main`, wöchentlich und manuell: Trivy
-  (`vuln`, `secret`, `misconfig`), OSV-Scanner, `cargo-audit`, `cargo-deny` und
-  `govulncheck` (nur bei `go.mod`); alle Actions sind auf Commit-SHAs gepinnt.
-- `release-sbom.yml` bei veröffentlichten Releases: erzeugt CycloneDX- und
-  SPDX-SBOMs mit Trivy in `.sbom/`, hängt die Dateien an das Release und prüft
-  danach die CycloneDX-Datei auf HIGH/CRITICAL. SBOMs werden nie committet.
+- `security.yml` on pull requests, pushes to `main`, weekly, and manually: Trivy
+  (`vuln`, `secret`, `misconfig`), OSV Scanner, `cargo-audit`, `cargo-deny`, and
+  `govulncheck` (only with `go.mod`); all Actions are pinned to commit SHAs.
+- `release-sbom.yml` on published releases: generates CycloneDX and
+  SPDX SBOMs with Trivy in `.sbom/`, attaches the files to the release, and afterward
+  checks the CycloneDX file for HIGH/CRITICAL. SBOMs are never committed.
 
-Beide Workflows bauen und testen das Projekt nicht, siehe
-[Bekannte Grenzen](../README.md#bekannte-grenzen).
+Neither workflow builds or tests the project; see
+[Known Limitations](../README.md#known-limitations).
 
-## 8. Querschnittliche Konzepte
+## 8. Crosscutting Concepts
 
-**JSON-Contract und Fehler.** Alle Werkzeuge nutzen `lm-core::contract` über `lm-cli`.
-Der Umschlag hat feste Felder, `data` ist je Befehl ein Objekt. Fehlercodes und
-Exit-Codes sind stabil; Parameterfehler folgen mit `--json` ebenfalls dem Contract. Die
-vollständige Beschreibung steht unter [JSON-Contract](reference/json-contract.md) und in
+**JSON Contract and Errors.** All tools use `lm-core::contract` via `lm-cli`.
+The envelope has fixed fields, `data` is an object per command. Error codes and
+exit codes are stable; parameter errors with `--json` also follow the contract. The
+complete description is under [JSON Contract](reference/json-contract.md) and in
 [ADR 0002](adr/0002-json-contract.md).
 
-**Inferenz und Kontextbudget.** `LlamaEngine` prüft, dass die Datei existiert und eine
-Chat-Vorlage hat. Metal nutzt 999 GPU-Schichten, die CPU 0; die Threadzahl folgt der
-erkannten Kernzahl. Der Kontext ist `min(8192, n_ctx_train)`; `DEFAULT_CONTEXT` ist
-8192. Enthält die Vorlage `enable_thinking`, wird ein leerer Denkblock angehängt; ein
-führender Denkblock in der Antwort wird entfernt. Der Prompt besteht aus Systemnachricht
-und Nutzernachricht; der Nutzertext wird zwischen `<text>` und `</text>` eingesetzt und
-die Anweisung danach wiederholt. Die Teile werden getrennt tokenisiert, damit
-Steuerzeichen im Nutzertext gewöhnlicher Text bleiben. Mit JSON-Schema wird eine
-Grammatik erzeugt und mit gierigem Sampling verkettet. Zu lange Eingaben oder
-abgeschnittene Antworten sind Fehler. Aufgaben rechnen mit 256 Tokens Reserve für
-Vorlage und Anweisung; bleibt weniger als 128 Tokens für Eingabe, ist der Kontext zu
-klein. Aufteilen ist verlustfrei an Absatz, Zeile, Satz, Wort und zuletzt an
-Zeichenhälften.
+**Inference and Context Budget.** `LlamaEngine` checks that the file exists and has a
+chat template. Metal uses 999 GPU layers, the CPU 0; the thread count follows the
+detected core count. The context is `min(8192, n_ctx_train)`; `DEFAULT_CONTEXT` is
+8192. If the template contains `enable_thinking`, an empty thinking block is appended; a
+leading thinking block in the response is removed. The prompt consists of a system message
+and a user message; the user text is inserted between `<text>` and `</text>` and
+the instruction is repeated afterward. The parts are tokenized separately so that
+control characters in the user text remain ordinary text. With a JSON schema, a
+grammar is generated and combined with greedy sampling. Inputs that are too long or
+truncated responses are errors. Tasks calculate with 256 tokens reserve for
+template and instruction; if fewer than 128 tokens remain for input, the context is too
+small. Splitting is lossless at paragraph, line, sentence, and word boundaries, and as a last resort in the
+middle, between two characters.
 
-**Sprachen.** Für gelesene Texte (`read_text`: `lm-text`, `lm-git issue`, `lm-route
-route`) erkennt `whatlang` Deutsch oder Englisch aus einer Allowlist; ohne Buchstaben
-wird Deutsch angenommen und eine Warnung ergänzt. `--lang` überschreibt die Erkennung.
-`lm-web` setzt `meta.language` aus `--lang` oder der Erkennung des Seitentexts, ohne
-Rückfall. Die Sprache von Berichten, Entwürfen und Übersetzungen steuert `--to`. Die
-Prompts sind englisch und nennen die gewünschte Sprache.
+**Languages.** For read texts (`read_text`: `lm-text`, `lm-git issue`, `lm-route
+route`), `whatlang` detects German or English from an allowlist; without letters,
+German is assumed and a warning is added. `--lang` overrides detection.
+`lm-web` sets `meta.language` from `--lang` or detection of the page text, without
+fallback. The language of reports, drafts, and translations is controlled by `--to`. The
+prompts are in English and name the desired language.
 
-**Sicherheit.** Die Vertrauensgrenzen und Schutzmechanismen stehen in
-[Sicherheit](explanation/sicherheit.md). Kurz: Nutzertext gilt als Daten, ist aber kein
-sicherer Schutz gegen Anweisungen im Text; `lm-db` ist nur lesend; `lm-web` prüft
-Adressen vor jeder Verbindung; `lm-models` prüft Namen, Größe, Bereich und SHA-256;
-`lm-git` ruft Programme ohne Shell auf.
+**Security.** The trust boundaries and protection mechanisms are in
+[Security](explanation/security.md). In short: user text is treated as data but is not a
+secure protection against instructions in the text; `lm-db` is read-only; `lm-web` checks
+addresses before every connection; `lm-models` checks names, size, range, and SHA-256;
+`lm-git` calls programs without a shell.
 
-**Diagnose.** Fehler und Hinweise gehen ohne `--json` auf stderr, siehe
-[JSON-Contract](reference/json-contract.md#umschlag). `--verbose` zeigt die Meldungen von llama.cpp; ohne die Option werden sie
-unterdrückt. Downloadfortschritt erscheint nur im Terminal auf stderr. `meta` enthält
-Modelldatei, Sprache und Dauer. Es werden keine eigenen Logdateien geschrieben.
+**Diagnostics.** Errors and notices go to stderr without `--json`; see
+[JSON Contract](reference/json-contract.md#envelope). `--verbose` shows llama.cpp messages; without
+the option they are suppressed. Download progress appears only in the terminal on stderr. `meta` contains
+model file, language, and duration. No separate log files are written.
 
-**Modellauswahl.** Regeln und Zahlen stehen in [Modelle](reference/modelle.md), die
-Begründung in [Modellauswahl](explanation/modellauswahl.md).
+**Model Selection.** Rules and numbers are in [Models](reference/models.md), the
+rationale in [Model Selection](explanation/model-selection.md).
 
-## 9. Architekturentscheidungen
+## 9. Architecture Decisions
 
-| ADR | Status | Entscheidung |
+| ADR | Status | Decision |
 | :--- | :--- | :--- |
-| [ADR 0001](adr/0001-inferenz-llama-cpp-2.md) | angenommen, 2026-12-25 | Inferenz mit `llama-cpp-2`, GGUF, auf macOS mit `metal`, JSON über Grammatiken; Version exakt gepinnt, nur `engine.rs` kennt die API |
-| [ADR 0002](adr/0002-json-contract.md) | angenommen, 2026-12-25 | Einheitlicher JSON-Umschlag `lm-tools/v1` für alle Werkzeuge, feste Fehlercodes und Exit-Codes, `data` je Befehl |
+| [ADR 0001](adr/0001-inference-llama-cpp-2.md) | accepted, 2026-12-25 | Inference with `llama-cpp-2`, GGUF, on macOS with `metal`, JSON via grammars; version pinned exactly, only `engine.rs` knows the API |
+| [ADR 0002](adr/0002-json-contract.md) | accepted, 2026-12-25 | Unified JSON envelope `lm-tools/v1` for all tools, fixed error codes and exit codes, `data` per command |
 
-Weitere Festlegungen ergeben sich aus Code und Randbedingungen: kein Server, gemeinsame
-Crates `lm-core` und `lm-cli`, lokale Dateien statt Datenbankdienst, nur lesender
-SQLite-Zugriff, zurückgestelltes PostgreSQL und Multi-GPU.
+Further decisions follow from code and constraints: no server, shared
+crates `lm-core` and `lm-cli`, local files instead of a database service, read-only
+SQLite access, deferred PostgreSQL and multi-GPU.
 
-## 10. Qualitätsanforderungen und Tests
+## 10. Quality Requirements and Tests
 
-| Qualitätsziel | Umsetzung und Prüfung |
+| Quality Goal | Implementation and Verification |
 | :--- | :--- |
-| Sicherheit | Nur lesender Datenbankzugriff, Adressschutz, Prüf-Proxy, Download-Prüfsummen, `unsafe` verboten; Tests für Adressen, Proxy, Extraktion, read-only SQLite, Downloads |
-| Korrektheit | JSON-Contract-Tests, verlustfreie Aufteilung, Wortlaut-Prüfung der Zitate bei `lm-web ask`, Modellauswahltests mit Ersatz-Generator |
-| Nachvollziehbarkeit | Klare Fehlercodes und Exit-Codes, Warnungen, `meta`, `--verbose`; ADRs und arc42 |
-| Wartbarkeit | Kleine Werkzeug-Crates, `Generator`-Trait, gemeinsame CLI, Tests ohne Modell möglich |
-| Portabilität | Metal auf macOS ARM64, CPU sonst; Plattformstatus siehe [Bekannte Grenzen](../README.md#bekannte-grenzen) |
+| Security | Read-only database access, address protection, checking proxy, download checksums, `unsafe` forbidden; tests for addresses, proxy, extraction, read-only SQLite, downloads |
+| Correctness | JSON contract tests, lossless splitting, verbatim quote checking in `lm-web ask`, model selection tests with replacement generator |
+| Traceability | Clear error codes and exit codes, warnings, `meta`, `--verbose`; ADRs and arc42 |
+| Maintainability | Small tool crates, `Generator` trait, shared CLI, tests possible without a model |
+| Portability | Metal on macOS ARM64, CPU otherwise; platform status see [Known Limitations](../README.md#known-limitations) |
 
-Lokale Prüfungen:
+Local checks:
 
 ```sh
 cargo fmt --check
 cargo clippy --workspace --all-targets -- -D warnings
 cargo test --workspace
-LM_MODELS_DIR=/pfad/zu/gguf cargo test --release --workspace -- --ignored --test-threads=1
+LM_MODELS_DIR=/path/to/gguf cargo test --release --workspace -- --ignored --test-threads=1
 ```
 
-Tests mit echten Modellen und Chromium sind mit `#[ignore]` markiert. Der letzte
-Befehl führt sie aus und braucht `LM_MODELS_DIR` und Chrome oder Chromium. Nur die
-Modelltests laufen mit `--test model` vor `--`. Messwerte oder Benchmarks sind nicht dokumentiert.
+Tests with real models and Chromium are marked with `#[ignore]`. The last
+command runs them and needs `LM_MODELS_DIR` and Chrome or Chromium. To run only the
+model tests, add `--test model` before `--`. Measurements or benchmarks are not documented.
 
-## 11. Risiken und technische Schulden
+## 11. Risks and Technical Debt
 
-- **Plattform- und Projektgrenzen.** Linux ist ungetestet, GitHub wurde nur mit einem
-  `gh`-Ersatz getestet, PostgreSQL und Multi-GPU sind zurückgestellt, `release-sbom`
-  lief noch nie und CI baut/testet nicht; Details unter
-  [Bekannte Grenzen](../README.md#bekannte-grenzen).
-- **Nur eine geprüfte Umgebung.** Die Aussagen zur Laufzeit stützen sich auf eine
-  geprüfte Umgebung; andere Hardware, Linux oder andere Modelle sind nicht abgedeckt.
-- **Modellabhängige Tests standardmäßig übersprungen.** Die echten Modell- und
-  Browsertests laufen nur mit `--ignored` und passender Umgebung.
-- **Gepinnte, instabile Bibliothek.** `llama-cpp-2` 0.1.x garantiert keine stabile API;
-  sie ist exakt gepinnt und nur in `engine.rs` gekapselt.
-- **Prompt-Injection ist nicht gelöst.** Anweisungen in fremden Texten werden als Daten
-  behandelt, ein sicherer Schutz ist das nicht. Ausgaben zu fremden Texten nicht
-  ungeprüft weiterverarbeiten; `lm-db ask` kann die Frage falsch verstehen, `lm-web ask`
-  kann ein Zitat an der Frage vorbeigehen.
-- **Abhängigkeiten der Webauswertung.** `lm-web --js` braucht Chrome oder Chromium;
-  Seiten mit Login oder Bot-Schutz gehen nicht; lange Seiten brauchen bei `ask` etwa eine
-  halbe Minute. `--allow-local` schaltet den Adressschutz absichtlich ab.
-- **Kleine Modelle.** Qualität der Zusammenfassungen, Tags, Berichte und SQL-Abfragen
-  hängt vom lokalen Modell ab; das ist durch Regeln und Zitate abgefedert, nicht
-  garantiert.
+- **Platform and project limits.** Linux is untested, GitHub was tested only with a
+  `gh` stand-in, PostgreSQL and multi-GPU are deferred, `release-sbom`
+  has never run, and CI does not build/test; details under
+  [Known Limitations](../README.md#known-limitations).
+- **Only one verified environment.** Statements about runtime rely on one
+  verified environment; other hardware, Linux, or other models are not covered.
+- **Model-dependent tests skipped by default.** The real model and
+  browser tests run only with `--ignored` and a matching environment.
+- **Pinned, unstable library.** `llama-cpp-2` 0.1.x does not guarantee a stable API;
+  it is pinned exactly and encapsulated only in `engine.rs`.
+- **Prompt injection is not solved.** Instructions in third-party texts are treated as data,
+  but that is not a secure protection. Do not process output about third-party texts without
+  verification; `lm-db ask` can misunderstand the question; `lm-web ask`
+  can return a quote that does not match the question.
+- **Dependencies of web analysis.** `lm-web --js` needs Chrome or Chromium;
+  pages with login or bot protection do not work; long pages need about half a
+  minute for `ask`. `--allow-local` deliberately disables address protection.
+- **Small models.** Quality of summaries, tags, reports, and SQL queries
+  depends on the local model; this is cushioned by rules and quotes, not
+  guaranteed.
 
-Offene Fragen für den Eigentümer: Linux-Build und -Test, echte `gh`-Tests, erster Lauf
-von `release-sbom`, Entscheidung zu PostgreSQL und Multi-GPU, Messwerte für Laufzeit und
-Speicherbedarf.
+Open questions for the owner: Linux build and test, real `gh` tests, first run
+of `release-sbom`, decision on PostgreSQL and multi-GPU, measurements for runtime and
+memory requirements.
 
-## 12. Glossar
+## 12. Glossary
 
-| Begriff | Bedeutung |
+| Term | Meaning |
 | :--- | :--- |
-| **GGUF** | Dateiformat für lokale Sprachmodelle, das `llama-cpp-2` lädt |
-| **Quantisierung** | Kompression der Modellgewichte, etwa `Q4_K_M` oder `Q8_0`; kleiner heißt meist schneller, aber ungenauer |
-| **KV-Cache** | Zwischenspeicher für den Kontext; wächst mit der Kontextlänge und wird im Speicherbudget mitgerechnet |
-| **Metal / CPU** | Rechenwege: Metal auf macOS ARM64, sonst CPU |
-| **Speicherbudget** | Anteil des RAM, den Modell und KV-Cache höchstens belegen sollen |
-| **Kontext** | Tokenfenster des Modells; die Werkzeuge rechnen mit höchstens 8192 Tokens |
-| **Umschlag / Envelope** | Das JSON-Objekt `lm-tools/v1` mit `contract`, `tool`, `status`, `data`, `error`, `warnings`, `meta` |
-| **Route / Matrix** | Kategorie eines Prompts und zugeordneter Agent in `lm-route` |
-| **Hauptinhalt** | Der von Readability erkannte Artikeltext einer Webseite; fällt er weg, wird die ganze Seite genommen |
-| **Prüf-Proxy** | Lokaler Proxy zwischen Chromium und Netz, der jede Adresse vor der Verbindung prüft |
-| **Chat-Vorlage** | Im Modell hinterlegte Vorlage für System- und Nutzernachrichten; ohne sie wird ein Modell nicht geladen |
+| **GGUF** | File format for local language models that `llama-cpp-2` loads |
+| **Quantization** | Compression of model weights, for example `Q4_K_M` or `Q8_0`; smaller usually means faster but less accurate |
+| **KV Cache** | Cache for the context; grows with context length and is counted in the memory budget |
+| **Metal / CPU** | Compute paths: Metal on macOS ARM64, CPU otherwise |
+| **Memory Budget** | Share of RAM that model and KV cache should occupy at most |
+| **Context** | Token window of the model; the tools calculate with at most 8192 tokens |
+| **Envelope** | The JSON object `lm-tools/v1` with `contract`, `tool`, `status`, `data`, `error`, `warnings`, `meta` |
+| **Route / Matrix** | Category of a prompt and assigned agent in `lm-route` |
+| **Main Content** | The article text of a website detected by Readability; if it is missing, the whole page is used |
+| **Verification Proxy** | Local proxy between Chromium and the network that checks every address before the connection |
+| **Chat Template** | Template stored in the model for system and user messages; without it, a model is not loaded |

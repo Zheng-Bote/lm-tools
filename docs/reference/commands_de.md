@@ -1,5 +1,7 @@
 # Befehle und Optionen
 
+[English](commands.md) | Deutsch
+
 Alle sieben Werkzeuge sind eigenständige Programme. Sie teilen die globalen Optionen und
 haben zusätzlich eine `help`-Unterhilfe (`--help` / `-h`). Die Version (`--version` / `-V`)
 geben sie im Klartext aus, auch mit `--json`.
@@ -129,7 +131,7 @@ Modell, `summarize` und `ask` nutzen es.
 
 `--js` lädt die Seite mit Chromium statt über den einfachen HTTP-Abruf. `--allow-local`
 erlaubt lokale und private Adressen. Einzelheiten zum Verhalten und zu den Schutzgrenzen
-stehen in [Webseiten auswerten](../how-to/webseiten-auswerten.md) und
-[Sicherheit](../explanation/sicherheit.md#lm-web-adressschutz).
+stehen in [Webseiten auswerten](../how-to/analyze-web-pages_de.md) und
+[Sicherheit](../explanation/security_de.md#lm-web-adressschutz).
 
-Die Ausgabeformate und Exit-Codes stehen im [JSON-Contract](json-contract.md).
+Die Ausgabeformate und Exit-Codes stehen im [JSON-Contract](json-contract_de.md).

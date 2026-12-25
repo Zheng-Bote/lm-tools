@@ -1,8 +1,10 @@
 # Webseiten auswerten
 
+[English](analyze-web-pages.md) | Deutsch
+
 Diese Anleitung zeigt, wie du mit `lm-web` Webseiten als Markdown lädst, zusammenfasst
-und befragst. Die Optionen stehen unter [Befehle](../reference/befehle.md#lm-web), die
-Schutzmechanismen unter [lm-web Adressschutz](../explanation/sicherheit.md#lm-web-adressschutz).
+und befragst. Die Optionen stehen unter [Befehle](../reference/commands_de.md#lm-web), die
+Schutzmechanismen unter [lm-web Adressschutz](../explanation/security_de.md#lm-web-adressschutz).
 
 ## Seite als Markdown laden
 
@@ -75,5 +77,5 @@ verworfen; hat das Modell eines erfunden, erscheint eine Warnung. Auch ein echte
 prüfe die ausgegebenen Textstellen. Bei langen Seiten dauert `ask` etwa eine halbe
 Minute.
 
-Siehe auch [Sicherheit](../explanation/sicherheit.md) und
-[JSON-Contract](../reference/json-contract.md).
+Siehe auch [Sicherheit](../explanation/security_de.md) und
+[JSON-Contract](../reference/json-contract_de.md).

@@ -1,54 +1,56 @@
-# lm-tools Dokumentation
+# lm-tools Documentation
 
-`lm-tools` sind sieben Kommandozeilenwerkzeuge in Rust, die mit lokalen GGUF-Modellen
-arbeiten. Der Überblick, die Voraussetzungen, die Installation und die bekannten Grenzen
-stehen im [README](../README.md). Alle Diagramme sind auf Englisch beschriftet, der Text
-ist auf Deutsch.
+English | [Deutsch](README_de.md)
+
+`lm-tools` are seven command-line tools in Rust that work with local GGUF models.
+The overview, prerequisites, installation, and known limitations are in the
+[README](../README.md). Every page is available in English
+(`<name>.md`) and German (`<name>_de.md`); all diagrams are labeled in English.
 
 ## Tutorials
 
-| Seite | Inhalt |
+| Page | Content |
 | :--- | :--- |
-| [Erste Schritte](tutorials/erste-schritte.md) | Installation, Modell laden, erste Zusammenfassung |
+| [Getting Started](tutorials/getting-started.md) | Installation, downloading a model, first summary |
 
 ## How-to Guides
 
-| Seite | Inhalt |
+| Page | Content |
 | :--- | :--- |
-| [Modelle verwalten](how-to/modelle-verwalten.md) | Katalog, Downloads, eigenes Verzeichnis, `--model` |
-| [Texte bearbeiten](how-to/texte-bearbeiten.md) | Zusammenfassen, übersetzen, taggen, kategorisieren, routen |
-| [Logs und Datenbanken auswerten](how-to/logs-und-datenbanken-auswerten.md) | `lm-log` und `lm-db` |
-| [Webseiten auswerten](how-to/webseiten-auswerten.md) | `lm-web` mit HTTP und Chromium |
-| [Git und GitHub](how-to/git-und-github.md) | `lm-git` für Diffs, Commits, Issues, PRs und Branches |
-| [In Skripten nutzen](how-to/in-skripten-nutzen.md) | JSON, Exit-Codes und `jq` |
+| [Manage Models](how-to/manage-models.md) | Catalog, downloads, custom directory, `--model` |
+| [Process Text](how-to/process-text.md) | Summarize, translate, tag, categorize, route |
+| [Analyze Logs and Databases](how-to/analyze-logs-and-databases.md) | `lm-log` and `lm-db` |
+| [Analyze Web Pages](how-to/analyze-web-pages.md) | `lm-web` with HTTP and Chromium |
+| [Git and GitHub](how-to/git-and-github.md) | `lm-git` for diffs, commits, issues, PRs, and branches |
+| [Use in Scripts](how-to/use-in-scripts.md) | JSON, exit codes, and `jq` |
 
-## Referenz
+## Reference
 
-| Seite | Inhalt |
+| Page | Content |
 | :--- | :--- |
-| [Befehle](reference/befehle.md) | Alle Werkzeuge, Unterbefehle und Optionen |
-| [JSON-Contract](reference/json-contract.md) | Umschlag, Fehlercodes, Exit-Codes, `data` je Befehl |
-| [Modelle](reference/modelle.md) | Katalog, Hardware-Budget, Auswahlregeln, Quantisierung |
-| [JSON-Schema](contract/envelope.v1.schema.json) | Maschinenlesbares Schema des Umschlags |
+| [Commands](reference/commands.md) | All tools, subcommands, and options |
+| [JSON Contract](reference/json-contract.md) | Envelope, error codes, exit codes, `data` per command |
+| [Models](reference/models.md) | Catalog, hardware budget, selection rules, quantization |
+| [JSON Schema](contract/envelope.v1.schema.json) | Machine-readable schema of the envelope |
 
 ## Explanation
 
-| Seite | Inhalt |
+| Page | Content |
 | :--- | :--- |
-| [Modellauswahl](explanation/modellauswahl.md) | Speicherbudget, Rangfolge, Quantisierung |
-| [Sicherheit](explanation/sicherheit.md) | Vertrauensgrenzen, Anweisungen im Text, `lm-db`, `lm-web`, Downloads |
+| [Model Selection](explanation/model-selection.md) | Memory budget, ranking, quantization |
+| [Security](explanation/security.md) | Trust boundaries, instructions in text, `lm-db`, `lm-web`, downloads |
 
-## Architektur und Entscheidungen
+## Architecture and Decisions
 
-| Seite | Inhalt |
+| Page | Content |
 | :--- | :--- |
-| [arc42](arc42.md) | Architektur in zwölf Abschnitten, mit eingebundenen Diagrammen |
-| [Architekturdiagramme](architecture/README.md) | Index der D2- und C4-Diagramme, Quellen, Rendering |
-| [ADR 0001](adr/0001-inferenz-llama-cpp-2.md) | Inferenz mit llama-cpp-2 |
-| [ADR 0002](adr/0002-json-contract.md) | Einheitlicher JSON-Contract |
-| [Änderungen](../CHANGELOG.md) | Keep a Changelog, Stand `Unreleased` |
+| [arc42](arc42.md) | Architecture in twelve sections, with embedded diagrams |
+| [Architecture Diagrams](architecture/README.md) | Index of the D2 and C4 diagrams, sources, rendering |
+| [ADR 0001](adr/0001-inference-llama-cpp-2.md) | Inference with llama-cpp-2 |
+| [ADR 0002](adr/0002-json-contract.md) | Unified JSON contract |
+| [Changes](../CHANGELOG.md) | Keep a Changelog, state `Unreleased` |
 
-## Projektstatus
+## Project Status
 
-Die Plattform-, Test- und Projektgrenzen stehen unter
-[Bekannte Grenzen](../README.md#bekannte-grenzen).
+Platform, test, and project limits are under
+[Known Limitations](../README.md#known-limitations).

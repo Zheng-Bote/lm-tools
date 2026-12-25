@@ -1,8 +1,10 @@
 # Git und GitHub
 
+[English](git-and-github.md) | Deutsch
+
 Diese Anleitung zeigt, wie du mit `lm-git` Änderungen beschreibst und Branches, Commits,
 Issues und Pull Requests vorbereitest. Die Optionen stehen unter
-[Befehle](../reference/befehle.md#lm-git).
+[Befehle](../reference/commands_de.md#lm-git).
 
 ## Änderungen zusammenfassen
 
@@ -50,7 +52,7 @@ lm-git pr --update 7
 Vor dem Anlegen prüft `lm-git`, dass der Branch nicht selbst der Zielbranch ist und
 vollständig gepusht wurde. Der Hauptbranch wird als Zielbranch erkannt, solange kein
 `--base` angegeben ist. Für GitHub wird `gh` benötigt; Hinweise zu den Tests stehen unter
-[Bekannte Grenzen](../../README.md#bekannte-grenzen).
+[Bekannte Grenzen](../../README_de.md#bekannte-grenzen).
 
 ## Issue entwerfen und anlegen
 
@@ -86,4 +88,4 @@ lm-git pull
 - `pull` holt neue Commits nur als Fast-Forward (`git pull --ff-only`). Ohne neue Commits
   meldet es „bereits aktuell“.
 
-`lm-git` schreibt auf GitHub nur mit `--create`, `--update` oder `push`. Weitere Schutzmechanismen stehen unter [Sicherheit](../explanation/sicherheit.md#weitere-grenzen).
+`lm-git` schreibt auf GitHub nur mit `--create`, `--update` oder `push`. Weitere Schutzmechanismen stehen unter [Sicherheit](../explanation/security_de.md#weitere-grenzen).

@@ -1,16 +1,18 @@
 # Modellauswahl
 
+[English](model-selection.md) | Deutsch
+
 Die Werkzeuge arbeiten mit lokalen GGUF-Modellen über `llama-cpp-2` (siehe
-[ADR 0001](../adr/0001-inferenz-llama-cpp-2.md)). Diese Seite erklärt, warum die Auswahl so
+[ADR 0001](../adr/0001-inference-llama-cpp-2_de.md)). Diese Seite erklärt, warum die Auswahl so
 aufgebaut ist. Die genauen Werte, die Rangfolge der Quantisierungen und die Regeln für
-Dateinamen stehen in der [Referenz](../reference/modelle.md#auswahlregeln).
+Dateinamen stehen in der [Referenz](../reference/models_de.md#auswahlregeln).
 
 ## Speicherbudget
 
 Ein Teil des RAM bleibt für Betriebssystem und andere Programme frei. Deshalb rechnet die
 Auswahl nur mit einem Bruchteil des erkannten RAM als Budget: auf Apple Silicon mit Metal
 mit einem höheren Anteil als auf der CPU. Der Anteil und die Formel stehen in
-[Hardware und Speicherbudget](../reference/modelle.md#hardware-und-speicherbudget).
+[Hardware und Speicherbudget](../reference/models_de.md#hardware-und-speicherbudget).
 
 Geprüft wird immer der Bedarf von Modell plus KV-Cache für den vollen Kontext, nicht nur
 die Dateigröße. Ein Modell, das als Datei in den RAM passt, aber mit dem KV-Cache das
@@ -27,7 +29,7 @@ eines aus, weil es fehlt oder zu groß ist, geht die Suche zum nächsten Katalog
 Welche Modelle eine Hardware überhaupt vorschlägt, hängt vom hinterlegten Mindest-RAM ab.
 Für die CPU fehlen bei den großen Modellen Mindestwerte; sie gelten dort als zu langsam
 und werden übersprungen. Die Toleranz von 10 % auf den RAM-Wert steht in der
-[Referenz](../reference/modelle.md#hardware-und-speicherbudget); sie fängt leicht
+[Referenz](../reference/models_de.md#hardware-und-speicherbudget); sie fängt leicht
 abweichende RAM-Meldungen ab.
 
 `--model DATEI` umgeht die ganze Auswahl. Das ist für eigene oder nicht im Katalog
@@ -39,7 +41,7 @@ Der KV-Cache wächst mit der Kontextlänge. Der Speicherbedarf eines Modells ist
 Dateigröße plus `kv_kib_per_token` mal Kontext. Die Auswahl rechnet mit der vollen
 Kontextgröße. Reicht der Kontext für einen langen Text nicht, teilen die Aufgaben den
 Text verlustfrei in Stücke oder verdichten ihn in mehreren Runden; das ist im
-[Laufzeitablauf](../arc42.md#6-laufzeitsicht) beschrieben.
+[Laufzeitablauf](../arc42_de.md#6-laufzeitsicht) beschrieben.
 
 ## Quantisierung
 
@@ -47,7 +49,7 @@ Quantisierungen speichern die Gewichte mit weniger Bits und verkleinern damit di
 Datei. Auf Metal hat das Modell nach der Auswahl eher Platz für Qualität, deshalb stehen
 dort hohe Stufen wie `q8_0` vorn. Auf der CPU zählt Geschwindigkeit, deshalb stehen
 kleinere Stufen wie `q4_k_m` vorn. Die genaue Reihenfolge je Hardware steht in
-[Auswahlregeln](../reference/modelle.md#auswahlregeln).
+[Auswahlregeln](../reference/models_de.md#auswahlregeln).
 
 Unbekannte Quantisierungsnamen werden nicht ausgeschlossen; sie landen hinter allen
 bekannten Stufen. Dateien, deren Name hinter dem
@@ -61,4 +63,4 @@ Findet die Auswahl keine Datei, ist das ein Modellfehler. Der Text nennt die Zah
 geprüfter Dateien, das für die Hardware empfohlene Modell und `--model`. Der Befehl
 `models` zeigt Hardware, Budget und alle gefundenen Modelle samt Auswahl. So sieht man, ob
 das Verzeichnis oder das Modell fehlt. `lm-models list` zeigt den Katalog mit Eignung. Zu Multi-GPU siehe
-[Bekannte Grenzen](../../README.md#bekannte-grenzen).
+[Bekannte Grenzen](../../README_de.md#bekannte-grenzen).

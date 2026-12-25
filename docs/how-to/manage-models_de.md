@@ -1,8 +1,10 @@
 # Modelle verwalten
 
+[English](manage-models.md) | Deutsch
+
 Diese Anleitung zeigt, wie du Modelle auflistest, lädst und einem Werkzeug ein eigenes
 Modellverzeichnis oder eine einzelne Datei vorgibst. Den Katalog und die genauen
-Auswahlregeln findest du in der [Referenz](../reference/modelle.md).
+Auswahlregeln findest du in der [Referenz](../reference/models_de.md).
 
 ## Katalog prüfen
 
@@ -46,7 +48,7 @@ keine Rolle. Der Status in der Ausgabe ist `planned`, `downloaded` oder `present
 Das Ziel ist `<Modellverzeichnis>/<klein geschriebener Katalogname>/`. Ein erneuter
 Aufruf setzt einen abgebrochenen Download fort und prüft die Prüfsumme. Eine vorhandene
 Datei mit anderem Inhalt bleibt unberührt; Details stehen unter
-[Prüfung von Downloads](../explanation/sicherheit.md#prüfung-von-downloads).
+[Prüfung von Downloads](../explanation/security_de.md#prüfung-von-downloads).
 
 ## Eigenes Verzeichnis oder eigene Datei
 
@@ -59,5 +61,5 @@ lm-text summarize bericht.txt --models-dir /pfad/zu/gguf
 lm-text summarize bericht.txt --model /pfad/zu/gguf/mein-modell.gguf
 ```
 
-Die Optionen gelten bei allen Werkzeugen. Siehe auch [Befehle](../reference/befehle.md)
-und [Modellauswahl](../explanation/modellauswahl.md).
+Die Optionen gelten bei allen Werkzeugen. Siehe auch [Befehle](../reference/commands_de.md)
+und [Modellauswahl](../explanation/model-selection_de.md).

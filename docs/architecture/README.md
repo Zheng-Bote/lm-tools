@@ -1,26 +1,28 @@
-# Architekturdiagramme
+# Architecture Diagrams
 
-Index der Diagramme zu [arc42](../arc42.md). Die Quellen liegen bei den gerenderten SVGs.
+English | [Deutsch](README_de.md)
 
-Stand: 2026-12-25, Commit `1f12121`.
+Index of the diagrams for [arc42](../arc42.md). The sources are next to the rendered SVGs.
 
-## Übersicht
+State: 2026-12-25, commit `1f12121`.
 
-| Nr. | Diagramm | Fokus | arc42-Abschnitt | SVG |
+## Overview
+
+| No. | Diagram | Focus | arc42 Section | SVG |
 | :--- | :--- | :--- | :--- | :--- |
-| 00 | `00-system-context` | Systemgrenze, Nutzer, lokale Dateien, Hugging Face, GitHub, Websites | [§3 Kontextabgrenzung](../arc42.md#3-kontextabgrenzung) | [00-system-context.svg](00-system-context.svg) |
-| 00 | C4 System Context | Zweite Darstellung von 00 als Structurizr-Modell mit Legende | [§3 Kontextabgrenzung](../arc42.md#3-kontextabgrenzung) | [SystemContext.svg](structurizr/SystemContext.svg), [SystemContext-key.svg](structurizr/SystemContext-key.svg) |
-| 01 | `01-crates-and-dependencies` | Neun Crates, Abhängigkeiten und Laufzeitbibliotheken | [§5 Bausteinsicht](../arc42.md#5-bausteinsicht) | [01-crates-and-dependencies.svg](01-crates-and-dependencies.svg) |
-| 02 | `02-text-task-flow` | Eingabe, Modellauswahl, Aufteilen, Generieren, JSON-Umschlag, Fehlerpfad | [§6 Laufzeitsicht](../arc42.md#6-laufzeitsicht) | [02-text-task-flow.svg](02-text-task-flow.svg) |
-| 03 | `03-lm-web-fetch-and-address-protection` | HTTP-Weg und Chromium mit Prüf-Proxy, Extraktion, Fehler | [§6 Laufzeitsicht](../arc42.md#6-laufzeitsicht) | [03-lm-web-fetch-and-address-protection.svg](03-lm-web-fetch-and-address-protection.svg) |
+| 00 | `00-system-context` | System boundary, users, local files, Hugging Face, GitHub, websites | [§3 Context and Scope](../arc42.md#3-context-and-scope) | [00-system-context.svg](00-system-context.svg) |
+| 00 | C4 System Context | Second representation of 00 as a Structurizr model with legend | [§3 Context and Scope](../arc42.md#3-context-and-scope) | [SystemContext.svg](structurizr/SystemContext.svg), [SystemContext-key.svg](structurizr/SystemContext-key.svg) |
+| 01 | `01-crates-and-dependencies` | Nine crates, dependencies, and runtime libraries | [§5 Building Block View](../arc42.md#5-building-block-view) | [01-crates-and-dependencies.svg](01-crates-and-dependencies.svg) |
+| 02 | `02-text-task-flow` | Input, model selection, chunking, generation, JSON envelope, error path | [§6 Runtime View](../arc42.md#6-runtime-view) | [02-text-task-flow.svg](02-text-task-flow.svg) |
+| 03 | `03-lm-web-fetch-and-address-protection` | HTTP path and Chromium with checking proxy, extraction, errors | [§6 Runtime View](../arc42.md#6-runtime-view) | [03-lm-web-fetch-and-address-protection.svg](03-lm-web-fetch-and-address-protection.svg) |
 
-Das kompakte Übersichts-SVG für die README liegt unter
-[docs/diagrams/architecture.svg](../diagrams/architecture.svg) und wird getrennt von
-diesen Diagrammen gepflegt.
+The compact overview SVG for the README is at
+[docs/diagrams/architecture.svg](../diagrams/architecture.svg) and is maintained separately from
+these diagrams.
 
-## Quellen
+## Sources
 
-Analysierte Dateien und zentrale Symbole:
+Analyzed files and central symbols:
 
 - `Cargo.toml`, `crates/*/Cargo.toml`
 - `crates/lm-core/src/{hardware,catalog,select,engine,chunk,language,contract}.rs`,
@@ -34,21 +36,21 @@ Analysierte Dateien und zentrale Symbole:
 - `crates/lm-models/src/{main.rs,hub.rs}`
 - `crates/lm-route/src/{main.rs,matrix.rs}`, `routes.toml`
 - `crates/lm-web/src/{main.rs,address.rs,http.rs,browser.rs,proxy.rs,extract.rs,ask.rs}`
-- `docs/adr/0001-inferenz-llama-cpp-2.md`,
+- `docs/adr/0001-inference-llama-cpp-2.md`,
   `docs/adr/0002-json-contract.md`, `docs/contract/envelope.v1.schema.json`
 - `.github/workflows/security.yml`, `.github/workflows/release-sbom.yml`, `deny.toml`
 
 ## Rendering
 
-Voraussetzungen: `d2` (verwendet wurde v0.12.0 mit `--layout=tala`) und `structurizr`.
-Alle D2-Quellen und das Structurizr-Exportskript werden von einem Skript aufgerufen:
+Prerequisites: `d2` (v0.12.0 was used with `--layout=tala`) and `structurizr`.
+All D2 sources and the Structurizr export script are invoked by one script:
 
 ```sh
 ./docs/architecture/render.sh
 ```
 
-Das Skript rendert jedes `*.d2` mit `d2 --layout=tala` zur gleichnamigen SVG und ruft
-danach `structurizr/render.sh` auf:
+The script renders each `*.d2` with `d2 --layout=tala` to the SVG of the same name and then
+calls `structurizr/render.sh`:
 
 ```sh
 cd docs/architecture/structurizr
@@ -56,4 +58,4 @@ structurizr validate -w workspace.dsl
 structurizr export -w workspace.dsl -f svg -o .
 ```
 
-Die SVGs sind offline und enthalten keine externen Ressourcen außer den SVG-Namespaces.
+The SVGs are offline and contain no external resources except the SVG namespaces.
