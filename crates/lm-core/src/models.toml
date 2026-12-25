@@ -1,0 +1,52 @@
+# Empfehlungen aus docs/models.md. Die Reihenfolge ist die Rangfolge.
+#
+# pattern             Teil des Dateinamens (klein geschrieben)
+# kv_kib_per_token    Speicher des KV-Caches je Token (F16)
+# metal_min_ram_gib   ab diesem RAM auf Apple Silicon wählbar
+# cpu_min_ram_gib     ab diesem RAM auf der CPU wählbar; fehlt = dort zu langsam
+
+[[model]]
+name = "Qwen3-8B"
+pattern = "qwen3-8b"
+download = "https://huggingface.co/Qwen/Qwen3-8B-GGUF"
+kv_kib_per_token = 144
+metal_min_ram_gib = 16
+
+[[model]]
+name = "Qwen2.5-7B-Instruct"
+pattern = "qwen2.5-7b-instruct"
+download = "https://huggingface.co/Qwen/Qwen2.5-7B-Instruct-GGUF"
+kv_kib_per_token = 56
+metal_min_ram_gib = 16
+
+[[model]]
+name = "Qwen3-4B"
+pattern = "qwen3-4b"
+download = "https://huggingface.co/Qwen/Qwen3-4B-GGUF"
+kv_kib_per_token = 144
+metal_min_ram_gib = 8
+cpu_min_ram_gib = 32
+
+[[model]]
+name = "Qwen2.5-3B-Instruct"
+pattern = "qwen2.5-3b-instruct"
+download = "https://huggingface.co/Qwen/Qwen2.5-3B-Instruct-GGUF"
+kv_kib_per_token = 36
+metal_min_ram_gib = 8
+cpu_min_ram_gib = 32
+
+[[model]]
+name = "Qwen3-1.7B"
+pattern = "qwen3-1.7b"
+download = "https://huggingface.co/Qwen/Qwen3-1.7B-GGUF"
+kv_kib_per_token = 112
+metal_min_ram_gib = 8
+cpu_min_ram_gib = 8
+
+[[model]]
+name = "Qwen2.5-1.5B-Instruct"
+pattern = "qwen2.5-1.5b-instruct"
+download = "https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct-GGUF"
+kv_kib_per_token = 28
+metal_min_ram_gib = 8
+cpu_min_ram_gib = 8

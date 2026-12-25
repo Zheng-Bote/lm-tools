@@ -1,0 +1,18 @@
+[package]
+name = "lm-text"
+description = "Texte lokal zusammenfassen, übersetzen, verschlagworten und kategorisieren"
+version.workspace = true
+edition.workspace = true
+
+[dependencies]
+clap.workspace = true
+lm-core.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+thiserror.workspace = true
+
+[dev-dependencies]
+tempfile.workspace = true
+
+[lints]
+workspace = true

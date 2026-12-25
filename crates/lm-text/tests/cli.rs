@@ -1,0 +1,105 @@
+//! Prüft die CLI von außen, ohne Modell.
+
+use serde_json::Value;
+use std::fs;
+use std::process::{Command, Output, Stdio};
+
+fn lm_text(args: &[&str]) -> Output {
+    Command::new(env!("CARGO_BIN_EXE_lm-text"))
+        .args(args)
+        .env_remove("LM_MODELS_DIR")
+        .stdin(Stdio::null())
+        .output()
+        .unwrap()
+}
+
+/// Liest den Umschlag und prüft die Felder, die immer vorhanden sein müssen.
+fn envelope(output: &Output) -> Value {
+    let value: Value = serde_json::from_slice(&output.stdout).unwrap();
+    let mut keys: Vec<_> = value.as_object().unwrap().keys().cloned().collect();
+    keys.sort();
+    assert_eq!(
+        keys,
+        [
+            "command",
+            "contract",
+            "data",
+            "error",
+            "meta",
+            "status",
+            "tool",
+            "tool_version",
+            "warnings"
+        ]
+    );
+    assert_eq!(value["contract"], "lm-tools/v1");
+    assert_eq!(value["tool"], "lm-text");
+    value
+}
+
+fn assert_error(args: &[&str], code: &str, exit: i32) -> Value {
+    let output = lm_text(args);
+    let value = envelope(&output);
+    assert_eq!(value["status"], "error", "{args:?}");
+    assert_eq!(value["error"]["code"], code, "{args:?}");
+    assert!(value["data"].is_null());
+    assert_eq!(output.status.code(), Some(exit), "{args:?}");
+    value
+}
+
+#[test]
+fn every_error_follows_the_contract() {
+    let dir = tempfile::tempdir().unwrap();
+    let models = dir.path().to_str().unwrap();
+    let text = dir.path().join("text.txt");
+    fs::write(&text, "Der Zug fährt heute leider nicht.").unwrap();
+    let text = text.to_str().unwrap();
+
+    let usage = assert_error(&["tag", "--json", "--max", "6"], "usage", 2);
+    assert!(usage["command"].is_null());
+    assert_error(&["--json", "gibtsnicht"], "usage", 2);
+    assert_error(
+        &["categorize", text, "--categories", "a", "--json"],
+        "usage",
+        2,
+    );
+    assert_error(&["summarize", text, "--json"], "usage", 2);
+    assert_error(&["summarize", "/gibt/es/nicht", "--json"], "input", 3);
+    assert_error(&["summarize", "--json"], "input", 3);
+    assert_error(&["translate", text, "--to", "de", "--json"], "input", 3);
+    let model = assert_error(
+        &["summarize", text, "--models-dir", models, "--json"],
+        "model",
+        4,
+    );
+    assert_eq!(model["command"], "summarize");
+    assert_eq!(model["meta"]["language"], "de");
+    assert_error(
+        &["tag", text, "--model", "/fehlt.gguf", "--json"],
+        "model",
+        4,
+    );
+}
+
+#[test]
+fn models_lists_files_in_both_formats() {
+    let dir = tempfile::tempdir().unwrap();
+    fs::write(dir.path().join("fremd.gguf"), "x").unwrap();
+    let models = dir.path().to_str().unwrap();
+
+    let json = envelope(&lm_text(&["models", "--models-dir", models, "--json"]));
+    assert_eq!(json["status"], "ok");
+    assert_eq!(json["data"]["models"].as_array().unwrap().len(), 1);
+    assert!(json["data"]["selected"].is_null());
+
+    let plain = lm_text(&["models", "--models-dir", models]);
+    assert!(String::from_utf8_lossy(&plain.stdout).contains("fremd.gguf"));
+}
+
+#[test]
+fn plain_errors_go_to_stderr() {
+    let output = lm_text(&["summarize", "/gibt/es/nicht"]);
+    assert!(output.stdout.is_empty());
+    assert!(String::from_utf8_lossy(&output.stderr).starts_with("Fehler: "));
+    assert_eq!(output.status.code(), Some(3));
+}

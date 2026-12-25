@@ -1,0 +1,40 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "lm-tools/v1",
+  "description": "Einheitliche JSON-Ausgabe aller Werkzeuge bei --json",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["contract", "tool", "tool_version", "command", "status", "data", "error", "warnings", "meta"],
+  "properties": {
+    "contract": { "const": "lm-tools/v1" },
+    "tool": { "type": "string" },
+    "tool_version": { "type": "string" },
+    "command": { "type": ["string", "null"] },
+    "status": { "enum": ["ok", "error"] },
+    "data": { "type": ["object", "null"] },
+    "error": {
+      "type": ["object", "null"],
+      "additionalProperties": false,
+      "required": ["code", "message"],
+      "properties": {
+        "code": { "enum": ["usage", "input", "model", "generation", "internal"] },
+        "message": { "type": "string" }
+      }
+    },
+    "warnings": { "type": "array", "items": { "type": "string" } },
+    "meta": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["model", "language", "duration_ms"],
+      "properties": {
+        "model": { "type": ["string", "null"] },
+        "language": { "enum": ["de", "en", null] },
+        "duration_ms": { "type": "integer", "minimum": 0 }
+      }
+    }
+  },
+  "oneOf": [
+    { "properties": { "status": { "const": "ok" }, "command": { "type": "string" }, "data": { "type": "object" }, "error": { "type": "null" } } },
+    { "properties": { "status": { "const": "error" }, "data": { "type": "null" }, "error": { "type": "object" } } }
+  ]
+}
