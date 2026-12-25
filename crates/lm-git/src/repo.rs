@@ -142,7 +142,7 @@ pub fn default_branch() -> Result<String, Failure> {
         .ok_or_else(|| {
             Failure::new(
                 ErrorCode::Input,
-                "Hauptbranch nicht gefunden, bitte --base angeben",
+                "Hauptbranch nicht gefunden, mit `git remote set-head origin --auto` festlegen",
             )
         })
 }

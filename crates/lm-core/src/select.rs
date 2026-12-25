@@ -105,10 +105,11 @@ fn split_part(name: &str) -> Option<SplitPart> {
     let stem = name.strip_suffix(".gguf")?;
     let (rest, total) = stem.rsplit_once("-of-")?;
     let (base, part) = rest.rsplit_once('-')?;
-    Some(SplitPart {
+    let (part, total) = (part.parse().ok()?, total.parse().ok()?);
+    (1..=total).contains(&part).then(|| SplitPart {
         base: base.to_owned(),
-        part: part.parse().ok()?,
-        total: total.parse().ok()?,
+        part,
+        total,
     })
 }
 

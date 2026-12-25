@@ -80,6 +80,7 @@ pub struct Stats {
 
 struct Patterns {
     upper: Regex,
+    field: Regex,
     marked: Regex,
     timestamp: Regex,
     variable: Regex,
@@ -92,22 +93,29 @@ impl Patterns {
         let regex = |pattern: &str| Regex::new(pattern).expect("fester Ausdruck");
         Self {
             upper: regex(&format!(r"\b({WORDS})\b")),
-            // Kleingeschrieben zählt das Wort nur an typischen Stellen, sonst wäre
-            // „no error found“ ein Fehler.
+            field: regex(&format!(
+                r#"(?i)\b(?:level|severity)"?\s*[=:]\s*"?({WORDS})\b"#
+            )),
+            // Kleingeschrieben zählt das Wort nur in Klammern oder am Anfang der Meldung,
+            // sonst wäre „no error: 0“ ein Fehler.
             marked: regex(&format!(
-                r#"(?i)\blevel"?\s*[=:]\s*"?({WORDS})\b|(?:\[|<|^|\s)({WORDS})[\]>:]"#
+                r"(?i)[\[<]({WORDS})[\]>]|(?:^|[:\]\dZ]\s+)({WORDS}):"
             )),
             timestamp: regex(
                 r"\d{4}[-/]\d{2}[-/]\d{2}[T ]\d{2}:\d{2}:\d{2}(?:[.,]\d+)?(?:Z|[+-]\d{2}:?\d{2})?|\b(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)\s+\d{1,2} \d{2}:\d{2}:\d{2}\b",
             ),
             variable: regex(
-                r"(?P<id>\b[0-9a-fA-F]{8}-(?:[0-9a-fA-F]{4}-){3}[0-9a-fA-F]{12}\b)|(?P<ip>\b\d{1,3}(?:\.\d{1,3}){3}\b)|(?P<hex>\b0x[0-9a-fA-F]+\b|\b[0-9a-f]*(?:\d[a-f]|[a-f]\d)[0-9a-f]{6,}\b)|(?P<n>\d+)",
+                r"(?P<id>\b[0-9a-fA-F]{8}-(?:[0-9a-fA-F]{4}-){3}[0-9a-fA-F]{12}\b)|(?P<ip>\b\d{1,3}(?:\.\d{1,3}){3}\b)|(?P<hex>\b0x[0-9a-fA-F]+\b)|(?P<word>\b[0-9a-fA-F]{8,}\b)|(?P<n>\d+)",
             ),
         }
     }
 
     fn level(&self, line: &str) -> Level {
         let head: String = line.chars().take(200).collect();
+        // Ein ausdrückliches Feld gilt mehr als ein Wort im Text der Meldung.
+        if let Some(word) = self.field.captures(&head).and_then(|c| c.get(1)) {
+            return Level::parse(word.as_str());
+        }
         let upper = self.upper.captures(&head).and_then(|c| c.get(1));
         let marked = self
             .marked
@@ -120,10 +128,31 @@ impl Patterns {
             .map_or(Level::Other, |word| Level::parse(word.as_str()))
     }
 
+    /// Folgezeilen sind eingerückt oder gehören erkennbar zu einem Stacktrace.
+    fn is_continuation(&self, line: &str) -> bool {
+        let trimmed = line.trim_start();
+        // Manche Logs rücken jede Zeile ein; ein Zeitstempel beginnt immer einen Eintrag.
+        let dated = self.timestamp.find(trimmed).is_some_and(|m| m.start() <= 1);
+        !dated
+            && (trimmed.len() < line.len()
+                || line.starts_with("Caused by")
+                || line.starts_with("Traceback"))
+    }
+
     fn template(&self, line: &str) -> String {
         let line = self.timestamp.replace_all(line, "<time>");
         self.variable
             .replace_all(&line, |c: &Captures<'_>| {
+                if let Some(word) = c.name("word") {
+                    let word = word.as_str();
+                    let digits = word.chars().filter(char::is_ascii_digit).count();
+                    return match digits {
+                        // Ein gewöhnliches Wort wie „deadbeef“ bleibt stehen.
+                        0 => word.to_owned(),
+                        n if n == word.len() => "<n>".to_owned(),
+                        _ => "<hex>".to_owned(),
+                    };
+                }
                 let kind = ["id", "ip", "hex"].iter().find(|k| c.name(k).is_some());
                 format!("<{}>", kind.unwrap_or(&"n"))
             })
@@ -142,7 +171,7 @@ pub fn analyze(text: &str) -> Stats {
 
     for (index, line) in text.lines().enumerate() {
         lines += 1;
-        if line.trim().is_empty() || (entries > 0 && is_continuation(line)) {
+        if line.trim().is_empty() || (entries > 0 && patterns.is_continuation(line)) {
             continue;
         }
         entries += 1;
@@ -176,11 +205,6 @@ pub fn analyze(text: &str) -> Stats {
         levels,
         groups,
     }
-}
-
-/// Folgezeilen sind eingerückt oder gehören erkennbar zu einem Stacktrace.
-fn is_continuation(line: &str) -> bool {
-    line.starts_with([' ', '\t']) || line.starts_with("Caused by") || line.starts_with("Traceback")
 }
 
 #[cfg(test)]
@@ -225,9 +249,19 @@ mod tests {
             ("INFO: no error: found", Level::Info),
             ("check finished, no error found", Level::Other),
             ("finished with no error", Level::Other),
+            ("2026-12-25T10:00:00Z check ok, no error: 0", Level::Other),
+            ("2026-12-25T10:00:00Z error: disk full", Level::Error),
+            (r#"{"msg":"upstream ERROR","level":"info"}"#, Level::Info),
         ] {
             assert_eq!(patterns.level(line), level, "{line}");
         }
+    }
+
+    #[test]
+    fn indented_log_keeps_its_entries() {
+        let stats =
+            analyze("  2026-12-25 10:00:00 ERROR a\n    at x\n  2026-12-25 10:00:01 INFO b\n");
+        assert_eq!(stats.entries, 2);
     }
 
     #[test]
@@ -235,5 +269,8 @@ mod tests {
         let patterns = Patterns::new();
         assert_eq!(patterns.template("facade deadbeef"), "facade deadbeef");
         assert_eq!(patterns.template("commit 3b42ccb23d6b"), "commit <hex>");
+        assert_eq!(patterns.template("id DEADBEEF1234"), "id <hex>");
+        assert_eq!(patterns.template("id abcdef12"), "id <hex>");
+        assert_eq!(patterns.template("job 123456789"), "job <n>");
     }
 }

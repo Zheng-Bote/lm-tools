@@ -1,6 +1,7 @@
 //! Lesender Zugriff auf SQLite.
 
 use rusqlite::hooks::{AuthAction, AuthContext, Authorization};
+use rusqlite::limits::Limit;
 use rusqlite::types::ValueRef;
 use rusqlite::{Connection, OpenFlags};
 use serde::Serialize;
@@ -9,6 +10,8 @@ use std::path::Path;
 use std::time::{Duration, Instant};
 
 const TIME_LIMIT: Duration = Duration::from_secs(30);
+/// Größter einzelner Wert, damit etwa `zeroblob(1000000000)` nicht den Speicher füllt.
+const MAX_VALUE_BYTES: i32 = 64 * 1024 * 1024;
 
 #[derive(Debug, thiserror::Error)]
 pub enum DbError {
@@ -151,6 +154,7 @@ fn authorize(context: &AuthContext<'_>) -> Authorization {
 
 pub fn query(path: &Path, sql: &str, limit: usize) -> Result<Rows, DbError> {
     let mut db = open(path)?;
+    db.set_limit(Limit::SQLITE_LIMIT_LENGTH, MAX_VALUE_BYTES)?;
     db.authorizer(Some(|context: AuthContext<'_>| authorize(&context)))?;
     let started = Instant::now();
     db.progress_handler(10_000, Some(move || started.elapsed() > TIME_LIMIT))?;
@@ -272,6 +276,7 @@ pub mod tests {
         }
         assert!(query(&path, "SELECT load_extension('x')", 10).is_err());
         assert!(query(&path, "SELECT 1; DELETE FROM kunden", 10).is_err());
+        assert!(query(&path, "SELECT zeroblob(1000000000)", 1).is_err());
         assert!(!other.exists());
         assert_eq!(std::fs::read(&path).unwrap(), before);
     }

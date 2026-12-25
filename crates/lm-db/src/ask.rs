@@ -93,6 +93,10 @@ pub fn report(
         input.push_str(&line);
         rows_used += 1;
     }
+    // Ein Bericht ohne gesehene Daten wäre erfunden.
+    if tokens > budget && rows_used == 0 {
+        return Err(TaskError::ContextTooSmall(generator.context_size()));
+    }
     let text = generator.generate(&Request {
         system: &system,
         user: &input,
@@ -121,6 +125,18 @@ mod tests {
         let previous = Some(("SELECT nme FROM kunden", "no such column: nme"));
         let sql = to_sql(&fake, "CREATE TABLE kunden (name)", "Namen?", previous).unwrap();
         assert_eq!(sql, "SELECT name FROM kunden");
+    }
+
+    #[test]
+    fn report_needs_at_least_one_row() {
+        let rows = Rows {
+            columns: vec!["x".to_owned()],
+            rows: vec![vec![json!("wort ".repeat(5000))]],
+            truncated: false,
+        };
+        let fake = Fake::new(2048, |_| "Bericht".to_owned());
+        assert!(report(&fake, "SELECT x", &rows, Language::De).is_err());
+        assert!(fake.seen.borrow().is_empty());
     }
 
     #[test]

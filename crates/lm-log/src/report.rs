@@ -63,6 +63,9 @@ pub fn run(
         input.push_str(&line);
         used += 1;
     }
+    if used == 0 {
+        return Err(TaskError::ContextTooSmall(generator.context_size()));
+    }
     let text = generator.generate(&Request {
         system: &system,
         user: &input,

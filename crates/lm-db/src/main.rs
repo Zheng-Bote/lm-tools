@@ -65,7 +65,11 @@ fn main() -> ExitCode {
 
 impl From<DbError> for Failure {
     fn from(error: DbError) -> Self {
-        Self::new(ErrorCode::Input, format!("Datenbank: {error}"))
+        let code = match error {
+            DbError::Timeout => ErrorCode::Internal,
+            DbError::Sqlite(_) | DbError::Io(_) | DbError::NotReadOnly => ErrorCode::Input,
+        };
+        Self::new(code, format!("Datenbank: {error}"))
     }
 }
 
@@ -169,6 +173,8 @@ impl Cli {
         }
         let rows = match database::query(database, &sql, limit) {
             Ok(rows) => rows,
+            // Daran ändert eine neue Abfrage nichts.
+            Err(error @ (DbError::Timeout | DbError::Io(_))) => return Err(error.into()),
             Err(error) => {
                 let message = error.to_string();
                 sql = ask::to_sql(&engine, &schema, question, Some((&sql, &message)))?;

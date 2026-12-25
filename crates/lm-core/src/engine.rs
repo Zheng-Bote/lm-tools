@@ -126,7 +126,7 @@ impl LlamaEngine {
         // Ohne `add_special`, das könnte auch ein Endezeichen vor den Nutzertext setzen.
         let mut tokens = vocab.tokenize(before.as_bytes(), false, true);
         // Viele Vorlagen enthalten den Textanfang schon selbst.
-        if vocab.should_add_bos() && tokens.first() != Some(&vocab.bos()) {
+        if vocab.should_add_bos() && vocab.bos().0 >= 0 && tokens.first() != Some(&vocab.bos()) {
             tokens.insert(0, vocab.bos());
         }
         tokens.extend(vocab.tokenize(request.user.as_bytes(), false, false));

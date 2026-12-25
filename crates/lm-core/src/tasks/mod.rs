@@ -81,7 +81,10 @@ pub mod fake {
 
     impl Generator for Fake {
         fn generate(&self, request: &Request<'_>) -> Result<String, EngineError> {
-            let prompt = self.count_tokens(request.system) + self.count_tokens(request.user);
+            let prompt: usize = [request.system, request.user, request.instruction]
+                .iter()
+                .map(|part| self.count_tokens(part))
+                .sum();
             assert!(prompt + request.max_tokens <= self.context);
             self.seen.borrow_mut().push(request.user.to_owned());
             Ok((self.reply)(request))

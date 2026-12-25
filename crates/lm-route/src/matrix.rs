@@ -21,9 +21,17 @@ struct File {
 }
 
 pub fn parse(text: &str) -> Result<Vec<Route>, String> {
-    let routes = toml::from_str::<File>(text)
+    let mut routes = toml::from_str::<File>(text)
         .map_err(|e| e.to_string())?
         .route;
+    for route in &mut routes {
+        for field in [&mut route.name, &mut route.description, &mut route.agent] {
+            *field = field.trim().to_owned();
+            if field.is_empty() {
+                return Err("name, description und agent dürfen nicht leer sein".to_owned());
+            }
+        }
+    }
     if routes.len() < 2 {
         return Err("mindestens zwei Einträge [[route]] nötig".to_owned());
     }
@@ -59,5 +67,7 @@ mod tests {
         assert!(parse(route).unwrap_err().contains("mindestens zwei"));
         assert!(parse(&route.repeat(2)).unwrap_err().contains("doppelt"));
         assert!(parse("[[route]]\nname = \"a\"").is_err());
+        let empty = route.replace("\"y\"", "\" \"");
+        assert!(parse(&empty).unwrap_err().contains("leer"));
     }
 }
