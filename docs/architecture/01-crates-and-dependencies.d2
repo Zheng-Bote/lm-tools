@@ -1,0 +1,75 @@
+vars: {
+  d2-config: {
+    layout-engine: tala
+    theme: 0
+    pad: 28
+  }
+}
+
+classes: {
+  internal: {
+    style: {
+      fill: "#eef3fb"
+      stroke: "#2e5aa8"
+      font-color: "#1d2433"
+    }
+  }
+  shared: {
+    style: {
+      fill: "#e8f2ec"
+      stroke: "#2f6b4a"
+      font-color: "#1d2433"
+    }
+  }
+  external: {
+    style: {
+      fill: "#f7f7f7"
+      stroke: "#6b7280"
+      font-color: "#1d2433"
+      stroke-dash: 4
+    }
+  }
+}
+
+direction: right
+
+tools: "Tool crates" {
+  label.near: outside-top-center
+  direction: right
+  lm_text: lm-text { class: internal }
+  lm_log: lm-log { class: internal }
+  lm_db: lm-db { class: internal }
+  lm_git: lm-git { class: internal }
+  lm_models: lm-models { class: internal }
+  lm_route: lm-route { class: internal }
+  lm_web: lm-web { class: internal }
+}
+
+shared: "Shared crates" {
+  label.near: outside-top-center
+  direction: right
+  cli: "lm-cli\nshared CLI behavior" { class: shared }
+  core: "lm-core\nhardware · select · engine · contract" { class: shared }
+}
+
+libs: "Runtime dependencies" {
+  label.near: outside-top-center
+  direction: right
+  llama: "llama-cpp-2 0.1.161\nMetal on macOS · OpenMP elsewhere" { class: external }
+  sqlite: "SQLite\nrusqlite (bundled)" { class: external }
+  browser: "Chromium\nchromiumoxide" { class: external }
+  extract: "HTML to Markdown\ndom_smoothie · htmd" { class: external }
+  net: "HTTP client\nureq · url" { class: external }
+  gitgh: "git · gh\nchild processes" { class: external }
+}
+
+tools -> shared.cli: "uses"
+tools -> shared.core: "also uses"
+shared.cli -> shared.core: "uses"
+shared.core -> libs.llama: "runs inference with"
+tools.lm_db -> libs.sqlite: "reads read-only"
+tools.lm_web -> libs.browser: "--js"
+tools.lm_web -> libs.extract: "extracts content with"
+tools.lm_web -> libs.net: "fetches over"
+tools.lm_models -> libs.net: "downloads over"
+tools.lm_git -> libs.gitgh: "calls"

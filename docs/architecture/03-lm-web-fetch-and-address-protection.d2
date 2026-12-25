@@ -1,0 +1,74 @@
+vars: {
+  d2-config: {
+    layout-engine: tala
+    theme: 0
+    pad: 28
+  }
+}
+
+classes: {
+  internal: {
+    style: {
+      fill: "#eef3fb"
+      stroke: "#2e5aa8"
+      font-color: "#1d2433"
+    }
+  }
+  boundary: {
+    style: {
+      fill: "#fdf3e7"
+      stroke: "#9a5b13"
+      font-color: "#1d2433"
+    }
+  }
+  error: {
+    style: {
+      fill: "#fbe9e3"
+      stroke: "#bf4520"
+      font-color: "#1d2433"
+    }
+  }
+}
+
+direction: right
+
+policy: "Address policy" {
+  label.near: outside-top-center
+  direction: down
+  url: "URL input" { class: internal }
+  guard: "Parse and check URL\nhttp or https only · no credentials\nresolve DNS · require public IPs\nunless --allow-local" { class: internal }
+  url -> guard
+}
+
+http_path: "HTTP path (no --js)" {
+  label.near: outside-top-center
+  direction: down
+  http: "ureq fetch\n30 s · 20 MiB\nchecked resolver before connect\nredirects checked again" { class: internal }
+}
+
+chromium_path: "Chromium path (--js)" {
+  label.near: outside-top-center
+  direction: down
+  chromium: "Chromium\ntemporary profile · sandbox\ndisable HTTPS-first · about:blank" { class: internal }
+  proxy: "Checking proxy\nskipped with --allow-local\nresolve and check every IP\n403 if blocked · record host\none HTTP forward per connection" { class: boundary }
+  chromium -> proxy: "all network traffic"
+}
+
+finish: "Extract and result" {
+  label.near: outside-top-center
+  direction: down
+  extract: "Extract main content\nReadability · htmd\n30 s thread · depth limits" { class: internal }
+  output: "Result\nMarkdown · summary · answer\nJSON envelope or text" { class: internal }
+  blocked: "Main document blocked\nstatus 403 or load error\nwith recorded host → redirect error" { class: error }
+  errors: "Address or load error\nlocal/private → --allow-local\nunresolved · HTTP status" { class: error }
+  extract -> output
+  blocked -> errors
+}
+
+policy.guard -> http_path.http: "without --js\n(public or allowed)"
+policy.guard -> chromium_path.chromium: "--js\n(public or allowed)"
+http_path.http -> finish.extract: "HTML or plain text"
+chromium_path.chromium -> finish.extract: "rendered HTML"
+chromium_path.proxy -> finish.blocked: "refused target"
+http_path.http -> finish.errors: "blocked redirect · HTTP error"
+policy.guard -> finish.errors: "invalid URL or blocked initial address"

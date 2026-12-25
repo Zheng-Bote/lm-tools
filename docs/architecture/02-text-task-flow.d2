@@ -1,0 +1,55 @@
+vars: {
+  d2-config: {
+    layout-engine: tala
+    theme: 0
+    pad: 28
+  }
+}
+
+classes: {
+  internal: {
+    style: {
+      fill: "#eef3fb"
+      stroke: "#2e5aa8"
+      font-color: "#1d2433"
+    }
+  }
+  error: {
+    style: {
+      fill: "#fbe9e3"
+      stroke: "#bf4520"
+      font-color: "#1d2433"
+    }
+  }
+}
+
+direction: right
+
+stage1: "Input and model selection" {
+  direction: down
+  ingest: "Input\nfile argument or stdin" { class: internal }
+  validate: "Read and validate\nUTF-8 · non-empty text · language" { class: internal }
+  choice: "Model choice\nhardware budget · catalog rank\nrecursive GGUF scan · --model" { class: internal }
+  engine: "Load engine\nllama.cpp · chat template · context up to 8192" { class: internal }
+  ingest -> validate -> choice -> engine
+}
+
+stage2: "Prepare and generate" {
+  direction: down
+  prepare: "Prepare input\nlossless chunk split or condense\nto the token budget" { class: internal }
+  generate: "Generate\nsystem prompt + <text> data block +\ntrailing instruction · greedy sampler\noptional JSON grammar" { class: internal }
+  prepare -> generate
+}
+
+stage3: "Result and errors" {
+  direction: down
+  envelope: "JSON envelope or text\nstdout · warnings · meta · exit code" { class: internal }
+  errors: "Error path\nerror.code · message\nwarnings · exit code" { class: error }
+}
+
+stage1.engine -> stage2.prepare
+stage2.generate -> stage3.envelope
+stage1.ingest -> stage3.envelope: "no model needed\n(model-free commands)"
+stage1.validate -> stage3.errors: "input error"
+stage1.choice -> stage3.errors: "no model fits"
+stage2.generate -> stage3.errors: "invalid output, truncated, too long"

@@ -1,0 +1,65 @@
+vars: {
+  d2-config: {
+    layout-engine: tala
+    theme: 0
+    pad: 28
+  }
+}
+
+classes: {
+  internal: {
+    style: {
+      fill: "#eef3fb"
+      stroke: "#2e5aa8"
+      font-color: "#1d2433"
+    }
+  }
+  external: {
+    style: {
+      fill: "#f7f7f7"
+      stroke: "#6b7280"
+      font-color: "#1d2433"
+      stroke-dash: 4
+    }
+  }
+  store: {
+    style: {
+      fill: "#fdf3e7"
+      stroke: "#9a5b13"
+      font-color: "#1d2433"
+    }
+  }
+}
+
+direction: right
+
+user: "User\nCLI and scripts" {
+  shape: person
+  class: external
+}
+
+lmtools: "lm-tools\nseven CLI tools" {
+  class: internal
+}
+
+files: "Local files\nGGUF models · SQLite · logs" {
+  class: store
+}
+
+hf: "Hugging Face\nmodel downloads" {
+  class: external
+}
+
+github: "GitHub\ngit · gh CLI" {
+  class: external
+}
+
+web: "Websites\nHTTP · Chromium" {
+  class: external
+}
+
+user -> lmtools: "runs"
+lmtools -> files: "reads and writes\n(SQLite read-only)"
+lmtools -> hf: "downloads GGUF models from"
+lmtools -> github: "manages issues and PRs via"
+lmtools -> web: "fetches pages from"

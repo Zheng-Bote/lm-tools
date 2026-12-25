@@ -1,0 +1,64 @@
+workspace "lm-tools" "System context of the local lm-tools CLI collection." {
+
+  model {
+    user = person "User" "Runs the CLI tools or scripts that call them."
+
+    lmtools = softwareSystem "lm-tools" "Seven local CLI tools in Rust: text, logs, SQLite databases, git/GitHub, model downloads, prompt routing and web pages." {
+      tags "Element" "Software System" "Internal"
+    }
+
+    files = softwareSystem "Local files" "GGUF model files, SQLite databases (read-only) and log files on the local machine." {
+      tags "Element" "External System"
+    }
+
+    hf = softwareSystem "Hugging Face" "Download source for catalogued GGUF models over HTTPS." {
+      tags "Element" "External System"
+    }
+
+    github = softwareSystem "GitHub" "Repositories, issues and pull requests managed through the git and gh command line programs." {
+      tags "Element" "External System"
+    }
+
+    web = softwareSystem "Websites" "Pages fetched over HTTP or rendered with Chromium." {
+      tags "Element" "External System"
+    }
+
+    user -> lmtools "Runs" "CLI"
+    lmtools -> files "Reads and writes (SQLite read-only)" "Local files"
+    lmtools -> hf "Downloads GGUF models from" "HTTPS"
+    lmtools -> github "Manages issues and pull requests via" "git, gh"
+    lmtools -> web "Fetches pages from" "HTTP, Chromium"
+  }
+
+  views {
+    systemContext lmtools "SystemContext" "System Context – lm-tools" {
+      include *
+      autolayout tb
+    }
+
+    styles {
+      element "Element" {
+        background "#f5f5f5"
+        color "#2d3142"
+      }
+      element "Person" {
+        background "#f5f5f5"
+        color "#2d3142"
+      }
+      element "Software System" {
+        background "#eef3fb"
+        color "#1d2433"
+      }
+      element "Internal" {
+        background "#eef3fb"
+        stroke "#2e5aa8"
+        color "#1d2433"
+      }
+      element "External System" {
+        background "#f7f7f7"
+        stroke "#6b7280"
+        color "#1d2433"
+      }
+    }
+  }
+}
