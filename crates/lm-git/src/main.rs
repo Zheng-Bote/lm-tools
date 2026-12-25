@@ -167,7 +167,8 @@ impl lm_cli::Cli for Cli {
             }
             Command::BranchDelete { name } => {
                 check_branch_name(name)?;
-                if default_branch()? == *name {
+                // Ohne erkennbaren Hauptbranch schützt `--delete`: Es löscht nur Zusammengeführtes.
+                if default_branch().is_ok_and(|default| default == *name) {
                     return Err(Failure::new(
                         ErrorCode::Usage,
                         "der Hauptbranch wird nicht gelöscht",

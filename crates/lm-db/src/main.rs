@@ -179,6 +179,9 @@ impl Cli {
                 let message = error.to_string();
                 sql = ask::to_sql(&engine, &schema, question, Some((&sql, &message)))?;
                 database::query(database, &sql, limit).map_err(|error| {
+                    if matches!(error, DbError::Timeout | DbError::Io(_)) {
+                        return error.into();
+                    }
                     Failure::new(
                         ErrorCode::Generation,
                         format!("das Modell fand keine gültige Abfrage: {error}\n{sql}"),

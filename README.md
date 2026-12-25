@@ -11,6 +11,7 @@ CLI-Werkzeuge in Rust, die mit lokalen Sprachmodellen arbeiten. Primär für mac
 | `lm-log` | Logs auswerten, Meldungen gruppieren, Bericht schreiben |
 | `lm-db` | SQLite lesend untersuchen, in SQL oder in Alltagssprache abfragen |
 | `lm-git` | Änderungen beschreiben, Commits, Issues und Pull Requests entwerfen |
+| `lm-models` | empfohlene Modelle auflisten und herunterladen |
 | `lm-route` | Prompts anhand einer Matrix einem Agenten zuordnen |
 
 ## Installation
@@ -19,17 +20,24 @@ Benötigt werden Rust, CMake, ein C++-Compiler und libclang (macOS: Xcode Comman
 auf Linux zusätzlich OpenMP (`libgomp`).
 
 ```sh
-for tool in lm-text lm-log lm-db lm-git lm-route; do cargo install --path crates/$tool; done
+for tool in lm-text lm-log lm-db lm-git lm-models lm-route; do cargo install --path crates/$tool; done
 ```
 
 ## Modelle
 
-Die Werkzeuge laden keine Modelle herunter. Sie brauchen ein Verzeichnis mit GGUF-Dateien:
+Die Werkzeuge brauchen ein Verzeichnis mit GGUF-Dateien. `lm-models` füllt es:
 
 ```sh
 export LM_MODELS_DIR=/pfad/zu/gguf
-lm-text models      # zeigt Hardware, gefundene Modelle und die Auswahl
+lm-models list                  # Katalog, Eignung für diese Hardware, vorhandene Modelle
+lm-models download --dry-run    # zeigt, was geladen würde
+lm-models download              # lädt das empfohlene Modell
+lm-models download Qwen3-4B --quant Q4_K_M
+lm-text models                  # zeigt, welches Modell die Werkzeuge verwenden
 ```
+
+Geladen wird nur auf diesen Befehl hin, von Hugging Face. Abgebrochene Downloads setzt der
+nächste Aufruf fort, die Prüfsumme wird geprüft. Das Verzeichnis muss schon existieren.
 
 Gewählt wird das ranghöchste Modell aus
 [`models.toml`](crates/lm-core/src/models.toml), das zur Hardware und in den Speicher
@@ -110,9 +118,11 @@ Mit `--json` liefern alle Werkzeuge denselben Umschlag, auch bei Fehlern:
 | `lm-git branch-create`, `branch-delete` | `branch` |
 | `lm-git push` | `branch`, `commit` |
 | `lm-git pull` | `before`, `after` |
+| `lm-models list` | `hardware`, `models` |
+| `lm-models download` | `name`, `repository`, `path`, `files`, `size_bytes`, `status` (`planned`, `downloaded`, `present`) |
 | `lm-route route` | `route`, `agent` |
 | `lm-route matrix` | `routes` |
-| `models` (alle) | `hardware`, `memory_budget_bytes`, `models`, `selected`, `hint` |
+| `models` (alle außer `lm-models`) | `hardware`, `memory_budget_bytes`, `models`, `selected`, `hint` |
 
 Regeln, Fehler- und Exit-Codes: [ADR 0002](docs/adr/0002-json-contract.md),
 [Schema](docs/contract/envelope.v1.schema.json).
