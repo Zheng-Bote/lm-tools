@@ -23,6 +23,8 @@ pub enum HubError {
     Busy(PathBuf),
     #[error("{0} existiert, hat aber einen anderen Inhalt; bitte prüfen und selbst entfernen")]
     Different(PathBuf),
+    #[error("{0}: der Server antwortet auf das Fortsetzen mit einem falschen Bereich")]
+    WrongRange(String),
     #[error("Prüfsumme von {0} stimmt nicht, die Teildatei wurde verworfen")]
     Checksum(String),
 }
@@ -60,6 +62,8 @@ impl Hub {
     fn with_base(base: &str, https_only: bool) -> Self {
         let config = Agent::config_builder()
             .https_only(https_only)
+            .timeout_resolve(Some(Duration::from_secs(20)))
+            .timeout_send_request(Some(Duration::from_secs(20)))
             .timeout_connect(Some(Duration::from_secs(20)))
             // Je Lesevorgang, nicht insgesamt: Große Modelle dauern lange.
             .timeout_per_read(Some(Duration::from_secs(60)))
@@ -113,14 +117,9 @@ impl Hub {
             let path = path.to_path_buf();
             move |source| HubError::File { path, source }
         };
-        if target.exists() {
-            let same = fs::metadata(&target).map_err(at(&target))?.len() == file.size
-                && hash(&target).map_err(at(&target))? == file.sha256;
-            return if same {
-                Ok(false)
-            } else {
-                Err(HubError::Different(target))
-            };
+        // `symlink_metadata` findet auch kaputte Links, die `rename` ersetzen würde.
+        if fs::symlink_metadata(&target).is_ok() {
+            return check_existing(target, file);
         }
 
         let mut output = OpenOptions::new()
@@ -138,13 +137,18 @@ impl Hub {
         if present > file.size {
             output.set_len(0).map_err(at(&part))?;
         }
-        if present != file.size {
+        if present != file.size && file.size > 0 {
             self.fetch(repository, file, &mut output, &part, progress)?;
         }
         output.sync_all().map_err(at(&part))?;
         if hash(&part).map_err(at(&part))? != file.sha256 {
             fs::remove_file(&part).map_err(at(&part))?;
             return Err(HubError::Checksum(file.name.clone()));
+        }
+        // Inzwischen kann ein anderer Lauf fertig geworden sein.
+        if fs::symlink_metadata(&target).is_ok() {
+            fs::remove_file(&part).map_err(at(&part))?;
+            return check_existing(target, file);
         }
         fs::rename(&part, &target).map_err(at(&target))?;
         Ok(true)
@@ -163,25 +167,49 @@ impl Hub {
             source,
         };
         let url = format!("{}/{repository}/resolve/main/{}", self.base, file.name);
-        let mut done = output.metadata().map_err(at_part)?.len();
-        let mut request = self.agent.get(&url);
-        if done > 0 {
-            request = request.header("Range", format!("bytes={done}-"));
-        }
-        let mut response = request.call().map_err(|source| HubError::Http {
+        let http = |source| HubError::Http {
             url: url.clone(),
             source: Box::new(source),
-        })?;
-        if done > 0 && response.status().as_u16() != 206 {
-            // Der Server beginnt von vorn.
-            output.set_len(0).map_err(at_part)?;
-            done = 0;
-        }
+        };
+        let mut done = output.metadata().map_err(at_part)?.len();
+        let resumed = if done > 0 {
+            let range = format!("bytes={done}-");
+            match self.agent.get(&url).header("Range", range).call() {
+                Ok(response) => Some(response),
+                // Der Bereich passt nicht mehr zur Datei: von vorn.
+                Err(ureq::Error::StatusCode(416)) => None,
+                Err(source) => return Err(http(source)),
+            }
+        } else {
+            None
+        };
+        let mut response = match resumed {
+            Some(response) if response.status().as_u16() == 206 => {
+                let range = response
+                    .headers()
+                    .get("content-range")
+                    .and_then(|value| value.to_str().ok());
+                if !range.is_some_and(|range| continues_at(range, done, file.size)) {
+                    // Die Teildatei bleibt erhalten, sie ist ja in Ordnung.
+                    return Err(HubError::WrongRange(file.name.clone()));
+                }
+                response
+            }
+            other => {
+                output.set_len(0).map_err(at_part)?;
+                done = 0;
+                match other {
+                    // Der Server kennt keine Bereiche und beginnt von selbst von vorn.
+                    Some(response) => response,
+                    None => self.agent.get(&url).call().map_err(http)?,
+                }
+            }
+        };
         // Ein Byte mehr als erwartet genügt, damit die Prüfsumme scheitert.
         let mut body = response
             .body_mut()
             .as_reader()
-            .take((file.size - done).saturating_add(1));
+            .take(file.size.saturating_sub(done).saturating_add(1));
         let mut buffer = vec![0; 1024 * 1024];
         progress(done);
         loop {
@@ -198,6 +226,28 @@ impl Hub {
         }
         Ok(())
     }
+}
+
+/// Eine vorhandene Datei ist entweder die richtige oder bleibt unberührt.
+fn check_existing(target: PathBuf, file: &RemoteFile) -> Result<bool, HubError> {
+    let same = fs::metadata(&target).is_ok_and(|m| m.is_file() && m.len() == file.size)
+        && hash(&target).is_ok_and(|sum| sum == file.sha256);
+    if same {
+        Ok(false)
+    } else {
+        Err(HubError::Different(target))
+    }
+}
+
+/// Prüft `bytes <start>-<ende>/<gesamt>`.
+fn continues_at(range: &str, start: u64, size: u64) -> bool {
+    let parse = || {
+        let (span, total) = range.trim().strip_prefix("bytes ")?.split_once('/')?;
+        let (first, _) = span.split_once('-')?;
+        Some((first.parse::<u64>().ok()?, total.to_owned()))
+    };
+    parse()
+        .is_some_and(|(first, total)| first == start && (total == "*" || total.parse() == Ok(size)))
 }
 
 /// Nur einfache Dateinamen; der Server bestimmt sonst, wohin geschrieben wird.
@@ -237,8 +287,17 @@ mod tests {
     const CONTENT: &[u8] = b"0123456789abcdef";
     const REPOSITORY: &str = "org/repo";
 
+    /// Wie der Testserver mit Range-Angaben umgeht.
+    #[derive(Clone, Copy, PartialEq)]
+    enum Ranges {
+        Supported,
+        Ignored,
+        Refused,
+        Wrong,
+    }
+
     /// Kleiner Server, der `CONTENT` liefert und die Range-Angaben notiert.
-    fn server(ranges: bool) -> (Hub, Arc<Mutex<Vec<String>>>) {
+    fn server(ranges: Ranges) -> (Hub, Arc<Mutex<Vec<String>>>) {
         let listener = TcpListener::bind("127.0.0.1:0").unwrap();
         let base = format!("http://{}", listener.local_addr().unwrap());
         let seen = Arc::new(Mutex::new(Vec::new()));
@@ -255,7 +314,7 @@ mod tests {
                     }
                     if let Some(range) = line.to_lowercase().strip_prefix("range: bytes=") {
                         log.lock().unwrap().push(range.to_owned());
-                        if ranges {
+                        if ranges != Ranges::Ignored {
                             start = range.trim_end_matches('-').parse().unwrap();
                         }
                     }
@@ -274,7 +333,17 @@ mod tests {
                 } else {
                     &CONTENT[start..]
                 };
-                let status = if start > 0 { "206 Partial" } else { "200 OK" };
+                let (status, body) = match ranges {
+                    _ if start == 0 => ("200 OK".to_owned(), body),
+                    Ranges::Refused => ("416 Range Not Satisfiable".to_owned(), &body[..0]),
+                    _ => {
+                        let first = if ranges == Ranges::Wrong { 0 } else { start };
+                        (
+                            format!("206 Partial\r\nContent-Range: bytes {first}-15/16"),
+                            body,
+                        )
+                    }
+                };
                 write!(
                     stream,
                     "HTTP/1.1 {status}\r\nContent-Length: {}\r\nConnection: close\r\n\r\n",
@@ -300,7 +369,7 @@ mod tests {
 
     #[test]
     fn downloads_verifies_and_recognizes_existing_files() {
-        let (hub, _) = server(true);
+        let (hub, _) = server(Ranges::Supported);
         let dir = tempfile::tempdir().unwrap();
         let files = hub.files(REPOSITORY).unwrap();
         assert_eq!(files.len(), 1, "{files:?}");
@@ -312,7 +381,7 @@ mod tests {
 
     #[test]
     fn resumes_partial_downloads() {
-        for ranges in [true, false] {
+        for ranges in [Ranges::Supported, Ranges::Ignored, Ranges::Refused] {
             let (hub, seen) = server(ranges);
             let dir = tempfile::tempdir().unwrap();
             fs::write(dir.path().join("a.gguf.part"), &CONTENT[..6]).unwrap();
@@ -324,8 +393,20 @@ mod tests {
     }
 
     #[test]
+    fn wrong_range_keeps_the_partial_file() {
+        let (hub, _) = server(Ranges::Wrong);
+        let dir = tempfile::tempdir().unwrap();
+        let part = dir.path().join("a.gguf.part");
+        fs::write(&part, &CONTENT[..6]).unwrap();
+        let file = hub.files(REPOSITORY).unwrap().remove(0);
+        let error = load(&hub, &file, dir.path()).unwrap_err();
+        assert!(matches!(error, HubError::WrongRange(_)), "{error}");
+        assert_eq!(fs::read(part).unwrap(), &CONTENT[..6]);
+    }
+
+    #[test]
     fn rejects_wrong_content() {
-        let (hub, _) = server(true);
+        let (hub, _) = server(Ranges::Supported);
         let dir = tempfile::tempdir().unwrap();
         let mut file = hub.files(REPOSITORY).unwrap().remove(0);
         file.sha256 = sha(b"anders");
@@ -336,7 +417,7 @@ mod tests {
 
     #[test]
     fn never_overwrites_a_different_file() {
-        let (hub, _) = server(true);
+        let (hub, _) = server(Ranges::Supported);
         let dir = tempfile::tempdir().unwrap();
         fs::write(dir.path().join("a.gguf"), "eigenes").unwrap();
         let file = hub.files(REPOSITORY).unwrap().remove(0);

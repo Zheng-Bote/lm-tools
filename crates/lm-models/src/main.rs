@@ -52,9 +52,10 @@ fn main() -> ExitCode {
 impl From<HubError> for Failure {
     fn from(error: HubError) -> Self {
         let code = match error {
-            HubError::Http { .. } | HubError::Interrupted(_) | HubError::Checksum(_) => {
-                ErrorCode::External
-            }
+            HubError::Http { .. }
+            | HubError::Interrupted(_)
+            | HubError::WrongRange(_)
+            | HubError::Checksum(_) => ErrorCode::External,
             HubError::File { .. } | HubError::Busy(_) | HubError::Different(_) => ErrorCode::Input,
         };
         Self::new(code, error)
@@ -199,14 +200,16 @@ fn choose(
                 .as_ref()
                 .is_none_or(|quant| has_quant(&file.name.to_lowercase(), quant))
         })
+        .filter(|file| select::is_variant_of(&file.name.to_lowercase(), &entry.pattern))
         .map(|file| (PathBuf::from(&file.name), file.size))
         .collect();
     let models = select::group(candidates);
     let error = |message: String| Failure::new(ErrorCode::Model, message);
     if models.is_empty() {
         return Err(error(format!(
-            "{} gibt es nicht in dieser Quantisierung",
-            entry.name
+            "{} enthält keine passende GGUF-Datei{}",
+            entry.repository(),
+            quant.map_or(String::new(), |q| format!(" in der Quantisierung {q}"))
         )));
     }
     let model = best_file(&models, entry, hardware, DEFAULT_CONTEXT).ok_or_else(|| {
@@ -244,7 +247,10 @@ fn download(
     let repository = entry.repository();
     let files = choose(&hub.files(repository)?, entry, quant, hardware)?;
     let target = dir.join(entry.name.to_lowercase());
-    let size: u64 = files.iter().map(|file| file.size).sum();
+    let size = files
+        .iter()
+        .try_fold(0_u64, |sum, file| sum.checked_add(file.size))
+        .ok_or_else(|| Failure::new(ErrorCode::External, "unsinnige Dateigrößen im Repository"))?;
 
     // Vorhandenes zählt nicht zum Platzbedarf.
     let present: u64 = files
@@ -253,14 +259,16 @@ fn download(
             [file.name.clone(), format!("{}.part", file.name)]
                 .iter()
                 .filter_map(|name| std::fs::metadata(target.join(name)).ok())
-                .map(|meta| meta.len().min(file.size))
+                // Zu große Teildateien verwirft der Download und beginnt von vorn.
+                .map(|meta| meta.len())
+                .filter(|len| *len <= file.size)
                 .max()
                 .unwrap_or(0)
         })
         .sum();
     let missing = size - present;
     if missing > 0
-        && let Some(free) = free_space(dir)
+        && let Some(free) = free_space(if target.exists() { &target } else { dir })
         && free < missing + DISK_RESERVE
     {
         return Err(Failure::new(

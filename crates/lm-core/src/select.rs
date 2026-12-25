@@ -137,11 +137,12 @@ fn total_size(path: &Path, own: u64, all: &[(PathBuf, u64)]) -> Option<u64> {
                 })
                 .map(|(_, size)| *size)
         })
-        .sum()
+        .try_fold(0_u64, |sum, size| sum.checked_add(size?))
 }
 
-/// Ob die Datei das Chat-Modell ist, nicht etwa die Base-Variante ohne Chat-Vorlage.
-fn is_variant_of(name: &str, pattern: &str) -> bool {
+/// Ob der klein geschriebene Dateiname das Chat-Modell meint, nicht etwa die Base-Variante ohne Chat-Vorlage.
+#[must_use]
+pub fn is_variant_of(name: &str, pattern: &str) -> bool {
     name.split_once(pattern)
         .is_some_and(|(_, rest)| !rest.contains("base"))
 }
@@ -149,8 +150,12 @@ fn is_variant_of(name: &str, pattern: &str) -> bool {
 /// Kleinere Zahl = bevorzugte Quantisierung. Metal hat Luft für Qualität, die CPU braucht Tempo.
 fn quantization_rank(name: &str, accelerator: Accelerator) -> usize {
     let order = match accelerator {
-        Accelerator::Metal => ["q8_0", "q6_k", "q5_k_m", "q4_k_m"],
-        Accelerator::Cpu => ["q4_k_m", "q5_k_m", "q6_k", "q8_0"],
+        Accelerator::Metal => [
+            "q8_0", "q6_k", "q5_k_m", "q5_k_s", "q5_0", "q4_k_m", "q4_k_s", "q4_0", "q3_k_m",
+        ],
+        Accelerator::Cpu => [
+            "q4_k_m", "q4_k_s", "q4_0", "q5_k_m", "q5_k_s", "q5_0", "q6_k", "q8_0", "q3_k_m",
+        ],
     };
     order
         .iter()
@@ -159,14 +164,29 @@ fn quantization_rank(name: &str, accelerator: Accelerator) -> usize {
 }
 
 /// Dateinamen aller Teile eines Modells; bei ungeteilten nur der Name selbst.
+/// Schreibweise und Stellenzahl bleiben erhalten.
 #[must_use]
 pub fn part_names(first: &str) -> Vec<String> {
-    match split_part(&first.to_lowercase()) {
-        Some(split) if first.contains("-00001-of-") => (1..=split.total)
-            .map(|part| first.replacen("-00001-of-", &format!("-{part:05}-of-"), 1))
-            .collect(),
-        _ => vec![first.to_owned()],
+    let lower = first.to_lowercase();
+    let whole = || vec![first.to_owned()];
+    // Kleinschreibung kann bei Nicht-ASCII die Positionen verschieben.
+    if !first.is_ascii() {
+        return whole();
     }
+    let (Some(split), Some(of)) = (split_part(&lower), lower.rfind("-of-")) else {
+        return whole();
+    };
+    let digits = split.base.len() + 1..of;
+    (1..=split.total)
+        .map(|part| {
+            let width = digits.len();
+            format!(
+                "{}{part:0width$}{}",
+                &first[..digits.start],
+                &first[digits.end..]
+            )
+        })
+        .collect()
 }
 
 /// Speicherbedarf des Modells samt Kontext.
@@ -370,6 +390,10 @@ mod tests {
         assert_eq!(
             part_names("A-00001-of-00002.gguf"),
             ["A-00001-of-00002.gguf", "A-00002-of-00002.gguf"]
+        );
+        assert_eq!(
+            part_names("A-1-of-2-0001-OF-0002.GGUF"),
+            ["A-1-of-2-0001-OF-0002.GGUF", "A-1-of-2-0002-OF-0002.GGUF"]
         );
     }
 
