@@ -34,6 +34,20 @@ pub fn sites() -> (String, impl Fn() -> usize) {
             String::new(),
             format!("<script>location.replace('{target}/')</script>"),
         ),
+        "/tls-redirect" => (
+            "302 Found",
+            format!("Location: {}/\r\n", target.replace("http:", "https:")),
+            String::new(),
+        ),
+        "/embedded-then-403" => (
+            "200 OK",
+            String::new(),
+            format!(
+                "<img src='{target}/bild'>
+                 <script>setTimeout(() => location.replace('/verboten'), 200)</script>"
+            ),
+        ),
+        "/verboten" => ("403 Forbidden", String::new(), "<p>gesperrt</p>".to_owned()),
         "/embedded" => (
             "200 OK",
             String::new(),

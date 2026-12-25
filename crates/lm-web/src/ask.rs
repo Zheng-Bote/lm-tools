@@ -1,7 +1,7 @@
 //! Fragen an den Inhalt einer Seite.
 
 use lm_core::chunk;
-use lm_core::engine::{Generator, Request};
+use lm_core::engine::{EngineError, Generator, Request};
 use lm_core::language::Language;
 use lm_core::tasks::{TaskError, generate_json, input_budget};
 use serde::Deserialize;
@@ -60,7 +60,13 @@ pub fn run(
         let mut quotes: Vec<String> = Vec::new();
         let mut answers: Vec<String> = Vec::new();
         for part in parts.iter().filter(|part| !part.trim().is_empty()) {
-            let output = ask_once(generator, part, &system)?;
+            let output = match (ask_once(generator, part, &system), &previous) {
+                (
+                    Err(TaskError::InvalidOutput(_) | TaskError::Engine(EngineError::Truncated(_))),
+                    Some(_),
+                ) => continue,
+                (output, _) => output?,
+            };
             let answer = output.answer.trim();
             if !output.found || answer.is_empty() {
                 continue;
@@ -199,16 +205,21 @@ mod tests {
 
     #[test]
     fn a_failed_merge_keeps_the_partial_answers() {
-        let fake = Fake::new(1600, |request| match request.user {
-            "Bau 1788\n\nEnde 1791" => reply("", ""),
-            user if user.contains("1788") => reply("Bau 1788", "1788"),
-            user if user.contains("1791") => reply("Ende 1791", "1791"),
-            _ => reply("", ""),
-        });
-        let text = format!("Bau 1788 {} Ende 1791", "wort ".repeat(6000));
-        let answer = run(&fake, &text, "Wann?", Language::De).unwrap();
-        assert_eq!(answer.text.as_deref(), Some("1788\n1791"));
-        assert_eq!(answer.quotes.len(), 2);
+        for broken in [
+            r#"{"quotes": [], "found": false, "answer": ""}"#,
+            "kein JSON",
+        ] {
+            let fake = Fake::new(1600, |request| match request.user {
+                "Bau 1788\n\nEnde 1791" => broken.to_owned(),
+                user if user.contains("1788") => reply("Bau 1788", "1788"),
+                user if user.contains("1791") => reply("Ende 1791", "1791"),
+                _ => reply("", ""),
+            });
+            let text = format!("Bau 1788 {} Ende 1791", "wort ".repeat(6000));
+            let answer = run(&fake, &text, "Wann?", Language::De).unwrap();
+            assert_eq!(answer.text.as_deref(), Some("1788\n1791"));
+            assert_eq!(answer.quotes.len(), 2);
+        }
     }
 
     #[test]

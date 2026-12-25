@@ -5,6 +5,7 @@ use crate::http::MAX_BYTES;
 use crate::proxy::Proxy;
 use crate::{Loaded, WebError};
 use chromiumoxide::browser::{Browser, BrowserConfig};
+use chromiumoxide::cdp::browser_protocol::page::GetFrameTreeParams;
 use chromiumoxide::page::Page;
 use futures_util::StreamExt as _;
 use serde::Deserialize;
@@ -35,7 +36,10 @@ fn load_with(url: &Url, policy: Option<Policy>) -> Result<Loaded, WebError> {
         .enable_all()
         .build()
         .map_err(load_error)?;
-    runtime.block_on(run(url, policy))
+    let result = runtime.block_on(run(url, policy));
+    // Nicht auf eine hängende Namensauflösung warten.
+    runtime.shutdown_background();
+    result
 }
 
 async fn run(url: &Url, policy: Option<Policy>) -> Result<Loaded, WebError> {
@@ -44,6 +48,8 @@ async fn run(url: &Url, policy: Option<Policy>) -> Result<Loaded, WebError> {
     let mut config = BrowserConfig::builder()
         .user_data_dir(profile.path())
         .respect_https_errors()
+        // Sonst sperrt Chromium Seiten, die es nur unverschlüsselt gibt.
+        .disable_https_first()
         .launch_timeout(Duration::from_secs(20));
     let proxy = if let Some(policy) = policy {
         let proxy = Proxy::start(policy).await.map_err(load_error)?;
@@ -63,7 +69,7 @@ async fn run(url: &Url, policy: Option<Policy>) -> Result<Loaded, WebError> {
     // Einzelne unbekannte Meldungen des Browsers dürfen die Schleife nicht beenden.
     let events = tokio::spawn(async move { while handler.next().await.is_some() {} });
 
-    let result = timeout(TIME_LIMIT, render(&browser, url))
+    let result = timeout(TIME_LIMIT, render(&browser, url, proxy.as_ref()))
         .await
         .unwrap_or(Err(WebError::Timeout(TIME_LIMIT.as_secs())));
 
@@ -76,13 +82,7 @@ async fn run(url: &Url, policy: Option<Policy>) -> Result<Loaded, WebError> {
         browser.kill().await;
     }
     events.abort();
-    // Gesperrte Ziele meldet Chromium nur als allgemeinen Fehler oder Status 403.
-    match (result, proxy.and_then(|proxy| proxy.first_blocked())) {
-        (Err(WebError::Load(_) | WebError::Status(403)), Some(host)) => {
-            Err(WebError::Redirect(host))
-        }
-        (result, _) => result,
-    }
+    result
 }
 
 /// Adresse, Status und Inhalt aus einem Aufruf, damit sie zum selben Dokument gehören.
@@ -94,16 +94,37 @@ struct Snapshot {
     html: Option<String>,
 }
 
-async fn render(browser: &Browser, url: &Url) -> Result<Loaded, WebError> {
+async fn render(browser: &Browser, url: &Url, proxy: Option<&Proxy>) -> Result<Loaded, WebError> {
     let page = browser.new_page("about:blank").await.map_err(load_error)?;
+    let result = visit(&page, url).await;
+    // Ein gesperrtes Hauptdokument meldet Chromium nur als allgemeinen Fehler oder
+    // Status 403. Gesperrte Bilder und Skripte zählen hier nicht.
+    if let (Err(WebError::Load(_) | WebError::Status(403)), Some(proxy)) = (&result, proxy)
+        && let Some(host) = document_host(&page).await
+        && proxy.has_blocked(&host)
+    {
+        return Err(WebError::Redirect(host));
+    }
+    result
+}
+
+/// Rechnername des Hauptdokuments, auch wenn stattdessen eine Fehlerseite steht.
+async fn document_host(page: &Page) -> Option<String> {
+    let tree = page.execute(GetFrameTreeParams::default()).await.ok()?;
+    let frame = &tree.result.frame_tree.frame;
+    let address = frame.unreachable_url.as_ref().unwrap_or(&frame.url);
+    Some(Url::parse(address).ok()?.host_str()?.to_owned())
+}
+
+async fn visit(page: &Page, url: &Url) -> Result<Loaded, WebError> {
     page.goto(url.as_str()).await.map_err(load_error)?;
     page.wait_for_navigation().await.map_err(load_error)?;
 
     // Warten, bis die Seite nicht mehr wächst, statt eine feste Zeit zu schlafen.
-    let mut last = snapshot(&page).await;
+    let mut last = snapshot(page).await;
     for _ in 0..MAX_POLLS {
         sleep(POLL).await;
-        let next = snapshot(&page).await;
+        let next = snapshot(page).await;
         let settled =
             matches!((&last, &next), (Ok(a), Ok(b)) if a.url == b.url && a.length == b.length);
         last = next;
@@ -159,7 +180,7 @@ mod tests {
     #[ignore = "braucht Chrome oder Chromium"]
     fn chromium_cannot_reach_blocked_addresses() {
         let (allowed, hits) = sites();
-        for path in ["/redirect", "/script-redirect"] {
+        for path in ["/redirect", "/script-redirect", "/tls-redirect"] {
             let url = Url::parse(&format!("{allowed}{path}")).unwrap();
             let result = load_with(&url, Some(only_v4));
             assert!(matches!(result, Err(WebError::Redirect(_))), "{path}");
@@ -167,6 +188,10 @@ mod tests {
         let url = Url::parse(&format!("{allowed}/embedded")).unwrap();
         let page = load_with(&url, Some(only_v4)).unwrap();
         assert!(page.body.contains("skript lief"), "{}", page.body);
+        // Hier ist nur ein Bild gesperrt, das Hauptdokument antwortet selbst mit 403.
+        let forbidden = Url::parse(&format!("{allowed}/embedded-then-403")).unwrap();
+        let result = load_with(&forbidden, Some(only_v4));
+        assert!(matches!(result, Err(WebError::Status(403))));
         assert_eq!(hits(), 0);
         // Gegenprobe: Ohne Schutz kommt die Seite an.
         assert!(load_with(&url, None).is_ok());
