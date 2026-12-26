@@ -1,6 +1,6 @@
 # Analyze Web Pages
 
-English | [Deutsch](analyze-web-pages_de.md)
+> English | [Deutsch](analyze-web-pages_de.md)
 
 This guide shows how to use `lm-web` to load websites as Markdown, summarize them,
 and ask them questions. The options are under [Commands](../reference/commands.md#lm-web), the
@@ -71,7 +71,7 @@ lm-web ask https://example.com/preise "Was kostet das?"
 lm-web ask https://example.com/preise "Was kostet das?" --to en
 ```
 
-If the page contains nothing about it, the text output is „Die Seite enthält dazu nichts.“ (the page contains nothing about that)
+If the page contains nothing about it, the text output is `The page says nothing about this.`
 and `answer` in JSON is `null`. Answers without a verbatim quote are
 discarded; if the model invented one, a warning appears. A real quote can also miss the question;
 check the output passages. For long pages, `ask` takes about half a minute.

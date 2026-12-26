@@ -1,6 +1,6 @@
 # lm-tools: arc42 Architecture Documentation
 
-English | [Deutsch](arc42_de.md)
+> English | [Deutsch](arc42_de.md)
 
 State: 2026-12-25, commit `1f12121`. The diagrams are labeled in English; the
 explanations are here. Details on commands, models, and security are in the linked pages.
@@ -278,7 +278,9 @@ middle, between two characters.
 route`), `whatlang` detects German or English from an allowlist; without letters,
 German is assumed and a warning is added. `--lang` overrides detection.
 `lm-web` sets `meta.language` from `--lang` or detection of the page text, without
-fallback. The language of reports, drafts, and translations is controlled by `--to`. The
+fallback. `--lang` exists only for these commands; the other tools reject it with a
+usage error and exit code 2. The language of reports, drafts, and translations is
+controlled by `--to`. The
 prompts are in English and name the desired language.
 
 **Security.** The trust boundaries and protection mechanisms are in
@@ -334,8 +336,8 @@ model tests, add `--test model` before `--`. Measurements or benchmarks are not 
 ## 11. Risks and Technical Debt
 
 - **Platform and project limits.** Linux is untested, GitHub was tested only with a
-  `gh` stand-in, PostgreSQL and multi-GPU are deferred, `release-sbom`
-  has never run, and CI does not build/test; details under
+  `gh` stand-in, PostgreSQL and multi-GPU are deferred, and CI does not
+  build/test; details under
   [Known Limitations](../README.md#known-limitations).
 - **Only one verified environment.** Statements about runtime rely on one
   verified environment; other hardware, Linux, or other models are not covered.
@@ -357,9 +359,8 @@ model tests, add `--test model` before `--`. Measurements or benchmarks are not 
   depends on the local model; this is cushioned by rules and quotes, not
   guaranteed.
 
-Open questions for the owner: Linux build and test, real `gh` tests, first run
-of `release-sbom`, decision on PostgreSQL and multi-GPU, measurements for runtime and
-memory requirements.
+Open questions for the owner: Linux build and test, real `gh` tests, decision on
+PostgreSQL and multi-GPU, measurements for runtime and memory requirements.
 
 ## 12. Glossary
 

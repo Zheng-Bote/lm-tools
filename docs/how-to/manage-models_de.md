@@ -1,6 +1,6 @@
 # Modelle verwalten
 
-[English](manage-models.md) | Deutsch
+> [English](manage-models.md) | Deutsch
 
 Diese Anleitung zeigt, wie du Modelle auflistest, lädst und einem Werkzeug ein eigenes
 Modellverzeichnis oder eine einzelne Datei vorgibst. Den Katalog und die genauen
@@ -18,8 +18,9 @@ lm-models list --models-dir /pfad/zu/gguf
 ```
 
 Ohne `LM_MODELS_DIR` und ohne `--models-dir` zeigt `lm-models list` den Katalog trotzdem,
-aber keine vorhandenen Dateien. „empfohlen“ steht am ersten Modell, das zur Hardware
-passt, „geeignet“ an weiteren passenden, „nicht empfohlen“ an den übrigen.
+aber keine vorhandenen Dateien. „recommended“ („empfohlen“) steht am ersten Modell, das zur
+Hardware passt, „suitable“ („geeignet“) an weiteren passenden, „not recommended“
+(„nicht empfohlen“) an den übrigen.
 
 Welches Modell die Werkzeuge tatsächlich verwenden würden, zeigt `lm-text models`
 (analog `lm-log models`, `lm-db models`, `lm-git models`, `lm-route models`,

@@ -1,6 +1,6 @@
 # Logs und Datenbanken auswerten
 
-[English](analyze-logs-and-databases.md) | Deutsch
+> [English](analyze-logs-and-databases.md) | Deutsch
 
 Diese Anleitung zeigt, wie du Logdateien mit `lm-log` und SQLite-Datenbanken mit `lm-db`
 auswertest. Die Optionen stehen unter [Befehle](../reference/commands_de.md#lm-log) und

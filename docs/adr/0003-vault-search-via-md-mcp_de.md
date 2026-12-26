@@ -1,6 +1,6 @@
 # ADR 0003: Vault-Suche über den MCP-Server md-mcp
 
-[English](0003-vault-search-via-md-mcp.md) | Deutsch
+> [English](0003-vault-search-via-md-mcp.md) | Deutsch
 
 Status: angenommen, 2026-12-26
 

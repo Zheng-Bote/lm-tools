@@ -1,6 +1,6 @@
 # Security
 
-English | [Deutsch](security_de.md)
+> English | [Deutsch](security_de.md)
 
 This page describes the trust boundaries and protection mechanisms of the tools.
 It is not an operations manual for a service: `lm-tools` are local

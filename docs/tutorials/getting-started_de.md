@@ -1,6 +1,6 @@
 # Erste Schritte
 
-[English](getting-started.md) | Deutsch
+> [English](getting-started.md) | Deutsch
 
 In diesem Tutorial installierst du die Werkzeuge, lädst ein Modell und fasst einen Text
 zusammen. Der Ablauf ist für Apple Silicon mit Qwen3-8B Q4_K_M ausgelegt; die geprüfte
@@ -28,9 +28,9 @@ export LM_MODELS_DIR=/pfad/zu/gguf
 lm-models list
 ```
 
-`lm-models list` zeigt den Katalog und für diese Hardware die Spalte „empfohlen“,
-„geeignet“ oder „nicht empfohlen“. Noch steht in der Spalte für vorhandene Dateien überall
-`-`.
+`lm-models list` zeigt den Katalog und für diese Hardware die Spalte „recommended“
+(„empfohlen“), „suitable“ („geeignet“) oder „not recommended“ („nicht empfohlen“). Noch
+steht in der Spalte für vorhandene Dateien überall `-`.
 
 ## 3. Modell laden
 
@@ -43,7 +43,8 @@ lm-models download Qwen3-8B --quant Q4_K_M
 ```
 
 Der zweite Aufruf lädt die Datei von Hugging Face, prüft die Prüfsumme und meldet
-„geladen und geprüft“. Ein abgebrochener Download wird beim nächsten Aufruf fortgesetzt.
+„downloaded and verified“ („geladen und geprüft“). Ein abgebrochener Download wird beim
+nächsten Aufruf fortgesetzt.
 Der Ordner `/pfad/zu/gguf` muss schon existieren; `lm-models` legt ihn nicht an.
 
 ## 4. Auswahl prüfen

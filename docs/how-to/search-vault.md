@@ -1,6 +1,6 @@
 # Search the Vault
 
-English | [Deutsch](search-vault_de.md)
+> English | [Deutsch](search-vault_de.md)
 
 This guide shows how to use `lm-vault` to search a Markdown vault and load the
 chapters of the hits. The options are under
@@ -40,7 +40,7 @@ lm-vault search kafka --limit 10
 `--limit` (1 to 100, default 20) bounds the hits; the full-text search itself returns
 at most 20 hits, so a higher limit does not add more. It names documents only, not
 chapters. Without `--chapters` or `--output`, the output is a numbered list with
-document name, path, and snippet; if nothing matches: „Keine Treffer“ (no hits).
+document name, path, and snippet; if nothing matches: `No hits`.
 
 ## Retrieve: Hybrid Search
 
@@ -69,9 +69,9 @@ lm-vault search template --output /path/to/out/result.md --force
 A chapter starts at a heading and contains its subsections. For
 `search`, the text snippet of the hit determines the chapter. `retrieve` names the
 heading; when several headings share a name, such as "Summary" in a book, the snippet
-decides. The output begins with „# Suchergebnis: …“
-(search result) and introduces each chapter with its hit number and source. If no hit
-yields a chapter: „Keine Kapitel gefunden“ (no chapters found).
+decides. The output begins with `# Search results: …`
+and introduces each chapter with its hit number and source. If no hit
+yields a chapter: `No chapters found`.
 
 Loading follows rules, and each effect is a notice:
 
@@ -81,7 +81,7 @@ Loading follows rules, and each effect is a notice:
 - A chapter already contained in an earlier chapter is not repeated.
 - A hit without an assignable chapter is skipped.
 
-Without `--json`, notices appear on stderr as „Hinweis: …“ (note); with `--json` they
+Without `--json`, notices appear on stderr as `note: …`; with `--json` they
 are in the `warnings` field.
 
 ## Save Rules

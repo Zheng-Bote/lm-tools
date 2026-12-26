@@ -1,6 +1,6 @@
 # Sicherheit
 
-[English](security.md) | Deutsch
+> [English](security.md) | Deutsch
 
 Diese Seite beschreibt die Vertrauensgrenzen und die Schutzmechanismen der Werkzeuge.
 Sie ist keine Betriebsanleitung für einen Dienst: `lm-tools` sind lokale

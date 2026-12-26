@@ -1,6 +1,6 @@
 # ADR 0001: Inference with llama-cpp-2
 
-English | [Deutsch](0001-inference-llama-cpp-2_de.md)
+> English | [Deutsch](0001-inference-llama-cpp-2_de.md)
 
 Status: accepted, 2026-12-25
 

@@ -1,6 +1,6 @@
 # ADR 0002: Unified JSON Contract
 
-English | [Deutsch](0002-json-contract_de.md)
+> English | [Deutsch](0002-json-contract_de.md)
 
 Status: accepted, 2026-12-25
 

@@ -1,6 +1,6 @@
 # Use in Scripts
 
-English | [Deutsch](use-in-scripts_de.md)
+> English | [Deutsch](use-in-scripts_de.md)
 
 All tools return the same envelope to stdout with `--json`, even on errors.
 This envelope, all `data` fields, and the error codes are in the

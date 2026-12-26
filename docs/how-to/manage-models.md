@@ -1,6 +1,6 @@
 # Manage Models
 
-English | [Deutsch](manage-models_de.md)
+> English | [Deutsch](manage-models_de.md)
 
 This guide shows how to list models, download them, and give a tool a custom
 model directory or a single file. The catalog and exact selection rules are in the
@@ -18,8 +18,8 @@ lm-models list --models-dir /path/to/gguf
 ```
 
 Without `LM_MODELS_DIR` and without `--models-dir`, `lm-models list` still shows the catalog,
-but no existing files. „empfohlen“ (recommended) is shown on the first model that matches the hardware,
-„geeignet“ (suitable) on other matching ones, „nicht empfohlen“ (not recommended) on the rest.
+but no existing files. `recommended` is shown on the first model that matches the hardware,
+`suitable` on other matching ones, `not recommended` on the rest.
 
 Which model the tools would actually use is shown by `lm-text models`
 (similarly `lm-log models`, `lm-db models`, `lm-git models`, `lm-route models`,

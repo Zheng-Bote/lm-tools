@@ -1,6 +1,6 @@
 # Architekturdiagramme
 
-[English](README.md) | Deutsch
+> [English](README.md) | Deutsch
 
 Index der Diagramme zu [arc42](../arc42_de.md). Die Quellen liegen bei den gerenderten SVGs.
 

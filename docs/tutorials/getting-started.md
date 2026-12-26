@@ -1,6 +1,6 @@
 # Getting Started
 
-English | [Deutsch](getting-started_de.md)
+> English | [Deutsch](getting-started_de.md)
 
 In this tutorial, you install the tools, download a model, and summarize a text.
 The flow is designed for Apple Silicon with Qwen3-8B Q4_K_M; the verified
@@ -28,8 +28,8 @@ export LM_MODELS_DIR=/path/to/gguf
 lm-models list
 ```
 
-`lm-models list` shows the catalog and, for this hardware, the column „empfohlen“ (recommended),
-„geeignet“ (suitable), or „nicht empfohlen“ (not recommended). The column for existing files
+`lm-models list` shows the catalog and, for this hardware, the column `recommended`,
+`suitable`, or `not recommended`. The column for existing files
 still shows `-` everywhere.
 
 ## 3. Download a Model
@@ -43,7 +43,7 @@ lm-models download Qwen3-8B --quant Q4_K_M
 ```
 
 The second call downloads the file from Hugging Face, verifies the checksum, and reports
-„geladen und geprüft“ (downloaded and verified). An interrupted download is resumed on the next call.
+`downloaded and verified`. An interrupted download is resumed on the next call.
 The folder `/path/to/gguf` must already exist; `lm-models` does not create it.
 
 ## 4. Check the Selection

@@ -1,6 +1,6 @@
 # Changelog
 
-English | [Deutsch](CHANGELOG_de.md)
+> English | [Deutsch](CHANGELOG_de.md)
 
 All notable changes to `lm-tools`. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
@@ -12,6 +12,25 @@ All notable changes to `lm-tools`. The format follows
 - `lm-vault` for searching an indexed Markdown vault and loading the chapters of the
   hits: full-text search (`search`) and hybrid search (`retrieve`) via the external
   `md-mcp` server, chapter loading with `--chapters` or `--output`.
+- `llms.txt` lists the English documentation pages for AI agents; generated with
+  `llms-gen`.
+
+### Changed
+
+- All eight programs now print help, errors, notices, and text output in English
+  instead of German. The language of generated reports and summaries is
+  still controlled by `--to` (default `de`).
+- `--lang` exists only where the input language matters: `lm-text` and `lm-web`
+  (except `models`), `lm-git issue`, and `lm-route route`. It now follows the
+  subcommand (`lm-text summarize --lang de`).
+  Other commands reject it with a usage error and exit code 2; scripts that pass
+  `--lang` to them must stop doing so. JSON fields, error codes, and exit codes are
+  unchanged.
+
+### Fixed
+
+- The documentation no longer claims that `release-sbom` never ran; it ran
+  successfully for v0.1.0.
 
 ## [0.1.0] - 2026-12-25
 
