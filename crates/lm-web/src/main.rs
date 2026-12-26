@@ -13,7 +13,8 @@ use address::AddressError;
 use clap::{Args, Parser, Subcommand};
 use extract::Document;
 use lm_cli::{
-    ErrorCode, Failure, Language, LanguageArg, Options, Output, Report, Tool, load_engine,
+    ErrorCode, Failure, InputLanguage, Language, LanguageArg, Options, Output, Report, Tool,
+    load_engine,
 };
 use lm_core::tasks::summarize;
 use serde_json::json;
@@ -31,23 +32,23 @@ pub struct Loaded {
 pub enum WebError {
     #[error(transparent)]
     Address(#[from] AddressError),
-    #[error("die Seite führt zu {0}, einer lokalen oder privaten Adresse")]
+    #[error("the page leads to {0}, a local or private address")]
     Redirect(String),
-    #[error("die Seite ist mit {0} Zeichen zu groß")]
+    #[error("the page of {0} characters is too large")]
     TooLarge(u64),
-    #[error("die Seite ist zu tief verschachtelt oder zu aufwendig")]
+    #[error("the page is nested too deeply or too complex")]
     TooComplex,
-    #[error("der Server antwortet mit HTTP {0}")]
+    #[error("the server answered with HTTP {0}")]
     Status(u16),
-    #[error("die Seite lässt sich nicht laden: {0}")]
+    #[error("cannot load the page: {0}")]
     Load(String),
-    #[error("Chromium lässt sich nicht starten, ist es installiert? {0}")]
+    #[error("cannot start Chromium, is it installed? {0}")]
     Browser(String),
-    #[error("die Seite war nach {0} Sekunden nicht geladen")]
+    #[error("the page did not load within {0} seconds")]
     Timeout(u64),
-    #[error("Inhalte vom Typ {0} werden nicht unterstützt")]
+    #[error("content of type {0} is not supported")]
     Unsupported(String),
-    #[error("die Seite enthält keinen Text, vielleicht hilft --js")]
+    #[error("the page contains no text, --js may help")]
     Empty,
 }
 
@@ -70,53 +71,55 @@ impl From<WebError> for Failure {
     }
 }
 
-/// Webseiten als Markdown laden, zusammenfassen und befragen
+/// Load web pages as Markdown, summarize them, and ask questions
 #[derive(Parser)]
 #[command(version)]
 struct Cli {
     #[command(subcommand)]
     command: Command,
     #[command(flatten)]
+    input: InputLanguage,
+    #[command(flatten)]
     options: Options,
 }
 
 #[derive(Args)]
 struct Source {
-    /// Adresse der Seite mit http:// oder https://
+    /// Address of the page with http:// or https://
     url: String,
-    /// Mit Chromium laden, für Seiten, die JavaScript brauchen
+    /// Load with Chromium, for pages that need JavaScript
     #[arg(long)]
     js: bool,
-    /// Auch lokale und private Adressen erlauben
+    /// Also allow local and private addresses
     #[arg(long)]
     allow_local: bool,
 }
 
 #[derive(Subcommand)]
 enum Command {
-    /// Hauptinhalt als Markdown ausgeben, ohne Modell
+    /// Print the main content as Markdown, without a model
     Fetch {
         #[command(flatten)]
         source: Source,
     },
-    /// Seite zusammenfassen
+    /// Summarize a page
     Summarize {
         #[command(flatten)]
         source: Source,
-        /// Sprache der Zusammenfassung
+        /// Language of the summary
         #[arg(long, default_value_t = LanguageArg::De)]
         to: LanguageArg,
     },
-    /// Frage nur aus dem Inhalt der Seite beantworten
+    /// Answer a question only from the content of the page
     Ask {
         #[command(flatten)]
         source: Source,
         question: String,
-        /// Sprache der Antwort
+        /// Language of the answer
         #[arg(long, default_value_t = LanguageArg::De)]
         to: LanguageArg,
     },
-    /// Hardware, gefundene Modelle und Auswahl anzeigen
+    /// Show hardware, models found, and the selection
     Models,
 }
 
@@ -147,7 +150,7 @@ impl lm_cli::Cli for Cli {
         match &self.command {
             Command::Models => lm_cli::models(&self.options),
             Command::Fetch { source } => {
-                let page = load(source, &self.options, report)?;
+                let page = load(source, &self.input, report)?;
                 let text = if page.title.is_empty() {
                     page.markdown.clone()
                 } else {
@@ -161,7 +164,7 @@ impl lm_cli::Cli for Cli {
                 })
             }
             Command::Summarize { source, to } => {
-                let page = load(source, &self.options, report)?;
+                let page = load(source, &self.input, report)?;
                 let engine = load_engine(&self.options, report)?;
                 let summary = summarize::run(&engine, &page.plain, (*to).into())?;
                 Ok(Output {
@@ -174,19 +177,19 @@ impl lm_cli::Cli for Cli {
                 question,
                 to,
             } => {
-                let page = load(source, &self.options, report)?;
+                let page = load(source, &self.input, report)?;
                 let engine = load_engine(&self.options, report)?;
                 let text = format!("{}\n\n{}", page.title, page.plain);
                 let answer = ask::run(&engine, &text, question, (*to).into())?;
                 if answer.discarded {
                     report
                         .warnings
-                        .push("Antworten ohne belegende Textstelle wurden verworfen".to_owned());
+                        .push("answers without a supporting quote were discarded".to_owned());
                 }
                 let text = match &answer.text {
                     // Mit Belegen sieht man sofort, ob die Antwort zur Frage passt.
-                    Some(text) => format!("{text}\n\nBelege:\n> {}", quoted(&answer.quotes)),
-                    None => "Die Seite enthält dazu nichts.".to_owned(),
+                    Some(text) => format!("{text}\n\nQuotes:\n> {}", quoted(&answer.quotes)),
+                    None => "The page says nothing about this.".to_owned(),
                 };
                 Ok(Output {
                     data: json!({
@@ -205,7 +208,7 @@ fn quoted(quotes: &[String]) -> String {
     quotes.join("\n\n").replace('\n', "\n> ")
 }
 
-fn load(source: &Source, options: &Options, report: &mut Report) -> Result<Document, Failure> {
+fn load(source: &Source, input: &InputLanguage, report: &mut Report) -> Result<Document, Failure> {
     let url = address::parse(&source.url).map_err(WebError::from)?;
     let loaded = if source.js {
         browser::load(&url, source.allow_local)?
@@ -215,10 +218,11 @@ fn load(source: &Source, options: &Options, report: &mut Report) -> Result<Docum
     let page = extract::extract(loaded)?;
     if page.whole_page {
         report.warnings.push(
-            "kein Hauptinhalt erkannt, die Ausgabe enthält die ganze Seite samt Menüs".to_owned(),
+            "no main content detected, the output contains the whole page including menus"
+                .to_owned(),
         );
     }
-    report.meta.language = options
+    report.meta.language = input
         .lang
         .map(Into::into)
         .or_else(|| Language::detect(&page.plain));

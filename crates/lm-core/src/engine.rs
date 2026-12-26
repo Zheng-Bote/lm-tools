@@ -23,11 +23,11 @@ const EMPTY_THINKING: &str = "<think>\n\n</think>\n\n";
 
 #[derive(Debug, thiserror::Error)]
 pub enum EngineError {
-    #[error("Modell {path} lässt sich nicht laden: {message}")]
+    #[error("cannot load model {path}: {message}")]
     Load { path: PathBuf, message: String },
-    #[error("die Eingabe ist mit {tokens} Tokens zu lang für den Kontext von {context}")]
+    #[error("the input of {tokens} tokens is too long for the context of {context}")]
     TooLong { tokens: usize, context: usize },
-    #[error("die Ausgabe wurde nach {0} Tokens abgebrochen und wäre unvollständig")]
+    #[error("the output was stopped after {0} tokens and would be incomplete")]
     Truncated(usize),
     #[error("llama.cpp: {0}")]
     Llama(String),
@@ -74,7 +74,7 @@ impl LlamaEngine {
             message,
         };
         if !path.is_file() {
-            return Err(load_error("Datei nicht gefunden".to_owned()));
+            return Err(load_error("file not found".to_owned()));
         }
         if !verbose {
             // Vor `init`, denn schon dabei meldet sich Metal. Ohne tracing-Empfänger
@@ -91,7 +91,7 @@ impl LlamaEngine {
             .map_err(|e| load_error(e.to_string()))?;
         let template = model
             .chat_template(None)
-            .map_err(|_| load_error("keine Chat-Vorlage, kein Instruct-Modell?".to_owned()))?;
+            .map_err(|_| load_error("no chat template, not an instruct model?".to_owned()))?;
         let disable_thinking = template
             .to_str()
             .is_ok_and(|text| text.contains("enable_thinking"));
@@ -121,7 +121,7 @@ impl LlamaEngine {
         }
         let (before, after) = rendered
             .rsplit_once(USER_SLOT)
-            .ok_or_else(|| llama("die Chat-Vorlage übernimmt den Nutzertext nicht"))?;
+            .ok_or_else(|| llama("the chat template does not include the user text"))?;
         let vocab = self.model.vocab();
         // Ohne `add_special`, das könnte auch ein Endezeichen vor den Nutzertext setzen.
         let mut tokens = vocab.tokenize(before.as_bytes(), false, true);

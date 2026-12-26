@@ -47,6 +47,6 @@ struct CatalogFile {
 #[must_use]
 pub fn catalog() -> Vec<CatalogEntry> {
     toml::from_str::<CatalogFile>(include_str!("models.toml"))
-        .expect("models.toml ist gültig")
+        .expect("models.toml is valid")
         .model
 }

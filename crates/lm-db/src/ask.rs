@@ -106,7 +106,7 @@ pub fn report(
         max_tokens: MAX_REPORT,
     })?;
     if text.is_empty() {
-        return Err(TaskError::InvalidOutput("leerer Bericht".to_owned()));
+        return Err(TaskError::InvalidOutput("empty report".to_owned()));
     }
     Ok(Report { text, rows_used })
 }

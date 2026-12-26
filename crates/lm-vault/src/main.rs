@@ -16,7 +16,7 @@ use std::process::ExitCode;
 use std::time::Duration;
 use vault::{Hit, Loaded};
 
-/// Markdown-Vault über den MCP-Server md-mcp durchsuchen und Kapitel laden
+/// Search a Markdown vault via the MCP server md-mcp and load chapters
 #[derive(Parser)]
 #[command(version)]
 struct Cli {
@@ -30,47 +30,47 @@ struct Cli {
 
 #[derive(Args)]
 struct Server {
-    /// Vault mit dem Index von md-indexer, sonst das aktuelle Verzeichnis
-    #[arg(long, global = true, env = "LM_VAULT", value_name = "PFAD")]
+    /// Vault with the md-indexer index, by default the current directory
+    #[arg(long, global = true, env = "LM_VAULT", value_name = "PATH")]
     vault: Option<PathBuf>,
-    /// Diese Indexdatei statt der des Vaults verwenden
-    #[arg(long, global = true, value_name = "DATEI")]
+    /// Use this index file instead of the vault's
+    #[arg(long, global = true, value_name = "FILE")]
     db: Option<PathBuf>,
-    /// Programm des MCP-Servers
+    /// Program of the MCP server
     #[arg(
         long,
         global = true,
         env = "LM_MD_MCP",
-        value_name = "PROGRAMM",
+        value_name = "PROGRAM",
         default_value = "md-mcp"
     )]
     server: PathBuf,
-    /// So viele Sekunden auf jede Antwort des Servers warten
-    #[arg(long, global = true, value_name = "SEKUNDEN", default_value_t = 300,
+    /// Seconds to wait for each answer of the server
+    #[arg(long, global = true, value_name = "SECONDS", default_value_t = 300,
           value_parser = clap::value_parser!(u64).range(1..=86_400))]
     timeout: u64,
 }
 
 #[derive(Subcommand)]
 enum Command {
-    /// Volltextsuche (FTS5), schnell und ohne Ollama
+    /// Full-text search (FTS5), fast and without Ollama
     Search {
-        /// Suchbegriffe in der Syntax von FTS5, etwa '"C++" AND template'
+        /// Search terms in FTS5 syntax, such as '"C++" AND template'
         query: String,
         #[command(flatten)]
         load: Load,
     },
-    /// Hybride Suche mit Volltext, Vektoren und Wissensgraph, braucht Ollama
+    /// Hybrid search with full text, vectors, and knowledge graph, needs Ollama
     Retrieve {
-        /// Frage oder Thema
+        /// Question or topic
         question: String,
-        /// Nur in diesem Ordner oder Muster suchen, mehrfach möglich
-        #[arg(long, value_name = "PFAD")]
+        /// Search only in this folder or pattern, repeatable
+        #[arg(long, value_name = "PATH")]
         scope_path: Vec<String>,
-        /// Nur Dokumente mit diesem Tag, mehrfach möglich
+        /// Only documents with this tag, repeatable
         #[arg(long, value_name = "TAG")]
         scope_tag: Vec<String>,
-        /// Antwortmodus aus der Prompt-Sammlung von md-indexer
+        /// Answer mode from the prompt collection of md-indexer
         #[arg(long, value_name = "ID")]
         mode: Option<String>,
         #[command(flatten)]
@@ -80,20 +80,20 @@ enum Command {
 
 #[derive(Args)]
 struct Load {
-    /// Höchstens so viele Treffer
+    /// Maximum number of hits
     #[arg(long, default_value_t = 20, value_parser = clap::value_parser!(u8).range(1..=100))]
     limit: u8,
-    /// Kapitel der Treffer der Reihe nach laden und ausgeben
+    /// Load the chapters of the hits in order and print them
     #[arg(long)]
     chapters: bool,
-    /// Kapitel der Treffer laden und in diese Markdown-Datei speichern
-    #[arg(long, short, value_name = "DATEI.md")]
+    /// Load the chapters of the hits and save them to this Markdown file
+    #[arg(long, short, value_name = "FILE.md")]
     output: Option<PathBuf>,
-    /// Vorhandene Datei überschreiben
+    /// Overwrite an existing file
     #[arg(long, requires = "output")]
     force: bool,
-    /// Längere Kapitel ohne ihre Unterkapitel laden
-    #[arg(long, value_name = "ZEICHEN", default_value_t = 100_000)]
+    /// Load longer chapters without their subsections
+    #[arg(long, value_name = "CHARS", default_value_t = 100_000)]
     max_chars: usize,
 }
 
@@ -124,7 +124,7 @@ impl lm_cli::Cli for Cli {
             Command::Retrieve { question, load, .. } => (question, load),
         };
         if query.trim().is_empty() {
-            return Err(Failure::new(ErrorCode::Usage, "die Suchanfrage ist leer"));
+            return Err(Failure::new(ErrorCode::Usage, "the search query is empty"));
         }
         // Vor der Suche prüfen, sie kann lange dauern.
         if let Some(path) = &load.output {
@@ -185,18 +185,18 @@ fn finish(
     let mut saved = None;
     let text = match (chapters, &load.output) {
         (None, _) => list(hits),
-        (Some([]), None) => "Keine Kapitel gefunden".to_owned(),
+        (Some([]), None) => "No chapters found".to_owned(),
         (Some([]), Some(path)) => {
             report
                 .warnings
-                .push(format!("{} nicht geschrieben", path.display()));
-            "Keine Kapitel gefunden".to_owned()
+                .push(format!("{} not written", path.display()));
+            "No chapters found".to_owned()
         }
         (Some(chapters), None) => markdown(query, hits, chapters),
         (Some(chapters), Some(path)) => {
             save(path, &markdown(query, hits, chapters), load.force)?;
             saved = Some(path);
-            format!("{} Kapitel gespeichert: {}", chapters.len(), path.display())
+            format!("{} chapters saved: {}", chapters.len(), path.display())
         }
     };
     Ok(Output {
@@ -212,7 +212,7 @@ fn finish(
 
 fn list(hits: &[Hit]) -> String {
     if hits.is_empty() {
-        return "Keine Treffer".to_owned();
+        return "No hits".to_owned();
     }
     let mut text = String::new();
     for (index, hit) in hits.iter().enumerate() {
@@ -233,11 +233,11 @@ fn list(hits: &[Hit]) -> String {
 
 /// Alle Kapitel als ein Markdown-Text, jedes mit seiner Quelle.
 fn markdown(query: &str, hits: &[Hit], chapters: &[Loaded]) -> String {
-    let mut text = format!("# Suchergebnis: {}\n", one_line(query));
+    let mut text = format!("# Search results: {}\n", one_line(query));
     for chapter in chapters {
         let _ = write!(
             text,
-            "\n---\n\n> Treffer {}: {} (`{}`)\n\n{}\n",
+            "\n---\n\n> Hit {}: {} (`{}`)\n\n{}\n",
             chapter.result,
             one_line(hits[chapter.result - 1].name()),
             one_line(&chapter.path),
@@ -265,18 +265,18 @@ fn check_target(path: &Path, force: bool) -> Result<(), Failure> {
     {
         return Err(Failure::new(
             ErrorCode::Usage,
-            format!("{}: die Datei muss auf .md enden", path.display()),
+            format!("{}: the file name must end in .md", path.display()),
         ));
     }
     let error = |message: String| Err(Failure::new(ErrorCode::Input, message));
     if !parent(path).is_dir() {
         return error(format!(
-            "{} ist kein vorhandenes Verzeichnis",
+            "{} is not an existing directory",
             parent(path).display()
         ));
     }
     if path.is_dir() {
-        return error(format!("{} ist ein Verzeichnis", path.display()));
+        return error(format!("{} is a directory", path.display()));
     }
     if !force && path.symlink_metadata().is_ok() {
         return error(exists(path));
@@ -286,7 +286,7 @@ fn check_target(path: &Path, force: bool) -> Result<(), Failure> {
 
 fn exists(path: &Path) -> String {
     format!(
-        "{} gibt es schon, mit --force überschreiben",
+        "{} already exists, use --force to overwrite it",
         path.display()
     )
 }

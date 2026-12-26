@@ -49,7 +49,7 @@ pub fn run(
             max_tokens: chunk_size * 2,
         })?;
         if translated.is_empty() {
-            return Err(TaskError::InvalidOutput("leere Übersetzung".to_owned()));
+            return Err(TaskError::InvalidOutput("empty translation".to_owned()));
         }
         result.push_str(&part[..start]);
         result.push_str(&translated);

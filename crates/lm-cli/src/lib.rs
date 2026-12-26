@@ -20,21 +20,26 @@ pub use lm_core::language::Language;
 
 #[derive(Args)]
 pub struct Options {
-    /// Verzeichnis mit GGUF-Modellen, wird rekursiv durchsucht
-    #[arg(long, global = true, env = "LM_MODELS_DIR", value_name = "PFAD")]
+    /// Directory with GGUF models, searched recursively
+    #[arg(long, global = true, env = "LM_MODELS_DIR", value_name = "PATH")]
     pub models_dir: Option<PathBuf>,
-    /// Genau diese GGUF-Datei verwenden
-    #[arg(long, global = true, value_name = "DATEI")]
+    /// Use exactly this GGUF file
+    #[arg(long, global = true, value_name = "FILE")]
     pub model: Option<PathBuf>,
-    /// Sprache der Eingabe, sonst wird sie erkannt
-    #[arg(long, global = true, value_name = "SPRACHE")]
-    pub lang: Option<LanguageArg>,
-    /// Ausgabe im einheitlichen JSON-Contract lm-tools/v1
+    /// Output in the unified JSON contract lm-tools/v1
     #[arg(long, global = true)]
     pub json: bool,
-    /// Meldungen von llama.cpp auf stderr zeigen
+    /// Show diagnostic messages on stderr
     #[arg(long, short, global = true)]
     pub verbose: bool,
+}
+
+/// Nur für Werkzeuge und Befehle, bei denen die Sprache der Eingabe etwas bewirkt.
+#[derive(Args)]
+pub struct InputLanguage {
+    /// Language of the input, detected if omitted
+    #[arg(long, global = true, value_name = "LANGUAGE")]
+    pub lang: Option<LanguageArg>,
 }
 
 #[derive(Clone, Copy, ValueEnum)]
@@ -118,7 +123,7 @@ pub fn main<C: Cli>() -> ExitCode {
     let Report { meta, warnings } = report;
     if !json {
         for warning in &warnings {
-            eprintln!("Hinweis: {warning}");
+            eprintln!("note: {warning}");
         }
     }
     match result {
@@ -133,7 +138,7 @@ pub fn main<C: Cli>() -> ExitCode {
             print(&to_json(&envelope), code.exit_code())
         }
         Err(failure) => {
-            eprintln!("Fehler: {}", failure.message);
+            eprintln!("error: {}", failure.message);
             ExitCode::from(failure.code.exit_code())
         }
     }
@@ -154,7 +159,7 @@ fn print(text: &str, code: u8) -> ExitCode {
         .and_then(|()| stdout.flush());
     match written {
         Err(error) if error.kind() != io::ErrorKind::BrokenPipe => {
-            eprintln!("Fehler: Ausgabe nicht möglich: {error}");
+            eprintln!("error: cannot write output: {error}");
             ExitCode::from(ErrorCode::Internal.exit_code())
         }
         _ => ExitCode::from(code),
@@ -180,7 +185,7 @@ fn usage_error(tool: Tool, error: &clap::Error) -> ExitCode {
 }
 
 fn to_json(envelope: &Envelope) -> String {
-    serde_json::to_string_pretty(envelope).expect("der Umschlag ist immer serialisierbar")
+    serde_json::to_string_pretty(envelope).expect("the envelope is always serializable")
 }
 
 /// Liest eine Datei oder stdin vollständig.
@@ -190,7 +195,7 @@ pub fn read_bytes(file: Option<&Path>) -> Result<Vec<u8>, Failure> {
             .map_err(|e| Failure::new(ErrorCode::Input, format!("{}: {e}", path.display())));
     }
     if io::stdin().is_terminal() {
-        eprintln!("Lese von stdin, Ende mit Strg-D");
+        eprintln!("Reading from stdin, end with Ctrl-D");
     }
     let mut bytes = Vec::new();
     io::stdin()
@@ -202,26 +207,26 @@ pub fn read_bytes(file: Option<&Path>) -> Result<Vec<u8>, Failure> {
 /// Liest Text und bestimmt seine Sprache.
 pub fn read_text(
     file: Option<&Path>,
-    options: &Options,
+    input: &InputLanguage,
     report: &mut Report,
 ) -> Result<(String, Language), Failure> {
     let source = file.map_or("stdin".to_owned(), |path| path.display().to_string());
     let text = String::from_utf8(read_bytes(file)?)
-        .map_err(|_| Failure::new(ErrorCode::Input, format!("{source}: kein UTF-8-Text")))?;
+        .map_err(|_| Failure::new(ErrorCode::Input, format!("{source}: not UTF-8 text")))?;
     if text.trim().is_empty() {
         return Err(Failure::new(
             ErrorCode::Input,
-            format!("{source}: kein Text vorhanden"),
+            format!("{source}: no text found"),
         ));
     }
-    let language = options
+    let language = input
         .lang
         .map(Language::from)
         .or_else(|| Language::detect(&text));
     let language = language.unwrap_or_else(|| {
         report
             .warnings
-            .push("Sprache nicht erkannt, Deutsch angenommen".to_owned());
+            .push("language not detected, assuming German".to_owned());
         Language::De
     });
     report.meta.language = Some(language);
@@ -255,7 +260,7 @@ pub fn models_dir(options: &Options) -> Result<&Path, Failure> {
     options.models_dir.as_deref().ok_or_else(|| {
         Failure::new(
             ErrorCode::Usage,
-            "kein Modellverzeichnis angegeben: --models-dir oder LM_MODELS_DIR setzen",
+            "no model directory given: set --models-dir or LM_MODELS_DIR",
         )
     })
 }
@@ -271,7 +276,7 @@ pub fn models(options: &Options) -> Result<Output, Failure> {
     let selection = select::select(&files, &catalog(), &hardware, DEFAULT_CONTEXT);
 
     let mut text = format!(
-        "Hardware: {:?}, {} Kerne, {} GiB RAM, Budget {} GiB\n\nGefundene Modelle:\n",
+        "Hardware: {:?}, {} cores, {} GiB RAM, budget {} GiB\n\nModels found:\n",
         hardware.accelerator,
         hardware.cores,
         select::gib(hardware.ram_bytes),
@@ -286,20 +291,20 @@ pub fn models(options: &Options) -> Result<Output, Failure> {
         );
     }
     if files.is_empty() {
-        text.push_str("  keine\n");
+        text.push_str("  none\n");
     }
     let (selected, hint) = match selection {
         Ok(selection) => {
             let _ = write!(
                 text,
-                "\nAuswahl: {}\n  {}",
+                "\nSelected: {}\n  {}",
                 selection.model.path.display(),
                 selection.reason
             );
             (Some(selection), None)
         }
         Err(error) => {
-            let _ = write!(text, "\nAuswahl: {error}");
+            let _ = write!(text, "\nSelected: {error}");
             (None, Some(error.to_string()))
         }
     };

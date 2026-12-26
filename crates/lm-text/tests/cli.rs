@@ -100,6 +100,6 @@ fn models_lists_files_in_both_formats() {
 fn plain_errors_go_to_stderr() {
     let output = lm_text(&["summarize", "/gibt/es/nicht"]);
     assert!(output.stdout.is_empty());
-    assert!(String::from_utf8_lossy(&output.stderr).starts_with("Fehler: "));
+    assert!(String::from_utf8_lossy(&output.stderr).starts_with("error: "));
     assert_eq!(output.status.code(), Some(3));
 }

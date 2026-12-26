@@ -49,7 +49,7 @@ pub fn condense(
         let new_size = count(&current);
         if new_size >= size {
             return Err(TaskError::InvalidOutput(
-                "die Zusammenfassung wird nicht kürzer als der Text".to_owned(),
+                "the summary does not get shorter than the text".to_owned(),
             ));
         }
         size = new_size;
@@ -83,7 +83,7 @@ fn summarize_once(
         max_tokens,
     })?;
     if output.is_empty() {
-        return Err(TaskError::InvalidOutput("leere Antwort".to_owned()));
+        return Err(TaskError::InvalidOutput("empty answer".to_owned()));
     }
     Ok(output)
 }

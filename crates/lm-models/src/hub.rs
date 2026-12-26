@@ -15,17 +15,17 @@ pub enum HubError {
         url: String,
         source: Box<ureq::Error>,
     },
-    #[error("Download abgebrochen, der nächste Aufruf setzt ihn fort: {0}")]
+    #[error("download interrupted, the next call resumes it: {0}")]
     Interrupted(io::Error),
     #[error("{path}: {source}")]
     File { path: PathBuf, source: io::Error },
-    #[error("{0} wird gerade schon heruntergeladen")]
+    #[error("{0} is already being downloaded")]
     Busy(PathBuf),
-    #[error("{0} existiert, hat aber einen anderen Inhalt; bitte prüfen und selbst entfernen")]
+    #[error("{0} exists but has different content; please check and remove it yourself")]
     Different(PathBuf),
-    #[error("{0}: der Server antwortet auf das Fortsetzen mit einem falschen Bereich")]
+    #[error("{0}: the server answered the resume request with a wrong range")]
     WrongRange(String),
-    #[error("Prüfsumme von {0} stimmt nicht, die Teildatei wurde verworfen")]
+    #[error("checksum of {0} does not match, the partial file was discarded")]
     Checksum(String),
 }
 

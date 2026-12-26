@@ -13,7 +13,7 @@ use std::fmt::Write as _;
 use std::path::{Path, PathBuf};
 use std::process::ExitCode;
 
-/// Logs auswerten und Berichte erzeugen
+/// Analyze logs and write reports
 #[derive(Parser)]
 #[command(version)]
 struct Cli {
@@ -25,26 +25,26 @@ struct Cli {
 
 #[derive(Subcommand)]
 enum Command {
-    /// Einträge zählen und gleichartige Meldungen zusammenfassen, ohne Modell
+    /// Count entries and group similar messages, without a model
     Stats {
-        /// Logdatei, ohne Angabe wird stdin gelesen
+        /// Log file, reads stdin if omitted
         file: Option<PathBuf>,
-        /// Höchstzahl der ausgegebenen Gruppen
+        /// Maximum number of groups shown
         #[arg(long, default_value_t = 20)]
         top: usize,
     },
-    /// Auswertung samt Bericht über die Probleme
+    /// Analysis with a report on the problems
     Report {
-        /// Logdatei, ohne Angabe wird stdin gelesen
+        /// Log file, reads stdin if omitted
         file: Option<PathBuf>,
-        /// Höchstzahl der ausgegebenen Gruppen
+        /// Maximum number of groups shown
         #[arg(long, default_value_t = 10)]
         top: usize,
-        /// Sprache des Berichts
+        /// Language of the report
         #[arg(long, default_value_t = LanguageArg::De)]
         to: LanguageArg,
     },
-    /// Hardware, gefundene Modelle und Auswahl anzeigen
+    /// Show hardware, models found, and the selection
     Models,
 }
 
@@ -86,7 +86,7 @@ impl lm_cli::Cli for Cli {
                 let result = report::run(&engine, &stats.groups, (*to).into())?;
                 if result.groups_used < result.groups_relevant {
                     report.warnings.push(format!(
-                        "der Bericht berücksichtigt nur die {} wichtigsten von {} Meldungsgruppen",
+                        "the report covers only the {} most important of {} message groups",
                         result.groups_used, result.groups_relevant
                     ));
                 }
@@ -106,14 +106,11 @@ fn analyze(file: Option<&Path>, report: &mut Report) -> Result<Stats, Failure> {
     if matches!(text, std::borrow::Cow::Owned(_)) {
         report
             .warnings
-            .push("ungültige UTF-8-Zeichen wurden ersetzt".to_owned());
+            .push("invalid UTF-8 characters were replaced".to_owned());
     }
     let stats = parse::analyze(&text);
     if stats.entries == 0 {
-        return Err(Failure::new(
-            ErrorCode::Input,
-            "keine Logeinträge vorhanden",
-        ));
+        return Err(Failure::new(ErrorCode::Input, "no log entries found"));
     }
     Ok(stats)
 }
@@ -127,9 +124,9 @@ fn data(mut stats: Stats, top: usize) -> Value {
 }
 
 fn render(stats: &Stats, top: usize) -> String {
-    let mut text = format!("{} Zeilen, {} Einträge", stats.lines, stats.entries);
+    let mut text = format!("{} lines, {} entries", stats.lines, stats.entries);
     if let (Some(first), Some(last)) = (&stats.first_timestamp, &stats.last_timestamp) {
-        let _ = write!(text, ", {first} bis {last}");
+        let _ = write!(text, ", {first} to {last}");
     }
     text.push('\n');
     for level in Level::ALL {
@@ -140,14 +137,14 @@ fn render(stats: &Stats, top: usize) -> String {
     }
     let _ = writeln!(
         text,
-        "\nMeldungen ({} von {}):",
+        "\nMessages ({} of {}):",
         top.min(stats.groups.len()),
         stats.groups.len()
     );
     for group in stats.groups.iter().take(top) {
         let _ = writeln!(
             text,
-            "  {:>6}x {:<8}{} (Zeile {})",
+            "  {:>6}x {:<8}{} (line {})",
             group.count,
             group.level.name(),
             group.template,

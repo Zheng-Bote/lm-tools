@@ -8,7 +8,8 @@ mod repo;
 use clap::{Args, Parser, Subcommand};
 use draft::{Draft, Kind};
 use lm_cli::{
-    ErrorCode, Failure, LanguageArg, Options, Output, Report, Tool, load_engine, read_text,
+    ErrorCode, Failure, InputLanguage, LanguageArg, Options, Output, Report, Tool, load_engine,
+    read_text,
 };
 use lm_core::tasks::summarize;
 use repo::{Range, check_branch_name, current_branch, default_branch, gh, git};
@@ -16,7 +17,7 @@ use serde_json::{Value, json};
 use std::path::PathBuf;
 use std::process::ExitCode;
 
-/// Änderungen beschreiben, Issues und Pull Requests mit git und gh verwalten
+/// Describe changes and manage issues and pull requests with git and gh
 #[derive(Parser)]
 #[command(version)]
 struct Cli {
@@ -28,71 +29,73 @@ struct Cli {
 
 #[derive(Args)]
 struct Publish {
-    /// Entwurf auf GitHub anlegen
+    /// Create the draft on GitHub
     #[arg(long, conflicts_with = "update")]
     create: bool,
-    /// Titel und Text dieser Nummer auf GitHub ersetzen
-    #[arg(long, value_name = "NUMMER")]
+    /// Replace title and body of this number on GitHub
+    #[arg(long, value_name = "NUMBER")]
     update: Option<u64>,
 }
 
 #[derive(Subcommand)]
 enum Command {
-    /// Änderungen zusammenfassen, ohne Angabe alle nicht committeten
+    /// Summarize changes, by default all uncommitted ones
     Diff {
-        /// Nur vorgemerkte Änderungen
+        /// Only staged changes
         #[arg(long, conflicts_with = "base")]
         staged: bool,
-        /// Commits seit der Abzweigung von diesem Branch oder Commit
+        /// Commits since branching off from this branch or commit
         #[arg(long)]
         base: Option<String>,
-        /// Sprache der Zusammenfassung
+        /// Language of the summary
         #[arg(long, default_value_t = LanguageArg::De)]
         to: LanguageArg,
     },
-    /// Commit-Nachricht für die vorgemerkten Änderungen entwerfen
+    /// Draft a commit message for the staged changes
     CommitMessage {
-        /// Sprache der Nachricht
+        /// Language of the message
         #[arg(long, default_value_t = LanguageArg::De)]
         to: LanguageArg,
     },
-    /// Pull Request für den aktuellen Branch entwerfen
+    /// Draft a pull request for the current branch
     Pr {
         #[command(flatten)]
         publish: Publish,
-        /// Zielbranch, ohne Angabe der Hauptbranch
+        /// Target branch, by default the main branch
         #[arg(long)]
         base: Option<String>,
-        /// Als Entwurf (Draft) anlegen
+        /// Create as a draft
         #[arg(long, requires = "create")]
         draft: bool,
-        /// Sprache des Textes
+        /// Language of the text
         #[arg(long, default_value_t = LanguageArg::De)]
         to: LanguageArg,
     },
-    /// Issue aus Notizen entwerfen
+    /// Draft an issue from notes
     Issue {
-        /// Datei mit Notizen, ohne Angabe wird stdin gelesen
+        /// File with notes, reads stdin if omitted
         file: Option<PathBuf>,
         #[command(flatten)]
+        input: InputLanguage,
+        #[command(flatten)]
         publish: Publish,
-        /// Sprache des Textes
+        /// Language of the text
         #[arg(long, default_value_t = LanguageArg::De)]
         to: LanguageArg,
     },
-    /// Branch anlegen und auschecken, ohne Modell
+    /// Create and check out a branch, without a model
     BranchCreate { name: String },
-    /// Lokalen, bereits zusammengeführten Branch löschen, ohne Modell
+    /// Delete a local branch that is already merged, without a model
     BranchDelete { name: String },
-    /// Aktuellen Branch nach origin pushen, ohne Modell
+    /// Push the current branch to origin, without a model
     Push {
-        /// Auch den Hauptbranch pushen
+        /// Also push the main branch
         #[arg(long)]
         allow_default: bool,
     },
-    /// Neue Commits holen, nur als Fast-Forward, ohne Modell
+    /// Pull new commits, fast-forward only, without a model
     Pull,
-    /// Hardware, gefundene Modelle und Auswahl anzeigen
+    /// Show hardware, models found, and the selection
     Models,
 }
 
@@ -153,8 +156,13 @@ impl lm_cli::Cli for Cli {
                 draft,
                 to,
             } => self.pull_request(publish, base.as_deref(), *draft, *to, report),
-            Command::Issue { file, publish, to } => {
-                let (notes, _) = read_text(file.as_deref(), &self.options, report)?;
+            Command::Issue {
+                file,
+                input,
+                publish,
+                to,
+            } => {
+                let (notes, _) = read_text(file.as_deref(), input, report)?;
                 let engine = load_engine(&self.options, report)?;
                 let draft = draft::write(&engine, Kind::Issue, &notes, (*to).into())?;
                 let url = send("issue", publish, &draft, &[])?;
@@ -163,7 +171,7 @@ impl lm_cli::Cli for Cli {
             Command::BranchCreate { name } => {
                 check_branch_name(name)?;
                 git(&["switch", "--create", name])?;
-                Ok(done(format!("{name} angelegt"), json!({ "branch": name })))
+                Ok(done(format!("{name} created"), json!({ "branch": name })))
             }
             Command::BranchDelete { name } => {
                 check_branch_name(name)?;
@@ -171,11 +179,11 @@ impl lm_cli::Cli for Cli {
                 if default_branch().is_ok_and(|default| default == *name) {
                     return Err(Failure::new(
                         ErrorCode::Usage,
-                        "der Hauptbranch wird nicht gelöscht",
+                        "the main branch is not deleted",
                     ));
                 }
                 git(&["branch", "--delete", name])?;
-                Ok(done(format!("{name} gelöscht"), json!({ "branch": name })))
+                Ok(done(format!("{name} deleted"), json!({ "branch": name })))
             }
             Command::Push { allow_default } => {
                 let branch = current_branch()?;
@@ -183,12 +191,12 @@ impl lm_cli::Cli for Cli {
                 if !allow_default && default_branch()? == branch {
                     return Err(Failure::new(
                         ErrorCode::Usage,
-                        format!("{branch} ist der Hauptbranch, dafür --allow-default angeben"),
+                        format!("{branch} is the main branch, use --allow-default to push it"),
                     ));
                 }
                 git(&["push", "--set-upstream", "origin", &branch])?;
                 Ok(done(
-                    format!("{branch} nach origin gepusht"),
+                    format!("{branch} pushed to origin"),
                     json!({ "branch": branch, "commit": git(&["rev-parse", "HEAD"])? }),
                 ))
             }
@@ -197,9 +205,9 @@ impl lm_cli::Cli for Cli {
                 git(&["pull", "--ff-only"])?;
                 let after = git(&["rev-parse", "HEAD"])?;
                 let text = if before == after {
-                    "bereits aktuell".to_owned()
+                    "already up to date".to_owned()
                 } else {
-                    format!("aktualisiert auf {after}")
+                    format!("updated to {after}")
                 };
                 Ok(done(text, json!({ "before": before, "after": after })))
             }
@@ -227,20 +235,20 @@ impl Cli {
             if head == base {
                 return Err(Failure::new(
                     ErrorCode::Input,
-                    format!("{head} ist selbst der Zielbranch"),
+                    format!("{head} is itself the target branch"),
                 ));
             }
             let pushed = git(&["rev-parse", "--verify", "--quiet", "@{upstream}"]).ok();
             if pushed != Some(git(&["rev-parse", "HEAD"])?) {
                 return Err(Failure::new(
                     ErrorCode::Input,
-                    "der Branch ist nicht vollständig gepusht, zuerst lm-git push ausführen",
+                    "the branch is not fully pushed, run lm-git push first",
                 ));
             }
         }
         let range = Range::since(&format!("origin/{base}")).or_else(|_| Range::since(&base))?;
         let Range::Since(commit) = &range else {
-            return Err(Failure::new(ErrorCode::Internal, "Vergleichsbasis fehlt"));
+            return Err(Failure::new(ErrorCode::Internal, "no base to compare with"));
         };
         let commits = git(&["log", "--format=- %s", &format!("{commit}..HEAD"), "--"])?;
         let source = format!("Commits:\n{commits}\n\nDiff:\n{}", repo::diff(&range)?.text);

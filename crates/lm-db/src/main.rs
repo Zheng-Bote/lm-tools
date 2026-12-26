@@ -11,7 +11,7 @@ use std::fmt::Write as _;
 use std::path::{Path, PathBuf};
 use std::process::ExitCode;
 
-/// SQLite-Datenbanken lesend untersuchen und abfragen
+/// Inspect and query SQLite databases read-only
 #[derive(Parser)]
 #[command(version)]
 struct Cli {
@@ -23,39 +23,39 @@ struct Cli {
 
 #[derive(Subcommand)]
 enum Command {
-    /// Typ, Größe, Tabellen, Spalten und Indizes anzeigen, ohne Modell
+    /// Show type, size, tables, columns, and indexes, without a model
     Info { database: PathBuf },
-    /// SELECT-Abfrage ausführen, ohne Modell
+    /// Run a SELECT query, without a model
     Query {
         database: PathBuf,
         sql: String,
-        /// Höchstzahl der Zeilen
+        /// Maximum number of rows
         #[arg(long, default_value_t = 100)]
         limit: usize,
     },
-    /// Frage in Alltagssprache in SQL übersetzen und ausführen
+    /// Translate a question into SQL and run it
     Ask {
         database: PathBuf,
         question: String,
-        /// Höchstzahl der Zeilen
+        /// Maximum number of rows
         #[arg(long, default_value_t = 100)]
         limit: usize,
-        /// SQL nur anzeigen, nicht ausführen
+        /// Only show the SQL, do not run it
         #[arg(long)]
         dry_run: bool,
     },
-    /// SELECT-Abfrage ausführen und das Ergebnis beschreiben
+    /// Run a SELECT query and describe the result
     Report {
         database: PathBuf,
         sql: String,
-        /// Höchstzahl der Zeilen
+        /// Maximum number of rows
         #[arg(long, default_value_t = 100)]
         limit: usize,
-        /// Sprache des Berichts
+        /// Language of the report
         #[arg(long, default_value_t = LanguageArg::De)]
         to: LanguageArg,
     },
-    /// Hardware, gefundene Modelle und Auswahl anzeigen
+    /// Show hardware, models found, and the selection
     Models,
 }
 
@@ -69,7 +69,7 @@ impl From<DbError> for Failure {
             DbError::Timeout => ErrorCode::Internal,
             DbError::Sqlite(_) | DbError::Io(_) | DbError::NotReadOnly => ErrorCode::Input,
         };
-        Self::new(code, format!("Datenbank: {error}"))
+        Self::new(code, format!("database: {error}"))
     }
 }
 
@@ -131,7 +131,7 @@ impl lm_cli::Cli for Cli {
                 let result = ask::report(&engine, sql, &rows, (*to).into())?;
                 if result.rows_used < rows.rows.len() {
                     report.warnings.push(format!(
-                        "der Bericht berücksichtigt nur die ersten {} von {} Zeilen",
+                        "the report covers only the first {} of {} rows",
                         result.rows_used,
                         rows.rows.len()
                     ));
@@ -160,7 +160,7 @@ impl Cli {
         if schema.is_empty() {
             return Err(Failure::new(
                 ErrorCode::Input,
-                "die Datenbank enthält keine Tabellen",
+                "the database contains no tables",
             ));
         }
         let engine = load_engine(&self.options, report)?;
@@ -184,7 +184,7 @@ impl Cli {
                     }
                     Failure::new(
                         ErrorCode::Generation,
-                        format!("das Modell fand keine gültige Abfrage: {error}\n{sql}"),
+                        format!("the model found no valid query: {error}\n{sql}"),
                     )
                 })?
             }
@@ -207,7 +207,7 @@ fn warn_if_truncated(rows: &Rows, limit: usize, report: &mut Report) {
     if rows.truncated {
         report
             .warnings
-            .push(format!("nur die ersten {limit} Zeilen, mehr mit --limit"));
+            .push(format!("only the first {limit} rows, use --limit for more"));
     }
 }
 
@@ -219,7 +219,7 @@ fn data(sql: &str, rows: &Rows) -> Value {
 
 fn render_info(info: &Info) -> String {
     let mut text = format!(
-        "SQLite (Bibliothek {}), {} KiB, {}, Journal {}, user_version {}\n",
+        "SQLite (library {}), {} KiB, {}, journal {}, user_version {}\n",
         info.library_version,
         info.size_bytes / 1024,
         info.encoding,
@@ -227,17 +227,17 @@ fn render_info(info: &Info) -> String {
         info.user_version
     );
     for table in &info.tables {
-        let _ = writeln!(text, "\n{} ({} Zeilen)", table.name, table.rows);
+        let _ = writeln!(text, "\n{} ({} rows)", table.name, table.rows);
         for column in &table.columns {
             let key = if column.primary_key {
-                " (Primärschlüssel)"
+                " (primary key)"
             } else {
                 ""
             };
             let _ = writeln!(text, "  {} {}{key}", column.name, column.r#type);
         }
     }
-    for (label, names) in [("Views", &info.views), ("Indizes", &info.indexes)] {
+    for (label, names) in [("Views", &info.views), ("Indexes", &info.indexes)] {
         if !names.is_empty() {
             let _ = writeln!(text, "\n{label}: {}", names.join(", "));
         }

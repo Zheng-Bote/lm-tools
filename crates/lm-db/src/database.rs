@@ -19,9 +19,9 @@ pub enum DbError {
     Sqlite(#[from] rusqlite::Error),
     #[error("{0}")]
     Io(#[from] std::io::Error),
-    #[error("nur lesende SELECT-Abfragen sind erlaubt")]
+    #[error("only read-only SELECT queries are allowed")]
     NotReadOnly,
-    #[error("die Abfrage wurde nach {} Sekunden abgebrochen", TIME_LIMIT.as_secs())]
+    #[error("the query was stopped after {} seconds", TIME_LIMIT.as_secs())]
     Timeout,
 }
 
@@ -198,7 +198,7 @@ fn to_json(value: ValueRef<'_>) -> Value {
         ValueRef::Integer(number) => json!(number),
         ValueRef::Real(number) => json!(number),
         ValueRef::Text(text) => json!(String::from_utf8_lossy(text)),
-        ValueRef::Blob(blob) => json!(format!("<BLOB, {} Bytes>", blob.len())),
+        ValueRef::Blob(blob) => json!(format!("<BLOB, {} bytes>", blob.len())),
     }
 }
 
@@ -251,7 +251,7 @@ pub mod tests {
         assert!(result.truncated);
         assert!(!query(&path, "SELECT * FROM berliner", 1).unwrap().truncated);
         let blob = query(&path, "SELECT x FROM \"selt\"\"sam\"", 1).unwrap();
-        assert_eq!(blob.rows[0][0], "<BLOB, 2 Bytes>");
+        assert_eq!(blob.rows[0][0], "<BLOB, 2 bytes>");
     }
 
     #[test]

@@ -109,7 +109,7 @@ pub fn load(
             chapter::find(&chapters, markdown, hit.section.as_deref(), &hit.snippet)
         else {
             warnings.push(format!(
-                "Treffer {result} ({}): kein Kapitel zugeordnet, ausgelassen",
+                "Hit {result} ({}): no chapter found, skipped",
                 hit.name()
             ));
             continue;
@@ -121,13 +121,13 @@ pub fn load(
             content = markdown[chapter.own.clone()].trim();
             length = content.chars().count();
             notes.push(format!(
-                "Treffer {result} ({}): Kapitel länger als {max_chars} Zeichen, ohne Unterkapitel geladen",
+                "Hit {result} ({}): chapter longer than {max_chars} characters, loaded without its subsections",
                 hit.name()
             ));
         }
         if length > max_chars {
             notes.push(format!(
-                "Treffer {result} ({}): {length} Zeichen ohne weitere Überschrift, vollständig geladen",
+                "Hit {result} ({}): {length} characters without another heading, loaded completely",
                 hit.name()
             ));
         }
@@ -136,7 +136,7 @@ pub fn load(
             .find(|earlier| earlier.content.contains(content))
         {
             warnings.push(format!(
-                "Treffer {result} ({}): schon in Treffer {} enthalten",
+                "Hit {result} ({}): already contained in hit {}",
                 hit.name(),
                 earlier.result
             ));
@@ -167,7 +167,7 @@ fn document(client: &mut Client, path: &str) -> Result<String, Failure> {
         if page.next_offset <= offset {
             return Err(Failure::new(
                 ErrorCode::External,
-                format!("{path}: der Server liefert keine weitere Seite"),
+                format!("{path}: the server does not return another page"),
             ));
         }
         offset = page.next_offset;

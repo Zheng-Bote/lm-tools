@@ -109,10 +109,10 @@ fn preconditions_are_checked_before_loading_a_model() {
         assert_eq!(value["error"]["code"], "input", "{value}");
         value["error"]["message"].as_str().unwrap().to_owned()
     };
-    assert!(message(&["diff"]).contains("keine Änderungen"));
-    assert!(message(&["commit-message"]).contains("keine Änderungen"));
-    assert!(message(&["pr", "--create"]).contains("Zielbranch"));
+    assert!(message(&["diff"]).contains("no changes"));
+    assert!(message(&["commit-message"]).contains("no changes"));
+    assert!(message(&["pr", "--create"]).contains("target branch"));
     git(&work, &["switch", "-q", "-c", "feat/b"]);
     commit(&work, "drei");
-    assert!(message(&["pr", "--create"]).contains("gepusht"));
+    assert!(message(&["pr", "--create"]).contains("pushed"));
 }

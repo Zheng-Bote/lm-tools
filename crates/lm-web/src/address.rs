@@ -5,13 +5,13 @@ use url::Url;
 
 #[derive(Debug, thiserror::Error)]
 pub enum AddressError {
-    #[error("{0:?} ist keine gültige Adresse, sie muss mit http:// oder https:// beginnen")]
+    #[error("{0:?} is not a valid address, it must start with http:// or https://")]
     Invalid(String),
-    #[error("Zugangsdaten in der Adresse werden nicht unterstützt")]
+    #[error("credentials in the address are not supported")]
     Credentials,
-    #[error("{0} ist nicht erreichbar oder unbekannt")]
+    #[error("{0} is unreachable or unknown")]
     Unresolved(String),
-    #[error("{0} ist eine lokale oder private Adresse, dafür --allow-local angeben")]
+    #[error("{0} is a local or private address, use --allow-local to allow it")]
     Local(String),
 }
 

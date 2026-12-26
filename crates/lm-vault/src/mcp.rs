@@ -49,7 +49,7 @@ impl Client {
                 Stdio::piped()
             })
             .spawn()
-            .map_err(|e| external(format!("{} startet nicht: {e}", program.display())))?;
+            .map_err(|e| external(format!("{} does not start: {e}", program.display())))?;
 
         let (sender, lines) = channel();
         if let Some(stdout) = child.stdout.take() {
@@ -104,11 +104,11 @@ impl Client {
         if result["isError"] == true {
             let message = result["content"][0]["text"]
                 .as_str()
-                .unwrap_or("Fehler ohne Beschreibung");
+                .unwrap_or("error without a description");
             return Err(external(format!("{tool}: {message}")));
         }
         serde_json::from_value(result["structuredContent"].take())
-            .map_err(|e| external(format!("{tool}: unerwartete Antwort: {e}")))
+            .map_err(|e| external(format!("{tool}: unexpected answer: {e}")))
     }
 
     fn request(&mut self, method: &str, params: &Value) -> Result<Value, Failure> {
@@ -124,7 +124,7 @@ impl Client {
                 }
                 Err(RecvTimeoutError::Timeout) => {
                     return Err(external(format!(
-                        "{} antwortet nicht innerhalb von {} s, siehe --timeout",
+                        "{} did not answer within {} s, see --timeout",
                         self.program.display(),
                         self.timeout.as_secs()
                     )));
@@ -133,7 +133,7 @@ impl Client {
             };
             let mut message: Value = serde_json::from_str(&line).map_err(|e| {
                 external(format!(
-                    "{} antwortet nicht mit JSON-RPC: {e}",
+                    "{} did not answer with JSON-RPC: {e}",
                     self.program.display()
                 ))
             })?;
@@ -142,7 +142,7 @@ impl Client {
                 continue;
             }
             if let Some(error) = message.get("error") {
-                let text = error["message"].as_str().unwrap_or("unbekannter Fehler");
+                let text = error["message"].as_str().unwrap_or("unknown error");
                 return Err(external(format!("{method}: {text}")));
             }
             return Ok(message["result"].take());
@@ -168,11 +168,8 @@ impl Client {
             .complaint
             .take()
             .and_then(|receiver| receiver.recv_timeout(SHUTDOWN).ok().flatten())
-            .unwrap_or_else(|| "keine Meldung".to_owned());
-        external(format!(
-            "{} hat sich beendet: {reason}",
-            self.program.display()
-        ))
+            .unwrap_or_else(|| "no message".to_owned());
+        external(format!("{} has exited: {reason}", self.program.display()))
     }
 }
 
