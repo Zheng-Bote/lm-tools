@@ -116,6 +116,57 @@ The built-in matrix contains:
 | `text` | summarizing, translating, tagging or writing prose and documentation | `local` |
 | `question` | a general question that can be answered directly, without files or tools | `local` |
 
+The same matrix as a TOML file, for example `routes.toml`, as a starting point for your own.
+Your own file replaces the built-in matrix completely:
+
+```toml
+[[route]]
+name = "architecture"
+description = "system design, technology choices, planning, trade-offs, ADRs"
+agent = "claude"
+
+[[route]]
+name = "code-complex"
+description = "implementing features, hard bugs, refactoring across several files, concurrency, security"
+agent = "claude"
+
+[[route]]
+name = "code-simple"
+description = "small, clearly described code changes in one place, renames, simple tests"
+agent = "opencode"
+
+[[route]]
+name = "scripting"
+description = "writing a shell, Python or build script"
+agent = "opencode"
+
+[[route]]
+name = "shell"
+description = "running commands now: builds, tests, git, GitHub issues and pull requests, file operations"
+agent = "opencode"
+
+[[route]]
+name = "review"
+description = "reviewing or auditing existing code or a diff, without changing it"
+agent = "agy"
+
+[[route]]
+name = "text"
+description = "summarizing, translating, tagging or writing prose and documentation"
+agent = "local"
+
+[[route]]
+name = "question"
+description = "a general question that can be answered directly, without files or tools"
+agent = "local"
+```
+
+`agent` can be any name. To use and check the file:
+
+```sh
+lm-route matrix --matrix routes.toml
+```
+
 ## lm-web
 
 `lm-web` loads websites and converts the main content to Markdown. `fetch` does not need a
