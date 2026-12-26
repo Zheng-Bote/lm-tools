@@ -15,7 +15,7 @@ All fields are always present; non-applicable ones are `null`.
 | :--- | :--- | :--- |
 | `contract` | String | Always `lm-tools/v1`; changes only on incompatible changes |
 | `tool` | String | Name of the tool, for example `lm-text` |
-| `tool_version` | String | Version of the tool, currently `0.1.0` |
+| `tool_version` | String | Version of the tool, currently `0.2.0` |
 | `command` | String or `null` | Subcommand; `null` if the parameters were already invalid |
 | `status` | `ok` or `error` | Success or error |
 | `data` | Object or `null` | Result; on errors `null`, always an object, never a bare value |
@@ -84,7 +84,7 @@ Successful fetch, abridged from real output:
 {
   "contract": "lm-tools/v1",
   "tool": "lm-web",
-  "tool_version": "0.1.0",
+  "tool_version": "0.2.0",
   "command": "fetch",
   "status": "ok",
   "data": {
@@ -108,7 +108,7 @@ Missing input file with `--json` (exit code 3):
 {
   "contract": "lm-tools/v1",
   "tool": "lm-text",
-  "tool_version": "0.1.0",
+  "tool_version": "0.2.0",
   "command": "summarize",
   "status": "error",
   "data": null,
