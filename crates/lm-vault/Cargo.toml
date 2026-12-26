@@ -1,0 +1,19 @@
+[package]
+name = "lm-vault"
+description = "Markdown-Vault über den MCP-Server md-mcp durchsuchen und Kapitel laden"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+repository.workspace = true
+
+[dependencies]
+clap.workspace = true
+lm-cli.workspace = true
+regex.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+tempfile.workspace = true
+
+[lints]
+workspace = true
