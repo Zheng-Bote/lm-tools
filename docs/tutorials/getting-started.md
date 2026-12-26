@@ -9,7 +9,7 @@ environment and known limitations are under
 
 ## 1. Install the Tools
 
-Install the seven tools as described in the [README under Installation](../../README.md#installation).
+Install the eight tools as described in the [README under Installation](../../README.md#installation).
 Afterward, they are in `~/.local/bin`; this folder must be in `PATH`.
 Check the installation:
 

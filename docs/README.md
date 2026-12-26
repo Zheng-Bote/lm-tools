@@ -2,8 +2,9 @@
 
 English | [Deutsch](README_de.md)
 
-`lm-tools` are seven command-line tools in Rust that work with local GGUF models.
-The overview, prerequisites, installation, and known limitations are in the
+`lm-tools` are eight command-line tools in Rust; seven of them work with local GGUF
+models, and `lm-vault` searches an indexed Markdown vault. The overview,
+prerequisites, installation, and known limitations are in the
 [README](../README.md). Every page is available in English
 (`<name>.md`) and German (`<name>_de.md`); all diagrams are labeled in English.
 
@@ -21,6 +22,7 @@ The overview, prerequisites, installation, and known limitations are in the
 | [Process Text](how-to/process-text.md) | Summarize, translate, tag, categorize, route |
 | [Analyze Logs and Databases](how-to/analyze-logs-and-databases.md) | `lm-log` and `lm-db` |
 | [Analyze Web Pages](how-to/analyze-web-pages.md) | `lm-web` with HTTP and Chromium |
+| [Search the Vault](how-to/search-vault.md) | `lm-vault` with `md-mcp`: full text, hybrid, chapters |
 | [Git and GitHub](how-to/git-and-github.md) | `lm-git` for diffs, commits, issues, PRs, and branches |
 | [Use in Scripts](how-to/use-in-scripts.md) | JSON, exit codes, and `jq` |
 

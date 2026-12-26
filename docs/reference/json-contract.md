@@ -73,7 +73,8 @@ The exit codes also apply without `--json`.
 | `lm-web ask` | `url`, `title`, `found`, `answer` (`null` when the page contains nothing about it), `quotes` (supporting passages) |
 | `lm-route route` | `route`, `agent` |
 | `lm-route matrix` | `routes` |
-| `models` (all except `lm-models`) | `hardware`, `memory_budget_bytes`, `models`, `selected`, `hint` |
+| `lm-vault search`, `lm-vault retrieve` | `query`, `results`, `chapters` (`null` unless chapters are loaded), `output` (`null` unless chapters are saved) |
+| `models` (all except `lm-models` and `lm-vault`) | `hardware`, `memory_budget_bytes`, `models`, `selected`, `hint` |
 
 ## Examples
 

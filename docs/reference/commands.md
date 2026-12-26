@@ -2,7 +2,7 @@
 
 English | [Deutsch](commands_de.md)
 
-All seven tools are standalone programs. They share the global options and
+All eight tools are standalone programs. They share the global options and
 also have a `help` helper (`--help` / `-h`). They output the version (`--version` / `-V`)
 in plain text, even with `--json`.
 
@@ -25,7 +25,7 @@ Without a file argument, commands with an optional `[FILE]` read `stdin` (`lm-te
 „Lese von stdin, Ende mit Strg-D“ (reading from stdin, end with Ctrl-D) appears on stderr before. `--lang` applies where a
 text input is read; the language of reports, drafts, and translations is controlled by
 `--to`. The `models` command is available in all tools except `lm-models` and
-shows hardware, found models, and selection; it does not need a model.
+`lm-vault` and shows hardware, found models, and selection; it does not need a model.
 
 ## lm-text
 
@@ -132,5 +132,44 @@ model; `summarize` and `ask` use it.
 allows local and private addresses. Details on behavior and protection limits
 are in [Analyze Web Pages](../how-to/analyze-web-pages.md) and
 [Security](../explanation/security.md#lm-web-address-protection).
+
+## lm-vault
+
+`lm-vault` searches a Markdown vault that `md-indexer` has indexed, via the external
+server `md-mcp`. It needs no GGUF model; `search` is the fast full-text search and
+`retrieve` the hybrid search, which needs Ollama for the vectors. The server opens the
+index read-only.
+
+| Command | Arguments and Own Options | Default |
+| :--- | :--- | :--- |
+| `search` | `<QUERY>`, the load options below | – |
+| `retrieve` | `<QUESTION>`, `--scope-path <PFAD>` (multiple), `--scope-tag <TAG>` (multiple), `--mode <ID>`, the load options below | – |
+
+The two commands share these load options:
+
+| Option | Meaning | Default |
+| :--- | :--- | :--- |
+| `--limit <LIMIT>` | At most this many hits (1 to 100) | `--limit 20` |
+| `--chapters` | Load the chapters of the hits in hit order and output them | – |
+| `--output`, `-o <DATEI.md>` | Load the chapters and save them in this Markdown file | – |
+| `--force` | Overwrite an existing file (requires `--output`) | – |
+| `--max-chars <ZEICHEN>` | Load longer chapters without their subsections | `--max-chars 100000` |
+
+Server options, before or after the subcommand:
+
+| Option | Meaning | Default |
+| :--- | :--- | :--- |
+| `--vault <PFAD>` | Vault with the `md-indexer` index; environment `LM_VAULT` | the current directory |
+| `--db <DATEI>` | Use this index file instead of the vault's | – |
+| `--server <PROGRAMM>` | Program of the MCP server; environment `LM_MD_MCP` | `md-mcp` |
+| `--timeout <SEKUNDEN>` | Seconds to wait for each answer of the server (1 to 86400) | `--timeout 300` |
+
+`search` uses the FTS5 syntax; special characters such as `"C++"` must be quoted, or
+the server reports a syntax error. The full-text search names documents only and
+returns at most 20 hits; `retrieve` names chapters. The output file must end in `.md`,
+its directory must exist, and an existing file is overwritten only with `--force`. The
+model and language options (`--models-dir`, `--model`, `--lang`) have no effect:
+`lm-vault` loads no model and reads no text input. Details and the notices when
+loading chapters are in [Search the Vault](../how-to/search-vault.md).
 
 The output formats and exit codes are in the [JSON Contract](json-contract.md).

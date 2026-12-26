@@ -11,7 +11,7 @@ teilen sich die Crates `lm-cli` und `lm-core`; die Architektur steht in
 
 ![Architecture](docs/diagrams/architecture.svg)
 
-Übersicht der sieben Werkzeuge, der gemeinsamen Crates, lokaler Daten und externer
+Übersicht der Werkzeuge, der gemeinsamen Crates, lokaler Daten und externer
 Dienste. Weitere Diagramme und Quellen: [docs/architecture/README_de.md](docs/architecture/README_de.md).
 
 ## Voraussetzungen
@@ -20,6 +20,10 @@ Dienste. Weitere Diagramme und Quellen: [docs/architecture/README_de.md](docs/ar
   Linux zusätzlich OpenMP (`libgomp`).
 - Ein Verzeichnis mit GGUF-Modellen; `lm-models` kann es füllen. Für `lm-web --js`
   werden Chrome oder Chromium benötigt, für GitHub-Aktionen `git` und `gh`.
+- Für `lm-vault`: den Server `md-mcp` aus
+  [md_indexer-searcher](https://github.com/Zheng-Bote/md_indexer-searcher) im `PATH`
+  und einen mit `md-indexer` indexierten Vault; `retrieve` braucht zusätzlich Ollama
+  für die Vektoren. Ein GGUF-Modell wird nicht benötigt.
 
 ## Installation
 
@@ -41,7 +45,7 @@ auf. Prüfsummen und SBOMs hängen am [Release](https://github.com/Zheng-Bote/lm
 ### Aus dem Quellcode
 
 ```sh
-for tool in lm-text lm-log lm-db lm-git lm-models lm-route lm-web; do
+for tool in lm-text lm-log lm-db lm-git lm-models lm-route lm-web lm-vault; do
   cargo install --locked --root ~/.local --path crates/$tool
 done
 ```
@@ -75,6 +79,7 @@ Modellverzeichnis muss existieren. Ein vollständiger Ablauf steht im
 | `lm-models` | empfohlene Modelle auflisten und von Hugging Face herunterladen |
 | `lm-route` | Prompts anhand einer Matrix einem Agenten zuordnen; empfiehlt nur und führt nichts aus |
 | `lm-web` | Webseiten als Markdown laden, zusammenfassen und befragen |
+| `lm-vault` | Indexierten Markdown-Vault über den Server `md-mcp` durchsuchen und die Kapitel der Treffer laden |
 
 Anleitungen je Werkzeug: [How-to Guides](docs/README_de.md#how-to-guides). Die Ausgabe mit
 `--json` und die `data`-Felder je Befehl stehen im
@@ -88,7 +93,7 @@ Anleitungen je Werkzeug: [How-to Guides](docs/README_de.md#how-to-guides). Die A
 - PostgreSQL für `lm-db` und Multi-GPU sind zurückgestellt.
 - Der Workflow `release-sbom` ist noch nie gelaufen. Die GitHub Actions prüfen
   Sicherheit und Lizenzen; sie bauen und testen das Projekt nicht.
-- Verhalten und Grenzen von `lm-db`, `lm-git`, `lm-web` und `lm-route` sowie der Umgang
+- Verhalten und Grenzen von `lm-db`, `lm-git`, `lm-vault`, `lm-web` und `lm-route` sowie der Umgang
   mit Anweisungen in fremden Texten stehen unter
   [Sicherheit](docs/explanation/security_de.md) und in den How-to Guides.
 

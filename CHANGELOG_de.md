@@ -7,6 +7,12 @@ Alle nennenswerten Änderungen an `lm-tools`. Das Format folgt
 
 ## [Unreleased]
 
+### Added
+
+- `lm-vault` zum Durchsuchen eines indexierten Markdown-Vaults und Laden der Kapitel
+  der Treffer: Volltextsuche (`search`) und hybride Suche (`retrieve`) über den
+  externen Server `md-mcp`, Kapitelladen mit `--chapters` oder `--output`.
+
 ## [0.1.0] - 2026-12-25
 
 Erstes Release.
