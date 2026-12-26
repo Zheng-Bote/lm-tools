@@ -32,10 +32,10 @@ Dienste. Weitere Diagramme und Quellen: [docs/architecture/README_de.md](docs/ar
 Für Apple Silicon ab macOS 14 enthält das Release die fertigen Programme:
 
 ```sh
-curl -LO https://github.com/Zheng-Bote/lm-tools/releases/download/v0.1.0/lm-tools-v0.1.0-macos-arm64.tar.gz
-tar xzf lm-tools-v0.1.0-macos-arm64.tar.gz
+curl -LO https://github.com/Zheng-Bote/lm-tools/releases/download/v0.2.0/lm-tools-v0.2.0-macos-arm64.tar.gz
+tar xzf lm-tools-v0.2.0-macos-arm64.tar.gz
 mkdir -p ~/.local/bin
-cp lm-tools-v0.1.0-macos-arm64/bin/* ~/.local/bin/
+cp lm-tools-v0.2.0-macos-arm64/bin/* ~/.local/bin/
 ```
 
 Die Programme sind nicht mit einem Apple-Zertifikat signiert. Wer das Archiv mit dem Browser

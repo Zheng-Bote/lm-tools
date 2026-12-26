@@ -7,6 +7,8 @@ Alle nennenswerten Änderungen an `lm-tools`. Das Format folgt
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-26
+
 ### Added
 
 - `lm-vault` zum Durchsuchen eines indexierten Markdown-Vaults und Laden der Kapitel
@@ -79,5 +81,6 @@ Erstes Release.
   einen Prüf-Proxy für Chromium; Prüfung von Download-Namen und Prüfsummen in
   `lm-models`.
 
-[Unreleased]: https://github.com/Zheng-Bote/lm-tools/compare/v0.1.0...HEAD
+[Unreleased]: https://github.com/Zheng-Bote/lm-tools/compare/v0.2.0...HEAD
+[0.2.0]: https://github.com/Zheng-Bote/lm-tools/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/Zheng-Bote/lm-tools/releases/tag/v0.1.0

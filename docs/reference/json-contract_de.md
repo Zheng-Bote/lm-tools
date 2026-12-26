@@ -15,7 +15,7 @@ Alle Felder sind immer vorhanden; nicht Zutreffendes ist `null`.
 | :--- | :--- | :--- |
 | `contract` | Zeichenkette | Immer `lm-tools/v1`; steigt nur bei inkompatiblen Änderungen |
 | `tool` | Zeichenkette | Name des Werkzeugs, zum Beispiel `lm-text` |
-| `tool_version` | Zeichenkette | Version des Werkzeugs, derzeit `0.1.0` |
+| `tool_version` | Zeichenkette | Version des Werkzeugs, derzeit `0.2.0` |
 | `command` | Zeichenkette oder `null` | Unterbefehl; `null`, wenn schon die Parameter ungültig waren |
 | `status` | `ok` oder `error` | Erfolg oder Fehler |
 | `data` | Objekt oder `null` | Ergebnis; bei Fehlern `null`, immer ein Objekt, nie ein nackter Wert |
@@ -83,7 +83,7 @@ Erfolgreicher Abruf, gekürzt aus einer echten Ausgabe:
 {
   "contract": "lm-tools/v1",
   "tool": "lm-web",
-  "tool_version": "0.1.0",
+  "tool_version": "0.2.0",
   "command": "fetch",
   "status": "ok",
   "data": {
@@ -107,7 +107,7 @@ Fehlende Eingabedatei mit `--json` (Exit-Code 3):
 {
   "contract": "lm-tools/v1",
   "tool": "lm-text",
-  "tool_version": "0.1.0",
+  "tool_version": "0.2.0",
   "command": "summarize",
   "status": "error",
   "data": null,

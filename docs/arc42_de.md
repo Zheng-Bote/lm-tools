@@ -39,7 +39,7 @@ Repositorys.
 
 **Technisch**
 
-- Rust, Edition 2024, Workspace-Version `0.1.0`, Lizenz Apache-2.0, `publish = false`.
+- Rust, Edition 2024, Workspace-Version `0.2.0`, Lizenz Apache-2.0, `publish = false`.
 - Kein `unsafe`: Der Workspace-Lint setzt `unsafe_code = "forbid"`.
 - Inferenz mit `llama-cpp-2` `=0.1.161`, auf macOS mit den Features `common` und
   `metal`, sonst mit `common` und `openmp` (siehe
