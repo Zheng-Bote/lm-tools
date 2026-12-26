@@ -107,7 +107,8 @@ Guides per tool: [How-to Guides](docs/README.md#how-to-guides). Output with
   [Security](docs/explanation/security.md)
 - [arc42](docs/arc42.md), [Architecture Diagrams](docs/architecture/README.md)
 - [ADR 0001: Inference with llama-cpp-2](docs/adr/0001-inference-llama-cpp-2.md),
-  [ADR 0002: JSON Contract](docs/adr/0002-json-contract.md)
+  [ADR 0002: JSON Contract](docs/adr/0002-json-contract.md),
+  [ADR 0003: Vault Search via md-mcp](docs/adr/0003-vault-search-via-md-mcp.md)
 - [JSON Schema](docs/contract/envelope.v1.schema.json),
   [Changes](CHANGELOG.md)
 

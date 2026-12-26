@@ -302,6 +302,7 @@ rationale in [Model Selection](explanation/model-selection.md).
 | :--- | :--- | :--- |
 | [ADR 0001](adr/0001-inference-llama-cpp-2.md) | accepted, 2026-12-25 | Inference with `llama-cpp-2`, GGUF, on macOS with `metal`, JSON via grammars; version pinned exactly, only `engine.rs` knows the API |
 | [ADR 0002](adr/0002-json-contract.md) | accepted, 2026-12-25 | Unified JSON envelope `lm-tools/v1` for all tools, fixed error codes and exit codes, `data` per command |
+| [ADR 0003](adr/0003-vault-search-via-md-mcp.md) | accepted, 2026-12-26 | `lm-vault` starts `md-mcp` as a child process and uses its search via MCP over stdio; own small client, no new dependency |
 
 Further decisions follow from code and constraints: no server, shared
 crates `lm-core` and `lm-cli`, local files instead of a database service, read-only

@@ -50,6 +50,7 @@ prerequisites, installation, and known limitations are in the
 | [Architecture Diagrams](architecture/README.md) | Index of the D2 and C4 diagrams, sources, rendering |
 | [ADR 0001](adr/0001-inference-llama-cpp-2.md) | Inference with llama-cpp-2 |
 | [ADR 0002](adr/0002-json-contract.md) | Unified JSON contract |
+| [ADR 0003](adr/0003-vault-search-via-md-mcp.md) | Vault search via md-mcp |
 | [Changes](../CHANGELOG.md) | All notable changes per version |
 
 ## Project Status

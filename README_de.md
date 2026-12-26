@@ -107,7 +107,8 @@ Anleitungen je Werkzeug: [How-to Guides](docs/README_de.md#how-to-guides). Die A
   [Sicherheit](docs/explanation/security_de.md)
 - [arc42](docs/arc42_de.md), [Architekturdiagramme](docs/architecture/README_de.md)
 - [ADR 0001: Inferenz mit llama-cpp-2](docs/adr/0001-inference-llama-cpp-2_de.md),
-  [ADR 0002: JSON-Contract](docs/adr/0002-json-contract_de.md)
+  [ADR 0002: JSON-Contract](docs/adr/0002-json-contract_de.md),
+  [ADR 0003: Vault-Suche über md-mcp](docs/adr/0003-vault-search-via-md-mcp_de.md)
 - [JSON-Schema](docs/contract/envelope.v1.schema.json),
   [Änderungen](CHANGELOG_de.md)
 
