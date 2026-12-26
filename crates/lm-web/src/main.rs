@@ -78,8 +78,6 @@ struct Cli {
     #[command(subcommand)]
     command: Command,
     #[command(flatten)]
-    input: InputLanguage,
-    #[command(flatten)]
     options: Options,
 }
 
@@ -93,6 +91,8 @@ struct Source {
     /// Also allow local and private addresses
     #[arg(long)]
     allow_local: bool,
+    #[command(flatten)]
+    input: InputLanguage,
 }
 
 #[derive(Subcommand)]
@@ -114,6 +114,7 @@ enum Command {
     Ask {
         #[command(flatten)]
         source: Source,
+        /// Question about the page
         question: String,
         /// Language of the answer
         #[arg(long, default_value_t = LanguageArg::De)]
@@ -150,7 +151,7 @@ impl lm_cli::Cli for Cli {
         match &self.command {
             Command::Models => lm_cli::models(&self.options),
             Command::Fetch { source } => {
-                let page = load(source, &self.input, report)?;
+                let page = load(source, report)?;
                 let text = if page.title.is_empty() {
                     page.markdown.clone()
                 } else {
@@ -164,7 +165,7 @@ impl lm_cli::Cli for Cli {
                 })
             }
             Command::Summarize { source, to } => {
-                let page = load(source, &self.input, report)?;
+                let page = load(source, report)?;
                 let engine = load_engine(&self.options, report)?;
                 let summary = summarize::run(&engine, &page.plain, (*to).into())?;
                 Ok(Output {
@@ -177,7 +178,7 @@ impl lm_cli::Cli for Cli {
                 question,
                 to,
             } => {
-                let page = load(source, &self.input, report)?;
+                let page = load(source, report)?;
                 let engine = load_engine(&self.options, report)?;
                 let text = format!("{}\n\n{}", page.title, page.plain);
                 let answer = ask::run(&engine, &text, question, (*to).into())?;
@@ -208,7 +209,7 @@ fn quoted(quotes: &[String]) -> String {
     quotes.join("\n\n").replace('\n', "\n> ")
 }
 
-fn load(source: &Source, input: &InputLanguage, report: &mut Report) -> Result<Document, Failure> {
+fn load(source: &Source, report: &mut Report) -> Result<Document, Failure> {
     let url = address::parse(&source.url).map_err(WebError::from)?;
     let loaded = if source.js {
         browser::load(&url, source.allow_local)?
@@ -222,7 +223,8 @@ fn load(source: &Source, input: &InputLanguage, report: &mut Report) -> Result<D
                 .to_owned(),
         );
     }
-    report.meta.language = input
+    report.meta.language = source
+        .input
         .lang
         .map(Into::into)
         .or_else(|| Language::detect(&page.plain));

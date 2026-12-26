@@ -38,7 +38,7 @@ pub struct Options {
 #[derive(Args)]
 pub struct InputLanguage {
     /// Language of the input, detected if omitted
-    #[arg(long, global = true, value_name = "LANGUAGE")]
+    #[arg(long, value_name = "LANGUAGE")]
     pub lang: Option<LanguageArg>,
 }
 

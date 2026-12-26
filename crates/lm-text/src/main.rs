@@ -2,7 +2,7 @@
 
 mod tasks;
 
-use clap::{Parser, Subcommand};
+use clap::{Args, Parser, Subcommand};
 use lm_cli::{
     ErrorCode, Failure, InputLanguage, Language, LanguageArg, Options, Output, Report, Tool,
     load_engine, read_text,
@@ -20,38 +20,50 @@ struct Cli {
     #[command(subcommand)]
     command: Command,
     #[command(flatten)]
-    input: InputLanguage,
-    #[command(flatten)]
     options: Options,
+}
+
+#[derive(Args)]
+struct Input {
+    /// Text file, reads stdin if omitted
+    file: Option<PathBuf>,
+    #[command(flatten)]
+    language: InputLanguage,
+}
+
+impl Input {
+    fn read(&self, report: &mut Report) -> Result<(String, Language), Failure> {
+        read_text(self.file.as_deref(), &self.language, report)
+    }
 }
 
 #[derive(Subcommand)]
 enum Command {
     /// Summarize a text
     Summarize {
-        /// Text file, reads stdin if omitted
-        file: Option<PathBuf>,
+        #[command(flatten)]
+        input: Input,
     },
     /// Translate a text between German and English
     Translate {
-        /// Text file, reads stdin if omitted
-        file: Option<PathBuf>,
+        #[command(flatten)]
+        input: Input,
         /// Target language, by default the other one
         #[arg(long)]
         to: Option<LanguageArg>,
     },
     /// Assign tags
     Tag {
-        /// Text file, reads stdin if omitted
-        file: Option<PathBuf>,
+        #[command(flatten)]
+        input: Input,
         /// Maximum number of tags
         #[arg(long, default_value_t = 5, value_parser = clap::value_parser!(u8).range(1..=5))]
         max: u8,
     },
     /// Assign a text to one of the given categories
     Categorize {
-        /// Text file, reads stdin if omitted
-        file: Option<PathBuf>,
+        #[command(flatten)]
+        input: Input,
         /// Possible categories, separated by commas
         #[arg(long, required = true, value_delimiter = ',')]
         categories: Vec<String>,
@@ -88,8 +100,8 @@ impl lm_cli::Cli for Cli {
         let options = &self.options;
         match &self.command {
             Command::Models => lm_cli::models(options),
-            Command::Summarize { file } => {
-                let (text, language) = read_text(file.as_deref(), &self.input, report)?;
+            Command::Summarize { input } => {
+                let (text, language) = input.read(report)?;
                 let engine = load_engine(options, report)?;
                 let summary = summarize::run(&engine, &text, language)?;
                 Ok(Output {
@@ -97,8 +109,8 @@ impl lm_cli::Cli for Cli {
                     text: summary,
                 })
             }
-            Command::Translate { file, to } => {
-                let (text, from) = read_text(file.as_deref(), &self.input, report)?;
+            Command::Translate { input, to } => {
+                let (text, from) = input.read(report)?;
                 let to = to.map_or(from.other(), Language::from);
                 if from == to {
                     return Err(Failure::new(
@@ -115,8 +127,8 @@ impl lm_cli::Cli for Cli {
                     text: translation,
                 })
             }
-            Command::Tag { file, max } => {
-                let (text, language) = read_text(file.as_deref(), &self.input, report)?;
+            Command::Tag { input, max } => {
+                let (text, language) = input.read(report)?;
                 let engine = load_engine(options, report)?;
                 let tags = tasks::tag::run(&engine, &text, language, *max)?;
                 Ok(Output {
@@ -124,9 +136,9 @@ impl lm_cli::Cli for Cli {
                     data: json!({ "tags": tags }),
                 })
             }
-            Command::Categorize { file, categories } => {
+            Command::Categorize { input, categories } => {
                 let categories = categories_from(categories)?;
-                let (text, language) = read_text(file.as_deref(), &self.input, report)?;
+                let (text, language) = input.read(report)?;
                 let engine = load_engine(options, report)?;
                 let category = classify::run(&engine, &text, language, &categories)?;
                 Ok(Output {

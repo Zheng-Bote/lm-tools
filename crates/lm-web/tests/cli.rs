@@ -110,3 +110,16 @@ fn browser_runs_javascript() {
     let missing = fetch(&[&format!("{base}/fehlt"), "--js", "--allow-local"]);
     assert_eq!(missing["error"]["code"], "external", "{missing:#}");
 }
+
+#[test]
+fn input_language_belongs_to_commands_that_load_a_page() {
+    let url = format!("{}/artikel", server());
+    let page = fetch(&[&url, "--allow-local", "--lang", "en"]);
+    assert_eq!(page["meta"]["language"], "en");
+
+    let output = Command::new(env!("CARGO_BIN_EXE_lm-web"))
+        .args(["models", "--lang", "de", "--json"])
+        .output()
+        .unwrap();
+    assert_eq!(output.status.code(), Some(2));
+}
