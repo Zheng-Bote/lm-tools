@@ -2,8 +2,9 @@
 
 [English](README.md) | Deutsch
 
-`lm-tools` sind sieben Kommandozeilenwerkzeuge in Rust, die mit lokalen GGUF-Modellen
-arbeiten. Der Überblick, die Voraussetzungen, die Installation und die bekannten Grenzen
+`lm-tools` sind acht Kommandozeilenwerkzeuge in Rust; sieben davon arbeiten mit lokalen
+GGUF-Modellen, und `lm-vault` durchsucht einen indexierten Markdown-Vault. Der
+Überblick, die Voraussetzungen, die Installation und die bekannten Grenzen
 stehen im [README](../README_de.md). Jede Seite gibt es auf Englisch
 (`<name>.md`) und Deutsch (`<name>_de.md`); alle Diagramme sind auf Englisch beschriftet.
 
@@ -21,6 +22,7 @@ stehen im [README](../README_de.md). Jede Seite gibt es auf Englisch
 | [Texte bearbeiten](how-to/process-text_de.md) | Zusammenfassen, übersetzen, taggen, kategorisieren, routen |
 | [Logs und Datenbanken auswerten](how-to/analyze-logs-and-databases_de.md) | `lm-log` und `lm-db` |
 | [Webseiten auswerten](how-to/analyze-web-pages_de.md) | `lm-web` mit HTTP und Chromium |
+| [Vault durchsuchen](how-to/search-vault_de.md) | `lm-vault` mit `md-mcp`: Volltext, hybrid, Kapitel |
 | [Git und GitHub](how-to/git-and-github_de.md) | `lm-git` für Diffs, Commits, Issues, PRs und Branches |
 | [In Skripten nutzen](how-to/use-in-scripts_de.md) | JSON, Exit-Codes und `jq` |
 
@@ -48,6 +50,7 @@ stehen im [README](../README_de.md). Jede Seite gibt es auf Englisch
 | [Architekturdiagramme](architecture/README_de.md) | Index der D2- und C4-Diagramme, Quellen, Rendering |
 | [ADR 0001](adr/0001-inference-llama-cpp-2_de.md) | Inferenz mit llama-cpp-2 |
 | [ADR 0002](adr/0002-json-contract_de.md) | Einheitlicher JSON-Contract |
+| [ADR 0003](adr/0003-vault-search-via-md-mcp_de.md) | Vault-Suche über md-mcp |
 | [Änderungen](../CHANGELOG_de.md) | Alle nennenswerten Änderungen je Version |
 
 ## Projektstatus

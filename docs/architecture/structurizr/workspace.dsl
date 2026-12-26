@@ -3,11 +3,15 @@ workspace "lm-tools" "System context of the local lm-tools CLI collection." {
   model {
     user = person "User" "Runs the CLI tools or scripts that call them."
 
-    lmtools = softwareSystem "lm-tools" "Seven local CLI tools in Rust: text, logs, SQLite databases, git/GitHub, model downloads, prompt routing and web pages." {
+    lmtools = softwareSystem "lm-tools" "Eight local CLI tools in Rust: text, logs, SQLite databases, git/GitHub, model downloads, prompt routing, web pages and Markdown vault search through lm-vault." {
       tags "Element" "Software System" "Internal"
     }
 
     files = softwareSystem "Local files" "GGUF model files, SQLite databases (read-only) and log files on the local machine." {
+      tags "Element" "External System"
+    }
+
+    vault = softwareSystem "Markdown vault" "Markdown documents and index built by md-indexer on the local machine." {
       tags "Element" "External System"
     }
 
@@ -23,11 +27,22 @@ workspace "lm-tools" "System context of the local lm-tools CLI collection." {
       tags "Element" "External System"
     }
 
+    mdmcp = softwareSystem "md-mcp" "External MCP server started as a child process by lm-vault; reads the Markdown vault index read-only and uses Ollama for retrieve." {
+      tags "Element" "External System"
+    }
+
+    ollama = softwareSystem "Ollama" "Local model server used by md-mcp for vectors in retrieve." {
+      tags "Element" "External System"
+    }
+
     user -> lmtools "Runs" "CLI"
     lmtools -> files "Reads and writes (SQLite read-only)" "Local files"
     lmtools -> hf "Downloads GGUF models from" "HTTPS"
     lmtools -> github "Manages issues and pull requests via" "git, gh"
     lmtools -> web "Fetches pages from" "HTTP, Chromium"
+    lmtools -> mdmcp "Starts and calls over stdio (lm-vault)" "JSON-RPC 2.0 (MCP)"
+    mdmcp -> vault "Reads the index read-only" "Local files"
+    mdmcp -> ollama "Uses for retrieve" "HTTP"
   }
 
   views {

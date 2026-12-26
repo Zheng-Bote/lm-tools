@@ -1384,6 +1384,18 @@ dependencies = [
 ]
 
 [[package]]
+name = "lm-vault"
+version = "0.1.0"
+dependencies = [
+ "clap",
+ "lm-cli",
+ "regex",
+ "serde",
+ "serde_json",
+ "tempfile",
+]
+
+[[package]]
 name = "lm-web"
 version = "0.1.0"
 dependencies = [

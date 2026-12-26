@@ -29,6 +29,13 @@ classes: {
       stroke-dash: 4
     }
   }
+  store: {
+    style: {
+      fill: "#fdf3e7"
+      stroke: "#9a5b13"
+      font-color: "#1d2433"
+    }
+  }
 }
 
 direction: right
@@ -43,6 +50,7 @@ tools: "Tool crates" {
   lm_models: lm-models { class: internal }
   lm_route: lm-route { class: internal }
   lm_web: lm-web { class: internal }
+  lm_vault: lm-vault { class: internal }
 }
 
 shared: "Shared crates" {
@@ -61,10 +69,19 @@ libs: "Runtime dependencies" {
   extract: "HTML to Markdown\ndom_smoothie · htmd" { class: external }
   net: "HTTP client\nureq · url" { class: external }
   gitgh: "git · gh\nchild processes" { class: external }
+  mdmcp: "md-mcp\nMCP server · child process" { class: external }
+  ollama: "Ollama\nvectors for retrieve" { class: external }
+  vault: "Markdown vault\nindex · Markdown files" { class: store }
 }
 
 tools -> shared.cli: "uses"
-tools -> shared.core: "also uses"
+tools.lm_text -> shared.core: "uses"
+tools.lm_log -> shared.core: "uses"
+tools.lm_db -> shared.core: "uses"
+tools.lm_git -> shared.core: "uses"
+tools.lm_models -> shared.core: "uses"
+tools.lm_route -> shared.core: "uses"
+tools.lm_web -> shared.core: "uses"
 shared.cli -> shared.core: "uses"
 shared.core -> libs.llama: "runs inference with"
 tools.lm_db -> libs.sqlite: "reads read-only"
@@ -73,3 +90,6 @@ tools.lm_web -> libs.extract: "extracts content with"
 tools.lm_web -> libs.net: "fetches over"
 tools.lm_models -> libs.net: "downloads over"
 tools.lm_git -> libs.gitgh: "calls"
+tools.lm_vault -> libs.mdmcp: "starts and calls over stdio\n(JSON-RPC 2.0 · MCP)"
+libs.mdmcp -> libs.vault: "reads index read-only"
+libs.mdmcp -> libs.ollama: "uses for retrieve"

@@ -2,7 +2,7 @@
 
 [English](commands.md) | Deutsch
 
-Alle sieben Werkzeuge sind eigenständige Programme. Sie teilen die globalen Optionen und
+Alle acht Werkzeuge sind eigenständige Programme. Sie teilen die globalen Optionen und
 haben zusätzlich eine `help`-Unterhilfe (`--help` / `-h`). Die Version (`--version` / `-V`)
 geben sie im Klartext aus, auch mit `--json`.
 
@@ -24,8 +24,8 @@ Ohne Dateiangabe lesen Befehle mit optionalem `[FILE]` `stdin` (`lm-text`-Aufgab
 `lm-log`, `lm-git issue`, `lm-route route`). Ist `stdin` ein Terminal, erscheint vorher
 der Hinweis „Lese von stdin, Ende mit Strg-D“ auf stderr. `--lang` wirkt, wo eine
 Texteingabe gelesen wird; die Sprache von Berichten, Entwürfen und Übersetzungen steuert
-`--to`. Der Befehl `models` ist bei allen Werkzeugen außer `lm-models` vorhanden und
-zeigt Hardware, gefundene Modelle und Auswahl; er braucht kein Modell.
+`--to`. Der Befehl `models` ist bei allen Werkzeugen außer `lm-models` und `lm-vault`
+vorhanden und zeigt Hardware, gefundene Modelle und Auswahl; er braucht kein Modell.
 
 ## lm-text
 
@@ -117,6 +117,57 @@ Die eingebaute Matrix enthält:
 | `text` | summarizing, translating, tagging or writing prose and documentation | `local` |
 | `question` | a general question that can be answered directly, without files or tools | `local` |
 
+Dieselbe Matrix als TOML-Datei, etwa `routes.toml`, als Vorlage für eine eigene. Die eigene
+Datei ersetzt die eingebaute Matrix vollständig:
+
+```toml
+[[route]]
+name = "architecture"
+description = "system design, technology choices, planning, trade-offs, ADRs"
+agent = "claude"
+
+[[route]]
+name = "code-complex"
+description = "implementing features, hard bugs, refactoring across several files, concurrency, security"
+agent = "claude"
+
+[[route]]
+name = "code-simple"
+description = "small, clearly described code changes in one place, renames, simple tests"
+agent = "opencode"
+
+[[route]]
+name = "scripting"
+description = "writing a shell, Python or build script"
+agent = "opencode"
+
+[[route]]
+name = "shell"
+description = "running commands now: builds, tests, git, GitHub issues and pull requests, file operations"
+agent = "opencode"
+
+[[route]]
+name = "review"
+description = "reviewing or auditing existing code or a diff, without changing it"
+agent = "agy"
+
+[[route]]
+name = "text"
+description = "summarizing, translating, tagging or writing prose and documentation"
+agent = "local"
+
+[[route]]
+name = "question"
+description = "a general question that can be answered directly, without files or tools"
+agent = "local"
+```
+
+`agent` ist frei wählbar. So wird die Datei verwendet und geprüft:
+
+```sh
+lm-route matrix --matrix routes.toml
+```
+
 ## lm-web
 
 `lm-web` lädt Webseiten und wandelt den Hauptinhalt in Markdown um. `fetch` braucht kein
@@ -133,5 +184,44 @@ Modell, `summarize` und `ask` nutzen es.
 erlaubt lokale und private Adressen. Einzelheiten zum Verhalten und zu den Schutzgrenzen
 stehen in [Webseiten auswerten](../how-to/analyze-web-pages_de.md) und
 [Sicherheit](../explanation/security_de.md#lm-web-adressschutz).
+
+## lm-vault
+
+`lm-vault` durchsucht einen von `md-indexer` indexierten Markdown-Vault über den
+externen Server `md-mcp`. Er braucht kein GGUF-Modell; `search` ist die schnelle
+Volltextsuche, `retrieve` die hybride Suche, die für die Vektoren Ollama braucht. Der
+Server öffnet den Index nur lesend.
+
+| Befehl | Argumente und eigene Optionen | Standard |
+| :--- | :--- | :--- |
+| `search` | `<QUERY>`, die folgenden Lade-Optionen | – |
+| `retrieve` | `<QUESTION>`, `--scope-path <PFAD>` (mehrfach), `--scope-tag <TAG>` (mehrfach), `--mode <ID>`, die folgenden Lade-Optionen | – |
+
+Die beiden Befehle teilen diese Lade-Optionen:
+
+| Option | Bedeutung | Standard |
+| :--- | :--- | :--- |
+| `--limit <LIMIT>` | Höchstens so viele Treffer (1 bis 100) | `--limit 20` |
+| `--chapters` | Kapitel der Treffer der Reihe nach laden und ausgeben | – |
+| `--output`, `-o <DATEI.md>` | Kapitel laden und in diese Markdown-Datei speichern | – |
+| `--force` | Vorhandene Datei überschreiben (braucht `--output`) | – |
+| `--max-chars <ZEICHEN>` | Längere Kapitel ohne ihre Unterkapitel laden | `--max-chars 100000` |
+
+Server-Optionen, vor oder nach dem Unterbefehl:
+
+| Option | Bedeutung | Standard |
+| :--- | :--- | :--- |
+| `--vault <PFAD>` | Vault mit dem Index von `md-indexer`; Umgebung `LM_VAULT` | das aktuelle Verzeichnis |
+| `--db <DATEI>` | Diese Indexdatei statt der des Vaults verwenden | – |
+| `--server <PROGRAMM>` | Programm des MCP-Servers; Umgebung `LM_MD_MCP` | `md-mcp` |
+| `--timeout <SEKUNDEN>` | Sekunden für jede Antwort des Servers (1 bis 86400) | `--timeout 300` |
+
+`search` nutzt die Syntax von FTS5; Sonderzeichen wie `"C++"` müssen in Anführungszeichen,
+sonst meldet der Server einen Syntaxfehler. Die Volltextsuche nennt nur Dokumente und
+liefert höchstens 20 Treffer; `retrieve` nennt Kapitel. Die Ausgabedatei muss auf `.md`
+enden, ihr Verzeichnis muss existieren, und eine vorhandene Datei wird nur mit `--force`
+überschrieben. Die Modell- und Sprachoptionen (`--models-dir`, `--model`, `--lang`) haben
+keine Wirkung: `lm-vault` lädt kein Modell und liest keine Texteingabe. Einzelheiten und
+die Hinweise beim Kapitelladen stehen in [Vault durchsuchen](../how-to/search-vault_de.md).
 
 Die Ausgabeformate und Exit-Codes stehen im [JSON-Contract](json-contract_de.md).

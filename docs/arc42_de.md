@@ -8,9 +8,10 @@ verlinkten Seiten.
 
 ## 1. Einführung und Ziele
 
-`lm-tools` ist eine Sammlung von sieben Kommandozeilenwerkzeugen in Rust, die mit lokalen
-GGUF-Sprachmodellen arbeiten. Die Werkzeuge decken Texte, Logs, SQLite-Datenbanken,
-Git/GitHub, Modellverwaltung, Prompt-Routing und Webseiten ab. Sie sind primär für macOS
+`lm-tools` ist eine Sammlung von acht Kommandozeilenwerkzeugen in Rust; sieben davon arbeiten
+mit lokalen GGUF-Sprachmodellen, und `lm-vault` durchsucht einen indexierten
+Markdown-Vault. Die Werkzeuge decken Texte, Logs, SQLite-Datenbanken,
+Git/GitHub, Modellverwaltung, Prompt-Routing, Webseiten und die Vault-Suche ab. Sie sind primär für macOS
 (Apple Silicon, Metal) gedacht, sekundär für Linux (CPU); Deutsch und Englisch werden
 unterstützt.
 
@@ -21,6 +22,8 @@ Die wichtigsten Anforderungen:
 - Texte zusammenfassen, übersetzen, verschlagworten (höchstens fünf) und kategorisieren.
 - Logs zählen, gruppieren und berichten; SQLite lesend untersuchen, abfragen und
   beschreiben; GitHub über `git` und `gh`; Prompts lokal einem Agenten zuordnen.
+- Einen indexierten Markdown-Vault durchsuchen und die Kapitel der Treffer laden
+  (`lm-vault`, ohne GGUF-Modell).
 - Einheitliche maschinenlesbare Ausgabe über den JSON-Contract `lm-tools/v1`.
 
 Wichtige Qualitätsziele sind Sicherheit an den Vertrauensgrenzen (nur lesender
@@ -50,7 +53,12 @@ Repositorys.
   [docs/contract/envelope.v1.schema.json](contract/envelope.v1.schema.json).
 - Die Modellliste `crates/lm-core/src/models.toml` und die Routing-Matrix
   `crates/lm-route/src/routes.toml` sind einkompiliert.
-- Konfiguration über Umgebungsvariablen: `LM_MODELS_DIR`, `LM_ROUTES`.
+- Konfiguration über Umgebungsvariablen: `LM_MODELS_DIR`, `LM_ROUTES`, `LM_VAULT`,
+  `LM_MD_MCP`.
+- `lm-vault` braucht den externen Server `md-mcp` aus
+  [md_indexer-searcher](https://github.com/Zheng-Bote/md_indexer-searcher) im `PATH`
+  und einen mit `md-indexer` indexierten Vault; der Server öffnet den Index nur
+  lesend, und `retrieve` braucht für die Vektoren Ollama.
 - `cargo-deny` erlaubt eine Allowlist permissiver Lizenzen; MPL-2.0 ist nur für
   `cssparser`, `cssparser-macros`, `dtoa-short` und `selectors` (über `dom_smoothie` in
   `lm-web`) als Ausnahme eingetragen.
@@ -68,8 +76,9 @@ Repositorys.
 ## 3. Kontextabgrenzung
 
 Nutzer:innen rufen die CLI-Werkzeuge auf. Die Werkzeuge lesen und schreiben lokale
-Dateien, laden Modelle von Hugging Face, verwalten GitHub über `git` und `gh` und rufen
-Webseiten über HTTP oder Chromium ab. Die Abgrenzung zeigt das D2-Diagramm:
+Dateien, laden Modelle von Hugging Face, verwalten GitHub über `git` und `gh`, rufen
+Webseiten über HTTP oder Chromium ab und durchsuchen einen Markdown-Vault über den
+Server `md-mcp`. Die Abgrenzung zeigt das D2-Diagramm:
 
 ![System context](architecture/00-system-context.svg)
 
@@ -85,8 +94,8 @@ Das D2-Diagramm zeigt die Kanäle und Datenarten kompakt; das Structurizr-Diagra
 Person, System in Scope und externe Systeme mit ihren Beziehungen und Technologien. Die
 Beteiligten und Beziehungen sind in beiden Darstellungen gleich.
 
-- **System in Scope:** `lm-tools` mit den sieben Werkzeugen `lm-text`, `lm-log`, `lm-db`,
-  `lm-git`, `lm-models`, `lm-route` und `lm-web`.
+- **System in Scope:** `lm-tools` mit den acht Werkzeugen `lm-text`, `lm-log`, `lm-db`,
+  `lm-git`, `lm-models`, `lm-route`, `lm-web` und `lm-vault`.
 - **Nutzer:** ein Mensch an der Kommandozeile oder ein Skript, das die Programme aufruft.
 - **Lokale Dateien:** GGUF-Modelle im Modellverzeichnis, SQLite-Datenbanken (nur lesend)
   und Logdateien. `lm-models` schreibt heruntergeladene Modelle in das Modellverzeichnis.
@@ -95,9 +104,14 @@ Beteiligten und Beziehungen sind in beiden Darstellungen gleich.
   auf; geschrieben wird nur mit `--create`, `--update` oder `push`.
 - **Websites:** `lm-web` lädt Seiten ohne Browser über `ureq` oder mit `--js` über
   Chromium, im geschützten Modus immer durch einen Prüf-Proxy.
+- **md-mcp:** externer Server aus
+  [md_indexer-searcher](https://github.com/Zheng-Bote/md_indexer-searcher), von `lm-vault`
+  als Kindprozess gestartet; er öffnet den Markdown-Vault nur lesend. `retrieve` nutzt
+  für die Vektoren Ollama.
 
 Technische Schnittstellen: Dateipfade und stdin/stdout/stderr, JSON auf stdout, Aufrufe
-von `git` und `gh`, HTTPS zu Hugging Face, HTTP/HTTPS zu Webseiten und SQLite-Dateien.
+von `git` und `gh`, JSON-RPC 2.0 über stdio zu `md-mcp`, HTTPS zu Hugging Face,
+HTTP/HTTPS zu Webseiten und SQLite-Dateien.
 Die Details der Webseiten-Sicherheit stehen unter
 [lm-web Adressschutz](explanation/security_de.md#lm-web-adressschutz).
 
@@ -105,8 +119,11 @@ Die Details der Webseiten-Sicherheit stehen unter
 
 - **Gemeinsamer Kern, dünne Werkzeuge.** `lm-core` enthält Hardware-Erkennung,
   Modellkatalog, Auswahl, Inferenz, Aufteilen, Sprachen und JSON-Contract. `lm-cli`
-  bündelt Optionen, Eingabe, Modellladen, Fehlerbehandlung und Ausgabe. Die sieben
+  bündelt Optionen, Eingabe, Modellladen, Fehlerbehandlung und Ausgabe. Die acht
   Werkzeug-Crates setzen nur ihre Unterbefehle und Aufgaben um.
+- **Vault über einen externen Server.** `lm-vault` lädt kein Modell. Der Server
+  `md-mcp` sucht und liefert die Dokumente und öffnet den Index nur lesend; `lm-vault`
+  wählt daraus die passenden Kapitel.
 - **Lokale Inferenz hinter einem Trait.** Der Trait `Generator` trennt die Aufgaben von
   `llama-cpp-2`; `LlamaEngine` ist die Implementierung. Aufgaben sind mit einem
   Ersatz-Generator ohne Modell testbar. Die gepinnte Version der Bibliothek steckt nur
@@ -126,15 +143,16 @@ Die Bausteine und Abhängigkeiten:
 
 ![Crates and dependencies](architecture/01-crates-and-dependencies.svg)
 
-- Die sieben Werkzeug-Crates hängen an `lm-cli` und direkt an `lm-core`; `lm-cli` hängt
+- Die Werkzeug-Crates hängen an `lm-cli` und, außer `lm-vault`, direkt an `lm-core`; `lm-cli` hängt
   an `lm-core`. Die gemeinsamen Crates sind grün, Laufzeitabhängigkeiten gestrichelt.
 - `lm-core` nutzt `llama-cpp-2` für die Inferenz; nur dieses Crate bindet die
   C++-Bibliothek ein. `lm-db` nutzt `rusqlite`, `lm-web` nutzt `chromiumoxide`,
   `dom_smoothie`/`htmd` und `ureq`, `lm-models` nutzt `ureq`, `lm-git` ruft `git` und
-  `gh` als Prozesse auf.
+  `gh` als Prozesse auf, und `lm-vault` spricht über stdio mit dem Server `md-mcp`.
 - Die Werkzeuge `lm-text`, `lm-log`, `lm-git`, `lm-models`, `lm-route` und `lm-web`
   haben eigene Aufgaben- oder Schnittstellenmodule; `lm-db` kapselt Datenbank und
-  SQL-Übersetzung. Alle nutzen denselben `Cli`-Rahmen aus `lm-cli`.
+  SQL-Übersetzung; `lm-vault` enthält den MCP-Client, die Suche und die Kapitel-Zuordnung.
+  Alle nutzen denselben `Cli`-Rahmen aus `lm-cli`.
 - Die Diagramme 02 und 03 in §6 zeigen die Abläufe; die genauen Optionen stehen in
   [Befehle](reference/commands_de.md), die Modellregeln in [Modelle](reference/models_de.md).
 
@@ -155,9 +173,11 @@ Die Bausteine und Abhängigkeiten:
 | `lm-models` | Katalogliste, Download-Auswahl und Hugging-Face-Zugriff (`hub`) |
 | `lm-route` | Routing-Matrix (`matrix`) und Zuordnung über `lm-core::tasks::classify` |
 | `lm-web` | Adressprüfung (`address`), HTTP (`http`), Chromium (`browser`), Prüf-Proxy (`proxy`), Extraktion (`extract`), Fragen (`ask`) |
+| `lm-vault` | MCP-Client (`mcp`), Suche und Treffer-Laden (`vault`), Kapitel-Zuordnung (`chapter`) |
 
 Der Ablauf Laden, Hauptinhalt, Markdown in `lm-web` stammt aus dem Projekt
-Zheng-Bote/mcp-web-fetcher.
+Zheng-Bote/mcp-web-fetcher; der von `lm-vault` genutzte Server `md-mcp`
+stammt aus dem Projekt Zheng-Bote/md_indexer-searcher.
 
 ## 6. Laufzeitsicht
 
@@ -168,8 +188,10 @@ Zheng-Bote/mcp-web-fetcher.
 - Textaufgaben lesen eine Datei oder stdin. `lm-cli` prüft UTF-8, lehnt leeren Text ab und
   bestimmt die Sprache, wenn `--lang` fehlt.
 - Braucht ein Befehl kein Modell, geht er direkt zur Ausgabe: `models` bei allen
-  Werkzeugen außer `lm-models`, `lm-models list` und `download`, `lm-log stats`, `lm-db info` und `query`,
-  `lm-web fetch`, `lm-route matrix` sowie `lm-git branch-create`, `branch-delete`,
+  Werkzeugen außer `lm-models` (`lm-vault` hat keinen Befehl `models`),
+  `lm-models list` und `download`, `lm-log stats`, `lm-db info` und `query`,
+  `lm-web fetch`, `lm-route matrix`, `lm-vault search` und `retrieve` sowie
+  `lm-git branch-create`, `branch-delete`,
   `push` und `pull`.
 - Sonst wird Hardware erkannt, das Modellverzeichnis rekursiv durchsucht und das erste
   passende Katalogmodell im Budget gewählt; `--model` umgeht die Auswahl. Fehler enden im
@@ -202,7 +224,7 @@ Zheng-Bote/mcp-web-fetcher.
 ## 7. Verteilung
 
 `lm-tools` ist eine lokale Kommandozeilen-Sammlung, kein Server und kein Container. Die
-sieben Programme werden aus dem Workspace gebaut und nach `~/.local/bin` (oder in ein
+acht Programme werden aus dem Workspace gebaut und nach `~/.local/bin` (oder in ein
 anderes `cargo install --root`) installiert. Es gibt keine Datenbankmigration und keinen
 Deployment-Prozess.
 
@@ -215,7 +237,10 @@ Laufzeitdaten liegen auf dem lokalen Rechner:
 - das Modellverzeichnis aus `--models-dir` oder `LM_MODELS_DIR` mit GGUF-Dateien;
 - heruntergeladene Modelle unter `<Modellverzeichnis>/<klein geschriebener Katalogname>/`;
 - SQLite-Datenbanken, die `lm-db` nur lesend öffnet;
-- Logdateien, die `lm-log` liest; Webseiten werden nicht dauerhaft gespeichert.
+- Logdateien, die `lm-log` liest; Webseiten werden nicht dauerhaft gespeichert;
+- der Markdown-Vault, den `lm-vault` über `md-mcp` liest, der den Index nur lesend
+  öffnet; `lm-vault` speichert nichts Eigenes außer der mit `--output` gegebenen
+  Kapitel-Datei.
 
 Die GitHub-Workflows unter `.github/workflows/` sind:
 
@@ -262,7 +287,8 @@ Prompts sind englisch und nennen die gewünschte Sprache.
 [Sicherheit](explanation/security_de.md). Kurz: Nutzertext gilt als Daten, ist aber kein
 sicherer Schutz gegen Anweisungen im Text; `lm-db` ist nur lesend; `lm-web` prüft
 Adressen vor jeder Verbindung; `lm-models` prüft Namen, Größe, Bereich und SHA-256;
-`lm-git` ruft Programme ohne Shell auf.
+`lm-git` ruft Programme ohne Shell auf; `lm-vault` liest den Vault nur über `md-mcp`,
+der den Index nur lesend öffnet.
 
 **Diagnose.** Fehler und Hinweise gehen ohne `--json` auf stderr, siehe
 [JSON-Contract](reference/json-contract_de.md#umschlag). `--verbose` zeigt die Meldungen von llama.cpp; ohne die Option werden sie
@@ -278,6 +304,7 @@ Begründung in [Modellauswahl](explanation/model-selection_de.md).
 | :--- | :--- | :--- |
 | [ADR 0001](adr/0001-inference-llama-cpp-2_de.md) | angenommen, 2026-12-25 | Inferenz mit `llama-cpp-2`, GGUF, auf macOS mit `metal`, JSON über Grammatiken; Version exakt gepinnt, nur `engine.rs` kennt die API |
 | [ADR 0002](adr/0002-json-contract_de.md) | angenommen, 2026-12-25 | Einheitlicher JSON-Umschlag `lm-tools/v1` für alle Werkzeuge, feste Fehlercodes und Exit-Codes, `data` je Befehl |
+| [ADR 0003](adr/0003-vault-search-via-md-mcp_de.md) | angenommen, 2026-12-26 | `lm-vault` startet `md-mcp` als Kindprozess und nutzt dessen Suche über MCP per stdio; eigener kleiner Client, keine neue Abhängigkeit |
 
 Weitere Festlegungen ergeben sich aus Code und Randbedingungen: kein Server, gemeinsame
 Crates `lm-core` und `lm-cli`, lokale Dateien statt Datenbankdienst, nur lesender
@@ -325,6 +352,9 @@ Modelltests laufen mit `--test model` vor `--`. Messwerte oder Benchmarks sind n
 - **Abhängigkeiten der Webauswertung.** `lm-web --js` braucht Chrome oder Chromium;
   Seiten mit Login oder Bot-Schutz gehen nicht; lange Seiten brauchen bei `ask` etwa eine
   halbe Minute. `--allow-local` schaltet den Adressschutz absichtlich ab.
+- **Externe Vault-Abhängigkeiten.** `lm-vault` braucht den externen Server `md-mcp` im
+  `PATH` und einen mit `md-indexer` indexierten Vault; `retrieve` braucht für die
+  Vektoren Ollama. Die Suchqualität hängt vom Index und vom Server ab.
 - **Kleine Modelle.** Qualität der Zusammenfassungen, Tags, Berichte und SQL-Abfragen
   hängt vom lokalen Modell ab; das ist durch Regeln und Zitate abgefedert, nicht
   garantiert.
@@ -345,6 +375,7 @@ Speicherbedarf.
 | **Kontext** | Tokenfenster des Modells; die Werkzeuge rechnen mit höchstens 8192 Tokens |
 | **Umschlag / Envelope** | Das JSON-Objekt `lm-tools/v1` mit `contract`, `tool`, `status`, `data`, `error`, `warnings`, `meta` |
 | **Route / Matrix** | Kategorie eines Prompts und zugeordneter Agent in `lm-route` |
+| **Vault** | Verzeichnis mit Markdown-Dateien, indexiert mit `md-indexer`, durchsucht von `lm-vault` über den Server `md-mcp` |
 | **Hauptinhalt** | Der von Readability erkannte Artikeltext einer Webseite; fällt er weg, wird die ganze Seite genommen |
 | **Prüf-Proxy** | Lokaler Proxy zwischen Chromium und Netz, der jede Adresse vor der Verbindung prüft |
 | **Chat-Vorlage** | Im Modell hinterlegte Vorlage für System- und Nutzernachrichten; ohne sie wird ein Modell nicht geladen |

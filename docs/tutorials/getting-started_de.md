@@ -9,7 +9,7 @@ Umgebung und die bekannten Grenzen stehen unter
 
 ## 1. Werkzeuge installieren
 
-Installiere die sieben Werkzeuge wie im [README unter Installation](../../README_de.md#installation)
+Installiere die acht Werkzeuge wie im [README unter Installation](../../README_de.md#installation)
 beschrieben. Danach liegen sie in `~/.local/bin`; dieser Ordner muss im `PATH` sein.
 Prüfe die Installation:
 
