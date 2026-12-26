@@ -28,16 +28,16 @@ pub fn parse(text: &str) -> Result<Vec<Route>, String> {
         for field in [&mut route.name, &mut route.description, &mut route.agent] {
             *field = field.trim().to_owned();
             if field.is_empty() {
-                return Err("name, description und agent dürfen nicht leer sein".to_owned());
+                return Err("name, description, and agent must not be empty".to_owned());
             }
         }
     }
     if routes.len() < 2 {
-        return Err("mindestens zwei Einträge [[route]] nötig".to_owned());
+        return Err("at least two [[route]] entries are required".to_owned());
     }
     let mut names = HashSet::new();
     if let Some(double) = routes.iter().find(|route| !names.insert(&route.name)) {
-        return Err(format!("der Name {:?} ist doppelt", double.name));
+        return Err(format!("the name {:?} is duplicated", double.name));
     }
     Ok(routes)
 }
@@ -64,10 +64,10 @@ mod tests {
     #[test]
     fn rejects_broken_matrices() {
         let route = "[[route]]\nname = \"a\"\ndescription = \"x\"\nagent = \"y\"\n";
-        assert!(parse(route).unwrap_err().contains("mindestens zwei"));
-        assert!(parse(&route.repeat(2)).unwrap_err().contains("doppelt"));
+        assert!(parse(route).unwrap_err().contains("at least two"));
+        assert!(parse(&route.repeat(2)).unwrap_err().contains("duplicated"));
         assert!(parse("[[route]]\nname = \"a\"").is_err());
         let empty = route.replace("\"y\"", "\" \"");
-        assert!(parse(&empty).unwrap_err().contains("leer"));
+        assert!(parse(&empty).unwrap_err().contains("empty"));
     }
 }

@@ -1,6 +1,6 @@
 # lm-tools
 
-English | [Deutsch](README_de.md)
+> English | [Deutsch](README_de.md)
 
 CLI tools in Rust that work with local language models. Primarily for macOS
 (Apple Silicon, Metal), secondarily for Linux (CPU). German and English. The tools
@@ -91,8 +91,8 @@ Guides per tool: [How-to Guides](docs/README.md#how-to-guides). Output with
   never been built or tested.
 - `lm-git` with GitHub was tested only against a stand-in for `gh`.
 - PostgreSQL for `lm-db` and multi-GPU are deferred.
-- The `release-sbom` workflow has never run. The GitHub Actions check
-  security and licenses; they do not build or test the project.
+- The GitHub Actions check security and licenses; they do not build or test the
+  project.
 - Behavior and limits of `lm-db`, `lm-git`, `lm-vault`, `lm-web`, and `lm-route`, and how they
   handle instructions in third-party texts, are described in
   [Security](docs/explanation/security.md) and in the How-to Guides.

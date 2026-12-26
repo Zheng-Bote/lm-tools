@@ -2,10 +2,10 @@
 
 mod tasks;
 
-use clap::{Parser, Subcommand};
+use clap::{Args, Parser, Subcommand};
 use lm_cli::{
-    ErrorCode, Failure, Language, LanguageArg, Options, Output, Report, Tool, load_engine,
-    read_text,
+    ErrorCode, Failure, InputLanguage, Language, LanguageArg, Options, Output, Report, Tool,
+    load_engine, read_text,
 };
 use lm_core::tasks::classify::{self, Category};
 use lm_core::tasks::summarize;
@@ -13,7 +13,7 @@ use serde_json::json;
 use std::path::PathBuf;
 use std::process::ExitCode;
 
-/// Texte lokal zusammenfassen, übersetzen, verschlagworten und kategorisieren
+/// Summarize, translate, tag, and categorize texts locally
 #[derive(Parser)]
 #[command(version)]
 struct Cli {
@@ -23,38 +23,52 @@ struct Cli {
     options: Options,
 }
 
+#[derive(Args)]
+struct Input {
+    /// Text file, reads stdin if omitted
+    file: Option<PathBuf>,
+    #[command(flatten)]
+    language: InputLanguage,
+}
+
+impl Input {
+    fn read(&self, report: &mut Report) -> Result<(String, Language), Failure> {
+        read_text(self.file.as_deref(), &self.language, report)
+    }
+}
+
 #[derive(Subcommand)]
 enum Command {
-    /// Text zusammenfassen
+    /// Summarize a text
     Summarize {
-        /// Textdatei, ohne Angabe wird stdin gelesen
-        file: Option<PathBuf>,
+        #[command(flatten)]
+        input: Input,
     },
-    /// Text zwischen Deutsch und Englisch übersetzen
+    /// Translate a text between German and English
     Translate {
-        /// Textdatei, ohne Angabe wird stdin gelesen
-        file: Option<PathBuf>,
-        /// Zielsprache, ohne Angabe die jeweils andere
+        #[command(flatten)]
+        input: Input,
+        /// Target language, by default the other one
         #[arg(long)]
         to: Option<LanguageArg>,
     },
-    /// Schlagwörter vergeben
+    /// Assign tags
     Tag {
-        /// Textdatei, ohne Angabe wird stdin gelesen
-        file: Option<PathBuf>,
-        /// Höchstzahl der Tags
+        #[command(flatten)]
+        input: Input,
+        /// Maximum number of tags
         #[arg(long, default_value_t = 5, value_parser = clap::value_parser!(u8).range(1..=5))]
         max: u8,
     },
-    /// Text einer vorgegebenen Kategorie zuordnen
+    /// Assign a text to one of the given categories
     Categorize {
-        /// Textdatei, ohne Angabe wird stdin gelesen
-        file: Option<PathBuf>,
-        /// Mögliche Kategorien, durch Komma getrennt
+        #[command(flatten)]
+        input: Input,
+        /// Possible categories, separated by commas
         #[arg(long, required = true, value_delimiter = ',')]
         categories: Vec<String>,
     },
-    /// Hardware, gefundene Modelle und Auswahl anzeigen
+    /// Show hardware, models found, and the selection
     Models,
 }
 
@@ -86,8 +100,8 @@ impl lm_cli::Cli for Cli {
         let options = &self.options;
         match &self.command {
             Command::Models => lm_cli::models(options),
-            Command::Summarize { file } => {
-                let (text, language) = read_text(file.as_deref(), options, report)?;
+            Command::Summarize { input } => {
+                let (text, language) = input.read(report)?;
                 let engine = load_engine(options, report)?;
                 let summary = summarize::run(&engine, &text, language)?;
                 Ok(Output {
@@ -95,14 +109,14 @@ impl lm_cli::Cli for Cli {
                     text: summary,
                 })
             }
-            Command::Translate { file, to } => {
-                let (text, from) = read_text(file.as_deref(), options, report)?;
+            Command::Translate { input, to } => {
+                let (text, from) = input.read(report)?;
                 let to = to.map_or(from.other(), Language::from);
                 if from == to {
                     return Err(Failure::new(
                         ErrorCode::Input,
                         format!(
-                            "der Text ist bereits in der Zielsprache ({to}); Ausgangssprache mit --lang angeben"
+                            "the text is already in the target language ({to}); set the source language with --lang"
                         ),
                     ));
                 }
@@ -113,8 +127,8 @@ impl lm_cli::Cli for Cli {
                     text: translation,
                 })
             }
-            Command::Tag { file, max } => {
-                let (text, language) = read_text(file.as_deref(), options, report)?;
+            Command::Tag { input, max } => {
+                let (text, language) = input.read(report)?;
                 let engine = load_engine(options, report)?;
                 let tags = tasks::tag::run(&engine, &text, language, *max)?;
                 Ok(Output {
@@ -122,9 +136,9 @@ impl lm_cli::Cli for Cli {
                     data: json!({ "tags": tags }),
                 })
             }
-            Command::Categorize { file, categories } => {
+            Command::Categorize { input, categories } => {
                 let categories = categories_from(categories)?;
-                let (text, language) = read_text(file.as_deref(), options, report)?;
+                let (text, language) = input.read(report)?;
                 let engine = load_engine(options, report)?;
                 let category = classify::run(&engine, &text, language, &categories)?;
                 Ok(Output {
@@ -146,7 +160,7 @@ fn categories_from(raw: &[String]) -> Result<Vec<Category>, Failure> {
     if categories.len() < 2 {
         return Err(Failure::new(
             ErrorCode::Usage,
-            "--categories braucht mindestens zwei verschiedene Kategorien",
+            "--categories needs at least two different categories",
         ));
     }
     Ok(categories.into_iter().map(Category::from).collect())

@@ -34,11 +34,11 @@ pub struct Selection {
 
 #[derive(Debug, thiserror::Error)]
 pub enum SelectError {
-    #[error("Modellverzeichnis {path} ist nicht lesbar: {source}")]
+    #[error("cannot read model directory {path}: {source}")]
     Unreadable { path: PathBuf, source: io::Error },
     #[error(
-        "kein passendes Modell gefunden ({found} GGUF-Dateien geprüft). \
-         Empfohlen für diese Hardware: {recommended}. Ein anderes Modell lässt sich mit --model angeben"
+        "no matching model found ({found} GGUF files checked). \
+         Recommended for this hardware: {recommended}. Use --model to choose another model"
     )]
     NoMatch { found: usize, recommended: String },
 }
@@ -225,7 +225,7 @@ pub fn select(
                 model: model.clone(),
                 name: entry.name.clone(),
                 reason: format!(
-                    "bestes vorhandenes Modell für diese Hardware; braucht etwa {} von {} GiB Budget",
+                    "best available model for this hardware; needs about {} of the {} GiB budget",
                     gib(memory(model, entry, context_tokens)),
                     gib(budget)
                 ),
@@ -236,7 +236,7 @@ pub fn select(
     Err(SelectError::NoMatch {
         found: files.len(),
         recommended: suitable().next().map_or_else(
-            || "keines aus dem Katalog".to_owned(),
+            || "none from the catalog".to_owned(),
             |entry| format!("{} ({})", entry.name, entry.download),
         ),
     })

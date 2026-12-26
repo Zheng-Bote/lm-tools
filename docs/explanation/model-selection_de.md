@@ -1,6 +1,6 @@
 # Modellauswahl
 
-[English](model-selection.md) | Deutsch
+> [English](model-selection.md) | Deutsch
 
 Die Werkzeuge arbeiten mit lokalen GGUF-Modellen über `llama-cpp-2` (siehe
 [ADR 0001](../adr/0001-inference-llama-cpp-2_de.md)). Diese Seite erklärt, warum die Auswahl so

@@ -1,6 +1,6 @@
 # JSON Contract
 
-English | [Deutsch](json-contract_de.md)
+> English | [Deutsch](json-contract_de.md)
 
 With `--json`, every call writes exactly one JSON object to stdout, even on errors and
 invalid parameters. The rule is in [ADR 0002](../adr/0002-json-contract.md), the
@@ -28,8 +28,8 @@ All fields are always present; non-applicable ones are `null`.
 compatible; users must ignore unknown fields there.
 
 `--help` and `--version` always output plain text. Without `--json`, errors appear as
-`Fehler: …` (error) and notices as `Hinweis: …` (note) on stderr. Parameter errors there have the
-format `error: …`. With `--json`, notices are only in the `warnings` field. A closed
+`error: …` and notices as `note: …` on stderr, including parameter errors.
+With `--json`, notices are only in the `warnings` field. A closed
 pipe (`| head`) is not an error.
 Parameter errors with `--json` also follow the contract: `command` is then `null`,
 `error.code` is `usage`.

@@ -1,6 +1,6 @@
 # lm-tools: arc42-Architekturdokumentation
 
-[English](arc42.md) | Deutsch
+> [English](arc42.md) | Deutsch
 
 Stand: 2026-12-25, Commit `1f12121`. Die Diagramme sind auf Englisch beschriftet; die
 Erklärungen stehen hier. Einzelheiten zu Befehlen, Modellen und Sicherheit stehen in den
@@ -280,7 +280,9 @@ Zeichenhälften.
 route`) erkennt `whatlang` Deutsch oder Englisch aus einer Allowlist; ohne Buchstaben
 wird Deutsch angenommen und eine Warnung ergänzt. `--lang` überschreibt die Erkennung.
 `lm-web` setzt `meta.language` aus `--lang` oder der Erkennung des Seitentexts, ohne
-Rückfall. Die Sprache von Berichten, Entwürfen und Übersetzungen steuert `--to`. Die
+Rückfall. `--lang` gibt es nur bei diesen Befehlen; die übrigen Werkzeuge lehnen es mit
+Parameterfehler und Exit-Code 2 ab. Die Sprache von Berichten, Entwürfen und Übersetzungen
+steuert `--to`. Die
 Prompts sind englisch und nennen die gewünschte Sprache.
 
 **Sicherheit.** Die Vertrauensgrenzen und Schutzmechanismen stehen in
@@ -336,8 +338,8 @@ Modelltests laufen mit `--test model` vor `--`. Messwerte oder Benchmarks sind n
 ## 11. Risiken und technische Schulden
 
 - **Plattform- und Projektgrenzen.** Linux ist ungetestet, GitHub wurde nur mit einem
-  `gh`-Ersatz getestet, PostgreSQL und Multi-GPU sind zurückgestellt, `release-sbom`
-  lief noch nie und CI baut/testet nicht; Details unter
+  `gh`-Ersatz getestet, PostgreSQL und Multi-GPU sind zurückgestellt und CI baut/testet
+  nicht; Details unter
   [Bekannte Grenzen](../README_de.md#bekannte-grenzen).
 - **Nur eine geprüfte Umgebung.** Die Aussagen zur Laufzeit stützen sich auf eine
   geprüfte Umgebung; andere Hardware, Linux oder andere Modelle sind nicht abgedeckt.
@@ -359,9 +361,8 @@ Modelltests laufen mit `--test model` vor `--`. Messwerte oder Benchmarks sind n
   hängt vom lokalen Modell ab; das ist durch Regeln und Zitate abgefedert, nicht
   garantiert.
 
-Offene Fragen für den Eigentümer: Linux-Build und -Test, echte `gh`-Tests, erster Lauf
-von `release-sbom`, Entscheidung zu PostgreSQL und Multi-GPU, Messwerte für Laufzeit und
-Speicherbedarf.
+Offene Fragen für den Eigentümer: Linux-Build und -Test, echte `gh`-Tests, Entscheidung
+zu PostgreSQL und Multi-GPU, Messwerte für Laufzeit und Speicherbedarf.
 
 ## 12. Glossar
 

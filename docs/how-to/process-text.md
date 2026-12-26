@@ -1,6 +1,6 @@
 # Process Text
 
-English | [Deutsch](process-text_de.md)
+> English | [Deutsch](process-text_de.md)
 
 This guide shows how to use `lm-text` to summarize, translate,
 tag, and categorize texts. The options are under

@@ -40,9 +40,9 @@ fn chapters_go_to_stdout_in_order() {
     let text = String::from_utf8(output.stdout).unwrap();
     assert_eq!(
         text,
-        "# Suchergebnis: fazit\n\
-         \n---\n\n> Treffer 1: Buch (`/v/Buch.md`)\n\n### Summary\n\nDas zweite Fazit steht dort\n\
-         \n---\n\n> Treffer 2: Notiz (`/v/Notiz.md`)\n\nNur eine kurze Notiz\n"
+        "# Search results: fazit\n\
+         \n---\n\n> Hit 1: Buch (`/v/Buch.md`)\n\n### Summary\n\nDas zweite Fazit steht dort\n\
+         \n---\n\n> Hit 2: Notiz (`/v/Notiz.md`)\n\nNur eine kurze Notiz\n"
     );
 }
 
@@ -77,8 +77,8 @@ fn retrieve_passes_the_scope_and_reports_omissions() {
     assert_eq!(chapters.len(), 2);
     // Ohne Unterkapitel passt Treffer 2, Treffer 3 lässt sich nicht verkleinern.
     let warnings = value["warnings"].to_string();
-    assert!(warnings.contains("ohne Unterkapitel geladen"));
-    assert!(warnings.contains("Zeichen ohne weitere Überschrift"));
+    assert!(warnings.contains("loaded without its subsections"));
+    assert!(warnings.contains("characters without another heading"));
 }
 
 #[test]
@@ -127,11 +127,13 @@ fn server_failures_are_external() {
     };
     assert!(message(&["search", "C++"]).contains("fts5: syntax error"));
     assert!(message(&["search", "a", "--vault", "/fehlt"]).contains("kein Index vorhanden"));
-    assert!(message(&["search", "kein-json"]).contains("nicht mit JSON-RPC"));
-    assert!(message(&["search", "leer"]).contains("unerwartete Antwort"));
-    assert!(message(&["search", "schleife", "--chapters"]).contains("keine weitere Seite"));
+    assert!(message(&["search", "kein-json"]).contains("did not answer with JSON-RPC"));
+    assert!(message(&["search", "leer"]).contains("unexpected answer"));
+    assert!(
+        message(&["search", "schleife", "--chapters"]).contains("does not return another page")
+    );
     // Ohne passenden Suchbereich antwortet der Testserver mit einem JSON-RPC-Fehler.
     assert!(message(&["retrieve", "a"]).contains("unerwartet"));
     assert!(message(&["search", "haengt", "--timeout", "1"]).contains("--timeout"));
-    assert!(message(&["search", "a", "--server", "/gibt/es/nicht"]).contains("startet nicht"));
+    assert!(message(&["search", "a", "--server", "/gibt/es/nicht"]).contains("does not start"));
 }

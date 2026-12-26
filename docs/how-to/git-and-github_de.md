@@ -1,6 +1,6 @@
 # Git und GitHub
 
-[English](git-and-github.md) | Deutsch
+> [English](git-and-github.md) | Deutsch
 
 Diese Anleitung zeigt, wie du mit `lm-git` Änderungen beschreibst und Branches, Commits,
 Issues und Pull Requests vorbereitest. Die Optionen stehen unter
@@ -39,7 +39,7 @@ lm-git commit-message --to en
 ## Pull Request entwerfen und anlegen
 
 `lm-git pr` entwirft einen Pull Request für den aktuellen Branch. Ohne Optionen wird er
-nur angezeigt, mit `--create` auf GitHub angelegt, mit `--update <NUMMER>` ersetzt:
+nur angezeigt, mit `--create` auf GitHub angelegt, mit `--update <NUMBER>` ersetzt:
 
 ```sh
 lm-git pr
@@ -86,6 +86,6 @@ lm-git pull
 - `push` pusht den aktuellen Branch nach `origin` und setzt das Upstream. Den
   Hauptbranch pusht es nur mit `--allow-default`.
 - `pull` holt neue Commits nur als Fast-Forward (`git pull --ff-only`). Ohne neue Commits
-  meldet es „bereits aktuell“.
+  meldet es „already up to date“ („bereits aktuell“).
 
 `lm-git` schreibt auf GitHub nur mit `--create`, `--update` oder `push`. Weitere Schutzmechanismen stehen unter [Sicherheit](../explanation/security_de.md#weitere-grenzen).

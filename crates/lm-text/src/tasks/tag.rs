@@ -53,7 +53,7 @@ pub fn run(
     )?;
     let tags = clean(output.tags, max);
     if tags.is_empty() {
-        return Err(TaskError::InvalidOutput("keine Tags".to_owned()));
+        return Err(TaskError::InvalidOutput("no tags".to_owned()));
     }
     Ok(tags)
 }

@@ -1,6 +1,6 @@
 # Models: Catalog and Selection Rules
 
-English | [Deutsch](models_de.md)
+> English | [Deutsch](models_de.md)
 
 This page describes the built-in model catalog and the selection rules. The reasons
 behind them are under [Model Selection](../explanation/model-selection.md).
@@ -60,7 +60,7 @@ suggested there. The download address in `models.toml` is
 5. The first catalog model with a matching file is selected. If there is none, the error names
    the number of found models, the first model suggested for the hardware including download address,
    and the hint to `--model`.
-6. `--model DATEI` bypasses selection completely. The file must exist and contain a
+6. `--model FILE` bypasses selection completely. The file must exist and contain a
    chat template, otherwise loading fails with a model error.
 
 ## Download Selection (`lm-models`)

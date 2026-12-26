@@ -16,9 +16,9 @@ pub const MIN_INPUT: usize = 128;
 pub enum TaskError {
     #[error(transparent)]
     Engine(#[from] EngineError),
-    #[error("der Kontext des Modells ist mit {0} Tokens zu klein für diese Aufgabe")]
+    #[error("the model context of {0} tokens is too small for this task")]
     ContextTooSmall(usize),
-    #[error("das Modell lieferte kein gültiges Ergebnis: {0}")]
+    #[error("the model did not return a valid result: {0}")]
     InvalidOutput(String),
 }
 

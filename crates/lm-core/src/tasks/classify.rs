@@ -71,7 +71,7 @@ pub fn run(
         Ok(output.category)
     } else {
         Err(TaskError::InvalidOutput(format!(
-            "unbekannte Kategorie {}",
+            "unknown category {}",
             output.category
         )))
     }

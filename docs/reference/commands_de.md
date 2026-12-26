@@ -1,6 +1,6 @@
 # Befehle und Optionen
 
-[English](commands.md) | Deutsch
+> [English](commands.md) | Deutsch
 
 Alle acht Werkzeuge sind eigenständige Programme. Sie teilen die globalen Optionen und
 haben zusätzlich eine `help`-Unterhilfe (`--help` / `-h`). Die Version (`--version` / `-V`)
@@ -12,9 +12,8 @@ Diese Optionen akzeptiert jedes Werkzeug vor oder nach dem Unterbefehl:
 
 | Option | Wert | Bedeutung |
 | :--- | :--- | :--- |
-| `--models-dir <PFAD>` | Verzeichnis | Verzeichnis mit GGUF-Modellen, wird rekursiv durchsucht; Umgebung `LM_MODELS_DIR` |
-| `--model <DATEI>` | Datei | Genau diese GGUF-Datei verwenden, umgeht die Auswahl |
-| `--lang <SPRACHE>` | `de`, `en` | Sprache der Eingabe, sonst wird sie erkannt |
+| `--models-dir <PATH>` | Verzeichnis | Verzeichnis mit GGUF-Modellen, wird rekursiv durchsucht; Umgebung `LM_MODELS_DIR` |
+| `--model <FILE>` | Datei | Genau diese GGUF-Datei verwenden, umgeht die Auswahl |
 | `--json` | – | Ausgabe im einheitlichen JSON-Contract `lm-tools/v1` |
 | `-v`, `--verbose` | – | Meldungen von llama.cpp auf stderr zeigen |
 | `-h`, `--help` | – | Hilfe |
@@ -22,10 +21,13 @@ Diese Optionen akzeptiert jedes Werkzeug vor oder nach dem Unterbefehl:
 
 Ohne Dateiangabe lesen Befehle mit optionalem `[FILE]` `stdin` (`lm-text`-Aufgaben,
 `lm-log`, `lm-git issue`, `lm-route route`). Ist `stdin` ein Terminal, erscheint vorher
-der Hinweis „Lese von stdin, Ende mit Strg-D“ auf stderr. `--lang` wirkt, wo eine
-Texteingabe gelesen wird; die Sprache von Berichten, Entwürfen und Übersetzungen steuert
-`--to`. Der Befehl `models` ist bei allen Werkzeugen außer `lm-models` und `lm-vault`
-vorhanden und zeigt Hardware, gefundene Modelle und Auswahl; er braucht kein Modell.
+der Hinweis „Reading from stdin, end with Ctrl-D“ („Lese von stdin, Ende mit Strg-D“)
+auf stderr. `--lang <LANGUAGE>` (`de`, `en`) legt die Sprache der Eingabe fest, die sonst
+erkannt wird. Es gibt sie nur bei `lm-text` und `lm-web` (außer `models`), `lm-git issue` und
+`lm-route route`, jeweils hinter dem Unterbefehl; andere Befehle lehnen sie mit Parameterfehler und Exit-Code 2 ab.
+Die Sprache von Berichten, Entwürfen und Übersetzungen steuert `--to`. Der Befehl
+`models` ist bei allen Werkzeugen außer `lm-models` und `lm-vault` vorhanden und zeigt
+Hardware, gefundene Modelle und Auswahl; er braucht kein Modell.
 
 ## lm-text
 
@@ -37,7 +39,7 @@ zu.
 | `summarize` | `[FILE]` | Datei oder stdin |
 | `translate` | `[FILE]`, `--to <de\|en>` | Zielsprache ohne Angabe: die jeweils andere |
 | `tag` | `[FILE]`, `--max <MAX>` (1 bis 5) | `--max 5` |
-| `categorize` | `[FILE]`, `--categories <KATEGORIEN>` (Pflicht, Komma-getrennt, mindestens zwei verschiedene) | – |
+| `categorize` | `[FILE]`, `--categories <CATEGORIES>` (Pflicht, Komma-getrennt, mindestens zwei verschiedene) | – |
 | `models` | – | – |
 
 ## lm-log
@@ -73,8 +75,8 @@ brauchen kein Modell; `diff`, `commit-message`, `pr` und `issue` nutzen es.
 | :--- | :--- | :--- |
 | `diff` | `--staged` (schließt `--base` aus), `--base <BASE>`, `--to <de\|en>` | ohne `--base`/`--staged`: alle nicht committeten Änderungen |
 | `commit-message` | `--to <de\|en>` | `--to de` |
-| `pr` | `--create` (schließt `--update` aus), `--update <NUMMER>`, `--base <BASE>`, `--draft` (braucht `--create`), `--to <de\|en>` | Zielbranch ohne Angabe: der Hauptbranch; `--to de` |
-| `issue` | `[FILE]`, `--create`, `--update <NUMMER>`, `--to <de\|en>` | Datei oder stdin; `--to de` |
+| `pr` | `--create` (schließt `--update` aus), `--update <NUMBER>`, `--base <BASE>`, `--draft` (braucht `--create`), `--to <de\|en>` | Zielbranch ohne Angabe: der Hauptbranch; `--to de` |
+| `issue` | `[FILE]`, `--create`, `--update <NUMBER>`, `--to <de\|en>` | Datei oder stdin; `--to de` |
 | `branch-create` | `<NAME>` | – |
 | `branch-delete` | `<NAME>` | – |
 | `push` | `--allow-default` | Hauptbranch nur mit `--allow-default` |
@@ -97,8 +99,8 @@ führt nichts aus.
 
 | Befehl | Argumente und eigene Optionen | Standard |
 | :--- | :--- | :--- |
-| `route` | `[FILE]`, `--matrix <DATEI>` (Umgebung `LM_ROUTES`) | eingebaute Matrix |
-| `matrix` | `--matrix <DATEI>` (Umgebung `LM_ROUTES`) | eingebaute Matrix |
+| `route` | `[FILE]`, `--matrix <FILE>` (Umgebung `LM_ROUTES`) | eingebaute Matrix |
+| `matrix` | `--matrix <FILE>` (Umgebung `LM_ROUTES`) | eingebaute Matrix |
 | `models` | – | – |
 
 Die Matrixdatei ist TOML mit `[[route]]`-Einträgen und den Feldern `name`, `description`
@@ -195,7 +197,7 @@ Server öffnet den Index nur lesend.
 | Befehl | Argumente und eigene Optionen | Standard |
 | :--- | :--- | :--- |
 | `search` | `<QUERY>`, die folgenden Lade-Optionen | – |
-| `retrieve` | `<QUESTION>`, `--scope-path <PFAD>` (mehrfach), `--scope-tag <TAG>` (mehrfach), `--mode <ID>`, die folgenden Lade-Optionen | – |
+| `retrieve` | `<QUESTION>`, `--scope-path <PATH>` (mehrfach), `--scope-tag <TAG>` (mehrfach), `--mode <ID>`, die folgenden Lade-Optionen | – |
 
 Die beiden Befehle teilen diese Lade-Optionen:
 
@@ -203,25 +205,26 @@ Die beiden Befehle teilen diese Lade-Optionen:
 | :--- | :--- | :--- |
 | `--limit <LIMIT>` | Höchstens so viele Treffer (1 bis 100) | `--limit 20` |
 | `--chapters` | Kapitel der Treffer der Reihe nach laden und ausgeben | – |
-| `--output`, `-o <DATEI.md>` | Kapitel laden und in diese Markdown-Datei speichern | – |
+| `--output`, `-o <FILE.md>` | Kapitel laden und in diese Markdown-Datei speichern | – |
 | `--force` | Vorhandene Datei überschreiben (braucht `--output`) | – |
-| `--max-chars <ZEICHEN>` | Längere Kapitel ohne ihre Unterkapitel laden | `--max-chars 100000` |
+| `--max-chars <CHARS>` | Längere Kapitel ohne ihre Unterkapitel laden | `--max-chars 100000` |
 
 Server-Optionen, vor oder nach dem Unterbefehl:
 
 | Option | Bedeutung | Standard |
 | :--- | :--- | :--- |
-| `--vault <PFAD>` | Vault mit dem Index von `md-indexer`; Umgebung `LM_VAULT` | das aktuelle Verzeichnis |
-| `--db <DATEI>` | Diese Indexdatei statt der des Vaults verwenden | – |
-| `--server <PROGRAMM>` | Programm des MCP-Servers; Umgebung `LM_MD_MCP` | `md-mcp` |
-| `--timeout <SEKUNDEN>` | Sekunden für jede Antwort des Servers (1 bis 86400) | `--timeout 300` |
+| `--vault <PATH>` | Vault mit dem Index von `md-indexer`; Umgebung `LM_VAULT` | das aktuelle Verzeichnis |
+| `--db <FILE>` | Diese Indexdatei statt der des Vaults verwenden | – |
+| `--server <PROGRAM>` | Programm des MCP-Servers; Umgebung `LM_MD_MCP` | `md-mcp` |
+| `--timeout <SECONDS>` | Sekunden für jede Antwort des Servers (1 bis 86400) | `--timeout 300` |
 
 `search` nutzt die Syntax von FTS5; Sonderzeichen wie `"C++"` müssen in Anführungszeichen,
 sonst meldet der Server einen Syntaxfehler. Die Volltextsuche nennt nur Dokumente und
 liefert höchstens 20 Treffer; `retrieve` nennt Kapitel. Die Ausgabedatei muss auf `.md`
 enden, ihr Verzeichnis muss existieren, und eine vorhandene Datei wird nur mit `--force`
-überschrieben. Die Modell- und Sprachoptionen (`--models-dir`, `--model`, `--lang`) haben
-keine Wirkung: `lm-vault` lädt kein Modell und liest keine Texteingabe. Einzelheiten und
-die Hinweise beim Kapitelladen stehen in [Vault durchsuchen](../how-to/search-vault_de.md).
+überschrieben. Die Modell-Optionen (`--models-dir`, `--model`) haben keine Wirkung:
+`lm-vault` lädt kein Modell und liest keine Texteingabe; `--lang` gibt es hier nicht und
+wird mit Parameterfehler und Exit-Code 2 abgelehnt. Einzelheiten und die Hinweise beim
+Kapitelladen stehen in [Vault durchsuchen](../how-to/search-vault_de.md).
 
 Die Ausgabeformate und Exit-Codes stehen im [JSON-Contract](json-contract_de.md).

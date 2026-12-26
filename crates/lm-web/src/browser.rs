@@ -140,7 +140,7 @@ async fn visit(page: &Page, url: &Url) -> Result<Loaded, WebError> {
     } = last?;
     match status {
         // Fehlerseiten des Browsers haben keinen Status.
-        0 => Err(WebError::Load("keine Antwort vom Server".to_owned())),
+        0 => Err(WebError::Load("no answer from the server".to_owned())),
         400.. => Err(WebError::Status(status)),
         _ => Ok(Loaded {
             url,

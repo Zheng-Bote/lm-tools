@@ -1,6 +1,6 @@
 # Analyze Logs and Databases
 
-English | [Deutsch](analyze-logs-and-databases_de.md)
+> English | [Deutsch](analyze-logs-and-databases_de.md)
 
 This guide shows how to analyze log files with `lm-log` and SQLite databases with `lm-db`.
 The options are under [Commands](../reference/commands.md#lm-log) and

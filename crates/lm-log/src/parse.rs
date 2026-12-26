@@ -90,7 +90,7 @@ impl Patterns {
     fn new() -> Self {
         const WORDS: &str =
             "FATAL|CRITICAL|CRIT|EMERG|ALERT|PANIC|ERROR|ERR|WARNING|WARN|NOTICE|INFO|DEBUG|TRACE";
-        let regex = |pattern: &str| Regex::new(pattern).expect("fester Ausdruck");
+        let regex = |pattern: &str| Regex::new(pattern).expect("the expression is valid");
         Self {
             upper: regex(&format!(r"\b({WORDS})\b")),
             field: regex(&format!(

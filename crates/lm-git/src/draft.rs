@@ -82,7 +82,7 @@ pub fn write(
     )?;
     let title = draft.title.split_whitespace().collect::<Vec<_>>().join(" ");
     if title.is_empty() {
-        return Err(TaskError::InvalidOutput("leerer Titel".to_owned()));
+        return Err(TaskError::InvalidOutput("empty title".to_owned()));
     }
     Ok(Draft {
         title,

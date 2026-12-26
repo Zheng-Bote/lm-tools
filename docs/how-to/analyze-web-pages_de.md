@@ -1,6 +1,6 @@
 # Webseiten auswerten
 
-[English](analyze-web-pages.md) | Deutsch
+> [English](analyze-web-pages.md) | Deutsch
 
 Diese Anleitung zeigt, wie du mit `lm-web` Webseiten als Markdown lädst, zusammenfasst
 und befragst. Die Optionen stehen unter [Befehle](../reference/commands_de.md#lm-web), die
@@ -71,7 +71,8 @@ lm-web ask https://example.com/preise "Was kostet das?"
 lm-web ask https://example.com/preise "Was kostet das?" --to en
 ```
 
-Enthält die Seite nichts dazu, lautet die Textausgabe „Die Seite enthält dazu nichts.“
+Enthält die Seite nichts dazu, lautet die Textausgabe „The page says nothing about this.“
+(„Die Seite enthält dazu nichts.“)
 und `answer` ist im JSON `null`. Antworten ohne wörtliches Zitat werden
 verworfen; hat das Modell eines erfunden, erscheint eine Warnung. Auch ein echtes Zitat kann an der Frage vorbeigehen;
 prüfe die ausgegebenen Textstellen. Bei langen Seiten dauert `ask` etwa eine halbe

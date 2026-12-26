@@ -10,7 +10,7 @@ use std::sync::LazyLock;
 
 /// HTML-Tags und Linkziele stehen im Markdown, aber nicht immer im Ausschnitt.
 static MARKUP: LazyLock<Regex> = LazyLock::new(|| {
-    Regex::new(r"</?[a-zA-Z][^>\n]*>|\]\([^)\n]*\)").expect("der Ausdruck ist gültig")
+    Regex::new(r"</?[a-zA-Z][^>\n]*>|\]\([^)\n]*\)").expect("the expression is valid")
 });
 
 /// So viele Wörter in Folge gelten als Übereinstimmung.

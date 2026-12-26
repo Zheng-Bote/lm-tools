@@ -3,7 +3,9 @@
 mod matrix;
 
 use clap::{Args, Parser, Subcommand};
-use lm_cli::{ErrorCode, Failure, Options, Output, Report, Tool, load_engine, read_text};
+use lm_cli::{
+    ErrorCode, Failure, InputLanguage, Options, Output, Report, Tool, load_engine, read_text,
+};
 use lm_core::tasks::classify;
 use matrix::Route;
 use serde_json::json;
@@ -11,7 +13,7 @@ use std::fmt::Write as _;
 use std::path::PathBuf;
 use std::process::ExitCode;
 
-/// Prompts lokal einem Agenten zuordnen
+/// Assign prompts to an agent locally
 #[derive(Parser)]
 #[command(version)]
 struct Cli {
@@ -23,26 +25,28 @@ struct Cli {
 
 #[derive(Args)]
 struct MatrixArgs {
-    /// Eigene Routing-Matrix (TOML)
-    #[arg(long, env = "LM_ROUTES", value_name = "DATEI")]
+    /// Custom routing matrix (TOML)
+    #[arg(long, env = "LM_ROUTES", value_name = "FILE")]
     matrix: Option<PathBuf>,
 }
 
 #[derive(Subcommand)]
 enum Command {
-    /// Passenden Agenten für einen Prompt nennen
+    /// Name the right agent for a prompt
     Route {
-        /// Datei mit dem Prompt, ohne Angabe wird stdin gelesen
+        /// File with the prompt, reads stdin if omitted
         file: Option<PathBuf>,
+        #[command(flatten)]
+        input: InputLanguage,
         #[command(flatten)]
         matrix: MatrixArgs,
     },
-    /// Routing-Matrix anzeigen, ohne Modell
+    /// Show the routing matrix, without a model
     Matrix {
         #[command(flatten)]
         matrix: MatrixArgs,
     },
-    /// Hardware, gefundene Modelle und Auswahl anzeigen
+    /// Show hardware, models found, and the selection
     Models,
 }
 
@@ -86,16 +90,20 @@ impl lm_cli::Cli for Cli {
                     data: json!({ "routes": routes }),
                 })
             }
-            Command::Route { file, matrix } => {
+            Command::Route {
+                file,
+                input,
+                matrix,
+            } => {
                 let routes = load(matrix)?;
-                let (prompt, language) = read_text(file.as_deref(), &self.options, report)?;
+                let (prompt, language) = read_text(file.as_deref(), input, report)?;
                 let engine = load_engine(&self.options, report)?;
                 let name = classify::run(&engine, &prompt, language, &matrix::categories(&routes))?;
                 let agent = routes
                     .iter()
                     .find(|route| route.name == name)
                     .map(|route| route.agent.clone())
-                    .ok_or_else(|| Failure::new(ErrorCode::Internal, "Route fehlt"))?;
+                    .ok_or_else(|| Failure::new(ErrorCode::Internal, "route is missing"))?;
                 Ok(Output {
                     text: format!("{agent} ({name})"),
                     data: json!({ "route": name, "agent": agent }),

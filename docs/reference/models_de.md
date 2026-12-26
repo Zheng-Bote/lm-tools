@@ -1,6 +1,6 @@
 # Modelle: Katalog und Auswahlregeln
 
-[English](models.md) | Deutsch
+> [English](models.md) | Deutsch
 
 Diese Seite beschreibt den eingebauten Modellkatalog und die Auswahlregeln. Die Gründe
 dahinter stehen unter [Modellauswahl](../explanation/model-selection_de.md).
@@ -60,7 +60,7 @@ vorgeschlagen. Die Download-Adresse in `models.toml` ist
 5. Das erste Katalogmodell mit einer passenden Datei wird gewählt. Gibt es keines, nennt
    der Fehler die Zahl der gefundenen Modelle, das erste für die Hardware vorgeschlagene
    Modell samt Download-Adresse und den Hinweis auf `--model`.
-6. `--model DATEI` umgeht die Auswahl vollständig. Die Datei muss existieren und eine
+6. `--model FILE` umgeht die Auswahl vollständig. Die Datei muss existieren und eine
    Chat-Vorlage enthalten, sonst scheitert das Laden mit einem Modellfehler.
 
 ## Download-Auswahl (`lm-models`)

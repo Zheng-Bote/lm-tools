@@ -1,6 +1,6 @@
 # Commands and Options
 
-English | [Deutsch](commands_de.md)
+> English | [Deutsch](commands_de.md)
 
 All eight tools are standalone programs. They share the global options and
 also have a `help` helper (`--help` / `-h`). They output the version (`--version` / `-V`)
@@ -12,9 +12,8 @@ Every tool accepts these options before or after the subcommand:
 
 | Option | Value | Meaning |
 | :--- | :--- | :--- |
-| `--models-dir <PFAD>` | Directory | Directory with GGUF models, searched recursively; environment `LM_MODELS_DIR` |
-| `--model <DATEI>` | File | Use exactly this GGUF file, bypasses selection |
-| `--lang <SPRACHE>` | `de`, `en` | Language of the input, otherwise it is detected |
+| `--models-dir <PATH>` | Directory | Directory with GGUF models, searched recursively; environment `LM_MODELS_DIR` |
+| `--model <FILE>` | File | Use exactly this GGUF file, bypasses selection |
 | `--json` | – | Output in the unified JSON contract `lm-tools/v1` |
 | `-v`, `--verbose` | – | Show llama.cpp messages on stderr |
 | `-h`, `--help` | – | Help |
@@ -22,9 +21,11 @@ Every tool accepts these options before or after the subcommand:
 
 Without a file argument, commands with an optional `[FILE]` read `stdin` (`lm-text` tasks,
 `lm-log`, `lm-git issue`, `lm-route route`). If `stdin` is a terminal, the notice
-„Lese von stdin, Ende mit Strg-D“ (reading from stdin, end with Ctrl-D) appears on stderr before. `--lang` applies where a
-text input is read; the language of reports, drafts, and translations is controlled by
-`--to`. The `models` command is available in all tools except `lm-models` and
+`Reading from stdin, end with Ctrl-D` appears on stderr before. `--lang <LANGUAGE>` (`de`, `en`)
+sets the language of the input, which is otherwise detected. It exists only for `lm-text` and
+`lm-web` (except `models`), `lm-git issue`, and `lm-route route`, and follows the subcommand;
+other commands reject it with a usage error and exit code 2. The language of reports, drafts, and translations is
+controlled by `--to`. The `models` command is available in all tools except `lm-models` and
 `lm-vault` and shows hardware, found models, and selection; it does not need a model.
 
 ## lm-text
@@ -36,7 +37,7 @@ text input is read; the language of reports, drafts, and translations is control
 | `summarize` | `[FILE]` | File or stdin |
 | `translate` | `[FILE]`, `--to <de\|en>` | Target language without value: the respective other |
 | `tag` | `[FILE]`, `--max <MAX>` (1 to 5) | `--max 5` |
-| `categorize` | `[FILE]`, `--categories <KATEGORIEN>` (required, comma-separated, at least two different) | – |
+| `categorize` | `[FILE]`, `--categories <CATEGORIES>` (required, comma-separated, at least two different) | – |
 | `models` | – | – |
 
 ## lm-log
@@ -72,8 +73,8 @@ do not need a model; `diff`, `commit-message`, `pr`, and `issue` use it.
 | :--- | :--- | :--- |
 | `diff` | `--staged` (excludes `--base`), `--base <BASE>`, `--to <de\|en>` | without `--base`/`--staged`: all uncommitted changes |
 | `commit-message` | `--to <de\|en>` | `--to de` |
-| `pr` | `--create` (excludes `--update`), `--update <NUMMER>`, `--base <BASE>`, `--draft` (requires `--create`), `--to <de\|en>` | target branch without value: the main branch; `--to de` |
-| `issue` | `[FILE]`, `--create`, `--update <NUMMER>`, `--to <de\|en>` | file or stdin; `--to de` |
+| `pr` | `--create` (excludes `--update`), `--update <NUMBER>`, `--base <BASE>`, `--draft` (requires `--create`), `--to <de\|en>` | target branch without value: the main branch; `--to de` |
+| `issue` | `[FILE]`, `--create`, `--update <NUMBER>`, `--to <de\|en>` | file or stdin; `--to de` |
 | `branch-create` | `<NAME>` | – |
 | `branch-delete` | `<NAME>` | – |
 | `push` | `--allow-default` | main branch only with `--allow-default` |
@@ -96,8 +97,8 @@ executes nothing.
 
 | Command | Arguments and Own Options | Default |
 | :--- | :--- | :--- |
-| `route` | `[FILE]`, `--matrix <DATEI>` (environment `LM_ROUTES`) | built-in matrix |
-| `matrix` | `--matrix <DATEI>` (environment `LM_ROUTES`) | built-in matrix |
+| `route` | `[FILE]`, `--matrix <FILE>` (environment `LM_ROUTES`) | built-in matrix |
+| `matrix` | `--matrix <FILE>` (environment `LM_ROUTES`) | built-in matrix |
 | `models` | – | – |
 
 The matrix file is TOML with `[[route]]` entries and the fields `name`, `description`,
@@ -194,7 +195,7 @@ index read-only.
 | Command | Arguments and Own Options | Default |
 | :--- | :--- | :--- |
 | `search` | `<QUERY>`, the load options below | – |
-| `retrieve` | `<QUESTION>`, `--scope-path <PFAD>` (multiple), `--scope-tag <TAG>` (multiple), `--mode <ID>`, the load options below | – |
+| `retrieve` | `<QUESTION>`, `--scope-path <PATH>` (multiple), `--scope-tag <TAG>` (multiple), `--mode <ID>`, the load options below | – |
 
 The two commands share these load options:
 
@@ -202,25 +203,26 @@ The two commands share these load options:
 | :--- | :--- | :--- |
 | `--limit <LIMIT>` | At most this many hits (1 to 100) | `--limit 20` |
 | `--chapters` | Load the chapters of the hits in hit order and output them | – |
-| `--output`, `-o <DATEI.md>` | Load the chapters and save them in this Markdown file | – |
+| `--output`, `-o <FILE.md>` | Load the chapters and save them in this Markdown file | – |
 | `--force` | Overwrite an existing file (requires `--output`) | – |
-| `--max-chars <ZEICHEN>` | Load longer chapters without their subsections | `--max-chars 100000` |
+| `--max-chars <CHARS>` | Load longer chapters without their subsections | `--max-chars 100000` |
 
 Server options, before or after the subcommand:
 
 | Option | Meaning | Default |
 | :--- | :--- | :--- |
-| `--vault <PFAD>` | Vault with the `md-indexer` index; environment `LM_VAULT` | the current directory |
-| `--db <DATEI>` | Use this index file instead of the vault's | – |
-| `--server <PROGRAMM>` | Program of the MCP server; environment `LM_MD_MCP` | `md-mcp` |
-| `--timeout <SEKUNDEN>` | Seconds to wait for each answer of the server (1 to 86400) | `--timeout 300` |
+| `--vault <PATH>` | Vault with the `md-indexer` index; environment `LM_VAULT` | the current directory |
+| `--db <FILE>` | Use this index file instead of the vault's | – |
+| `--server <PROGRAM>` | Program of the MCP server; environment `LM_MD_MCP` | `md-mcp` |
+| `--timeout <SECONDS>` | Seconds to wait for each answer of the server (1 to 86400) | `--timeout 300` |
 
 `search` uses the FTS5 syntax; special characters such as `"C++"` must be quoted, or
 the server reports a syntax error. The full-text search names documents only and
 returns at most 20 hits; `retrieve` names chapters. The output file must end in `.md`,
 its directory must exist, and an existing file is overwritten only with `--force`. The
-model and language options (`--models-dir`, `--model`, `--lang`) have no effect:
-`lm-vault` loads no model and reads no text input. Details and the notices when
-loading chapters are in [Search the Vault](../how-to/search-vault.md).
+model options (`--models-dir`, `--model`) have no effect: `lm-vault` loads no model and
+reads no text input; `--lang` does not exist here and is rejected with a usage error and
+exit code 2. Details and the notices when loading chapters are in
+[Search the Vault](../how-to/search-vault.md).
 
 The output formats and exit codes are in the [JSON Contract](json-contract.md).

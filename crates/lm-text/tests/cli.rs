@@ -100,6 +100,16 @@ fn models_lists_files_in_both_formats() {
 fn plain_errors_go_to_stderr() {
     let output = lm_text(&["summarize", "/gibt/es/nicht"]);
     assert!(output.stdout.is_empty());
-    assert!(String::from_utf8_lossy(&output.stderr).starts_with("Fehler: "));
+    assert!(String::from_utf8_lossy(&output.stderr).starts_with("error: "));
     assert_eq!(output.status.code(), Some(3));
+}
+
+#[test]
+fn input_language_belongs_to_commands_that_read_text() {
+    assert_error(&["models", "--lang", "de", "--json"], "usage", 2);
+    assert_error(
+        &["tag", "/gibt/es/nicht", "--lang", "de", "--json"],
+        "input",
+        3,
+    );
 }

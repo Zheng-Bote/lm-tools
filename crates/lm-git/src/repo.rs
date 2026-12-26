@@ -78,7 +78,7 @@ impl Range {
             &commit,
         ])
         .map(Self::Since)
-        .map_err(|_| Failure::new(ErrorCode::Input, format!("{base:?} ist kein Commit")))
+        .map_err(|_| Failure::new(ErrorCode::Input, format!("{base:?} is not a commit")))
     }
 
     fn argument(&self) -> String {
@@ -102,7 +102,7 @@ pub fn diff(range: &Range) -> Result<Diff, Failure> {
     let names = git(&[&base[..], &["--name-only", &argument, "--"]].concat())?;
     let files: Vec<String> = names.lines().map(str::to_owned).collect();
     if files.is_empty() {
-        return Err(Failure::new(ErrorCode::Input, "keine Änderungen vorhanden"));
+        return Err(Failure::new(ErrorCode::Input, "no changes found"));
     }
     let text = git(&[&base[..], &[&argument, "--", ":/"], &EXCLUDED[..]].concat())?;
     Ok(Diff {
@@ -115,7 +115,7 @@ pub fn diff(range: &Range) -> Result<Diff, Failure> {
 /// Der ausgecheckte Branch.
 pub fn current_branch() -> Result<String, Failure> {
     git(&["symbolic-ref", "--quiet", "--short", "HEAD"])
-        .map_err(|_| Failure::new(ErrorCode::Input, "kein Branch ausgecheckt"))
+        .map_err(|_| Failure::new(ErrorCode::Input, "no branch checked out"))
 }
 
 /// Name des Hauptbranches, ohne `origin/`.
@@ -142,7 +142,7 @@ pub fn default_branch() -> Result<String, Failure> {
         .ok_or_else(|| {
             Failure::new(
                 ErrorCode::Input,
-                "Hauptbranch nicht gefunden, mit `git remote set-head origin --auto` festlegen",
+                "main branch not found, set it with `git remote set-head origin --auto`",
             )
         })
 }
@@ -152,7 +152,7 @@ pub fn check_branch_name(name: &str) -> Result<(), Failure> {
     if name.starts_with('-') || git(&["check-ref-format", "--branch", name]).is_err() {
         return Err(Failure::new(
             ErrorCode::Usage,
-            format!("{name:?} ist kein gültiger Branchname"),
+            format!("{name:?} is not a valid branch name"),
         ));
     }
     Ok(())

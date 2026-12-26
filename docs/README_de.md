@@ -1,6 +1,6 @@
 # lm-tools Dokumentation
 
-[English](README.md) | Deutsch
+> [English](README.md) | Deutsch
 
 `lm-tools` sind acht Kommandozeilenwerkzeuge in Rust; sieben davon arbeiten mit lokalen
 GGUF-Modellen, und `lm-vault` durchsucht einen indexierten Markdown-Vault. Der

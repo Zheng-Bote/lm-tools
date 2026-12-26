@@ -1,6 +1,6 @@
 # Texte bearbeiten
 
-[English](process-text.md) | Deutsch
+> [English](process-text.md) | Deutsch
 
 Diese Anleitung zeigt, wie du mit `lm-text` Texte zusammenfasst, übersetzt,
 verschlagwortest und kategorisierst. Die Optionen stehen unter

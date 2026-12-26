@@ -1,6 +1,6 @@
 # JSON-Contract
 
-[English](json-contract.md) | Deutsch
+> [English](json-contract.md) | Deutsch
 
 Mit `--json` schreibt jeder Aufruf genau ein JSON-Objekt auf stdout, auch bei Fehlern und
 falschen Parametern. Die Regel steht in [ADR 0002](../adr/0002-json-contract_de.md), das
@@ -28,9 +28,8 @@ Alle Felder sind immer vorhanden; nicht Zutreffendes ist `null`.
 kompatibel; Nutzer müssen unbekannte Felder dort ignorieren.
 
 `--help` und `--version` geben immer Klartext aus. Ohne `--json` erscheinen Fehler als
-`Fehler: …` und Hinweise als `Hinweis: …` auf stderr. Parameterfehler haben dort das
-Format `error: …`. Mit `--json` stehen
-Hinweise nur im Feld `warnings`. Ein geschlossenes Rohr (`| head`) ist kein Fehler.
+`error: …` und Hinweise als `note: …` auf stderr, auch
+Parameterfehler. Mit `--json` stehen Hinweise nur im Feld `warnings`. Ein geschlossenes Rohr (`| head`) ist kein Fehler.
 Auch Parameterfehler folgen mit `--json` dem Contract: `command` ist dann `null`,
 `error.code` ist `usage`.
 

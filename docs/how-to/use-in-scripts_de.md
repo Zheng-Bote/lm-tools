@@ -1,6 +1,6 @@
 # In Skripten nutzen
 
-[English](use-in-scripts.md) | Deutsch
+> [English](use-in-scripts.md) | Deutsch
 
 Alle Werkzeuge liefern mit `--json` denselben Umschlag auf stdout, auch bei Fehlern.
 Dieser Umschlag, alle `data`-Felder und die Fehlercodes stehen im

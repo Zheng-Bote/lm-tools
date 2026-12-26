@@ -18,7 +18,7 @@ use std::process::ExitCode;
 /// So viel Platz soll nach dem Download frei bleiben.
 const DISK_RESERVE: u64 = 2 * 1024 * 1024 * 1024;
 
-/// Empfohlene Modelle auflisten und herunterladen
+/// List and download recommended models
 #[derive(Parser)]
 #[command(version)]
 struct Cli {
@@ -30,16 +30,16 @@ struct Cli {
 
 #[derive(Subcommand)]
 enum Command {
-    /// Katalog mit Eignung für diese Hardware und vorhandenen Dateien
+    /// Catalog with suitability for this hardware and installed files
     List,
-    /// Modell von Hugging Face in das Modellverzeichnis laden
+    /// Download a model from Hugging Face into the model directory
     Download {
-        /// Name aus dem Katalog, ohne Angabe das für diese Hardware empfohlene Modell
+        /// Name from the catalog, by default the model recommended for this hardware
         name: Option<String>,
-        /// Quantisierung wie Q4_K_M, ohne Angabe die passende
+        /// Quantization such as Q4_K_M, by default the best fit
         #[arg(long)]
         quant: Option<String>,
-        /// Nur zeigen, was geladen würde
+        /// Only show what would be downloaded
         #[arg(long)]
         dry_run: bool,
     },
@@ -116,9 +116,9 @@ fn list(options: &Options, hardware: &Hardware) -> Result<Output, Failure> {
         let suits = entry.suits(hardware);
         let installed = best_file(&files, &entry, hardware, DEFAULT_CONTEXT);
         let note = match (suits, recommended) {
-            (true, true) => "empfohlen",
-            (true, false) => "geeignet",
-            (false, _) => "nicht empfohlen",
+            (true, true) => "recommended",
+            (true, false) => "suitable",
+            (false, _) => "not recommended",
         };
         let _ = writeln!(
             text,
@@ -153,7 +153,7 @@ fn target_dir(options: &Options) -> Result<&Path, Failure> {
         Err(Failure::new(
             ErrorCode::Input,
             format!(
-                "{} existiert nicht; bitte anlegen oder das Laufwerk einhängen",
+                "{} does not exist; please create it or mount the drive",
                 dir.display()
             ),
         ))
@@ -175,11 +175,9 @@ fn find(name: Option<&str>, hardware: &Hardware) -> Result<CatalogEntry, Failure
             Failure::new(
                 ErrorCode::Usage,
                 match name {
-                    Some(name) => format!("{name:?} steht nicht im Katalog: {}", names.join(", ")),
-                    None => {
-                        "für diese Hardware gibt es keine Empfehlung, bitte einen Namen angeben"
-                            .to_owned()
-                    }
+                    Some(name) => format!("{name:?} is not in the catalog: {}", names.join(", ")),
+                    None => "there is no recommendation for this hardware, please give a name"
+                        .to_owned(),
                 },
             )
         })
@@ -207,14 +205,14 @@ fn choose(
     let error = |message: String| Failure::new(ErrorCode::Model, message);
     if models.is_empty() {
         return Err(error(format!(
-            "{} enthält keine passende GGUF-Datei{}",
+            "{} contains no matching GGUF file{}",
             entry.repository(),
-            quant.map_or(String::new(), |q| format!(" in der Quantisierung {q}"))
+            quant.map_or(String::new(), |q| format!(" with quantization {q}"))
         )));
     }
     let model = best_file(&models, entry, hardware, DEFAULT_CONTEXT).ok_or_else(|| {
         error(format!(
-            "{} passt nicht in das Speicherbudget von {} GiB",
+            "{} does not fit into the memory budget of {} GiB",
             entry.name,
             gib(hardware.memory_budget())
         ))
@@ -226,7 +224,7 @@ fn choose(
                 .iter()
                 .find(|file| file.name == *name)
                 .cloned()
-                .ok_or_else(|| error(format!("{name} fehlt im Repository")))
+                .ok_or_else(|| error(format!("{name} is missing in the repository")))
         })
         .collect()
 }
@@ -250,7 +248,12 @@ fn download(
     let size = files
         .iter()
         .try_fold(0_u64, |sum, file| sum.checked_add(file.size))
-        .ok_or_else(|| Failure::new(ErrorCode::External, "unsinnige Dateigrößen im Repository"))?;
+        .ok_or_else(|| {
+            Failure::new(
+                ErrorCode::External,
+                "implausible file sizes in the repository",
+            )
+        })?;
 
     // Vorhandenes zählt nicht zum Platzbedarf.
     let present: u64 = files
@@ -274,7 +277,7 @@ fn download(
         return Err(Failure::new(
             ErrorCode::Input,
             format!(
-                "zu wenig Platz: {} GiB frei, {} GiB nötig und 2 GiB Reserve",
+                "not enough space: {} GiB free, {} GiB needed plus 2 GiB reserve",
                 gib(free),
                 gib(missing)
             ),
@@ -298,13 +301,13 @@ fn download(
     }
     let names: Vec<&str> = files.iter().map(|file| file.name.as_str()).collect();
     let label = match status {
-        "planned" => "würde geladen",
-        "present" => "schon vorhanden",
-        _ => "geladen und geprüft",
+        "planned" => "would download",
+        "present" => "already present",
+        _ => "downloaded and verified",
     };
     Ok(Output {
         text: format!(
-            "{label}: {} ({} GiB) von {}\n{}",
+            "{label}: {} ({} GiB) from {}\n{}",
             names.join(", "),
             gib(size),
             entry.download,
@@ -330,7 +333,7 @@ fn progress(file: &RemoteFile) -> impl FnMut(u64) + '_ {
         if visible && shown != Some(percent) {
             shown = Some(percent);
             let end = if done >= file.size { "\n" } else { "" };
-            eprint!("\r{}: {percent} %{end}", file.name);
+            eprint!("\r{}: {percent}%{end}", file.name);
             let _ = std::io::stderr().flush();
         }
     }

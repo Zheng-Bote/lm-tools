@@ -1,0 +1,48 @@
+# lm-tools
+
+> CLI tools in Rust that work with local language models. Primarily for macOS (Apple Silicon, Metal), secondarily for Linux (CPU). German and English. The tools share the lm-cli and lm-core crates…
+
+## Overview
+
+- [lm-tools](README.md): CLI tools in Rust that work with local language models. Primarily for macOS (Apple Silicon, Metal), secondarily for Linux (CPU). German and English. The…
+- [Changelog](CHANGELOG.md): All notable changes to lm-tools. The format follows Keep a Changelog.
+
+## Docs
+
+- [lm-tools: arc42 Architecture Documentation](docs/arc42.md): State: 2026-12-25, commit 1f12121. The diagrams are labeled in English; the explanations are here. Details on commands, models, and security are in the…
+- [lm-tools Documentation](docs/README.md): lm-tools are eight command-line tools in Rust; seven of them work with local GGUF models, and lm-vault searches an indexed Markdown vault. The overview…
+
+## ADR
+
+- [ADR 0001: Inference with llama-cpp-2](docs/adr/0001-inference-llama-cpp-2.md): Status: accepted, 2026-12-25
+- [ADR 0002: Unified JSON Contract](docs/adr/0002-json-contract.md): Status: accepted, 2026-12-25
+- [ADR 0003: Vault Search via the MCP Server md-mcp](docs/adr/0003-vault-search-via-md-mcp.md): Status: accepted, 2026-12-26
+
+## Architecture
+
+- [Architecture Diagrams](docs/architecture/README.md): Index of the diagrams for arc42. The sources are next to the rendered SVGs.
+
+## Explanation
+
+- [Model Selection](docs/explanation/model-selection.md): The tools work with local GGUF models via llama-cpp-2 (see ADR 0001). This page explains why the selection is structured this way. The exact values, the…
+- [Security](docs/explanation/security.md): This page describes the trust boundaries and protection mechanisms of the tools. It is not an operations manual for a service: lm-tools are local…
+
+## How To
+
+- [Analyze Logs and Databases](docs/how-to/analyze-logs-and-databases.md): This guide shows how to analyze log files with lm-log and SQLite databases with lm-db. The options are under Commands and Commands.
+- [Analyze Web Pages](docs/how-to/analyze-web-pages.md): This guide shows how to use lm-web to load websites as Markdown, summarize them, and ask them questions. The options are under Commands, the protection…
+- [Git and GitHub](docs/how-to/git-and-github.md): This guide shows how to use lm-git to describe changes and prepare branches, commits, issues, and pull requests. The options are under Commands.
+- [Manage Models](docs/how-to/manage-models.md): This guide shows how to list models, download them, and give a tool a custom model directory or a single file. The catalog and exact selection rules are in…
+- [Process Text](docs/how-to/process-text.md): This guide shows how to use lm-text to summarize, translate, tag, and categorize texts. The options are under Commands.
+- [Search the Vault](docs/how-to/search-vault.md): This guide shows how to use lm-vault to search a Markdown vault and load the chapters of the hits. The options are under Commands, the machine-readable…
+- [Use in Scripts](docs/how-to/use-in-scripts.md): All tools return the same envelope to stdout with --json, even on errors. This envelope, all data fields, and the error codes are in the JSON Contract. This…
+
+## Reference
+
+- [Commands and Options](docs/reference/commands.md): All eight tools are standalone programs. They share the global options and also have a help helper (--help / -h). They output the version (--version / -V) in…
+- [JSON Contract](docs/reference/json-contract.md): With --json, every call writes exactly one JSON object to stdout, even on errors and invalid parameters. The rule is in ADR 0002, the schema in…
+- [Models: Catalog and Selection Rules](docs/reference/models.md): This page describes the built-in model catalog and the selection rules. The reasons behind them are under Model Selection.
+
+## Tutorials
+
+- [Getting Started](docs/tutorials/getting-started.md): In this tutorial, you install the tools, download a model, and summarize a text. The flow is designed for Apple Silicon with Qwen3-8B Q4KM; the verified…

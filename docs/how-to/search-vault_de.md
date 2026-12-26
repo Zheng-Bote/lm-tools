@@ -1,6 +1,6 @@
 # Vault durchsuchen
 
-[English](search-vault.md) | Deutsch
+> [English](search-vault.md) | Deutsch
 
 Diese Anleitung zeigt, wie du mit `lm-vault` einen Markdown-Vault durchsuchst und die
 Kapitel der Treffer lädst. Die Optionen stehen unter
@@ -41,7 +41,7 @@ lm-vault search kafka --limit 10
 selbst höchstens 20 Treffer, ein höheres Limit bringt also keine mehr. Sie nennt nur
 Dokumente, keine Kapitel. Ohne `--chapters` oder `--output` ist die Ausgabe eine
 nummerierte Liste mit Dokumentname, Pfad und Ausschnitt; bei nichts Passendem steht
-„Keine Treffer“.
+„No hits“ („Keine Treffer“).
 
 ## Hybride Suche
 
@@ -71,9 +71,9 @@ Ein Kapitel beginnt bei einer Überschrift und enthält seine Unterkapitel. Bei 
 bestimmt der Textausschnitt des Treffers das Kapitel. `retrieve` nennt die Überschrift;
 tragen mehrere denselben Namen, etwa „Summary“ in einem Buch, entscheidet der
 Ausschnitt.
-Die Ausgabe beginnt mit „# Suchergebnis: …“ und leitet jedes Kapitel mit der Nummer
-seines Treffers und seiner Quelle ein. Liefert kein Treffer ein Kapitel: „Keine
-Kapitel gefunden“.
+Die Ausgabe beginnt mit „# Search results: …“ und leitet jedes Kapitel mit der Nummer
+seines Treffers und seiner Quelle ein. Liefert kein Treffer ein Kapitel: „No chapters
+found“ („Keine Kapitel gefunden“).
 
 Beim Laden gelten Regeln; jede Abweichung ergibt einen Hinweis:
 
@@ -84,7 +84,7 @@ Beim Laden gelten Regeln; jede Abweichung ergibt einen Hinweis:
 - Ein Kapitel, das schon in einem früheren Kapitel steht, kommt nicht noch einmal vor.
 - Ein Treffer ohne zuzuordnendes Kapitel wird übersprungen.
 
-Ohne `--json` erscheinen Hinweise als „Hinweis: …“ auf stderr; mit `--json` stehen sie
+Ohne `--json` erscheinen Hinweise als „note: …“ auf stderr; mit `--json` stehen sie
 im Feld `warnings`.
 
 ## Regeln zum Speichern
