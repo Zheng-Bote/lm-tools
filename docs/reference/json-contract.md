@@ -2,8 +2,9 @@
 
 > English | [Deutsch](json-contract_de.md)
 
-With `--json`, every call writes exactly one JSON object to stdout, even on errors and
-invalid parameters. The rule is in [ADR 0002](../adr/0002-json-contract.md), the
+With `--json`, every call of an `lm-*` tool writes exactly one JSON object to stdout, even on errors and
+invalid parameters. `diagram-gen` is exempt
+([ADR 0004](../adr/0004-diagram-gen-standalone-binary.md)). The rule is in [ADR 0002](../adr/0002-json-contract.md), the
 schema in [`docs/contract/envelope.v1.schema.json`](../contract/envelope.v1.schema.json).
 The code is in `crates/lm-core/src/contract.rs`.
 

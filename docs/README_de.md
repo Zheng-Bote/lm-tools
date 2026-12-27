@@ -2,8 +2,9 @@
 
 > [English](README.md) | Deutsch
 
-`lm-tools` sind acht Kommandozeilenwerkzeuge in Rust; sieben davon arbeiten mit lokalen
-GGUF-Modellen, und `lm-vault` durchsucht einen indexierten Markdown-Vault. Der
+`lm-tools` sind neun Kommandozeilenwerkzeuge in Rust; sieben davon arbeiten mit lokalen
+GGUF-Modellen, `lm-vault` durchsucht einen indexierten Markdown-Vault, und `diagram-gen`
+zeichnet Gantt- und Swimlane-Diagramme. Der
 Überblick, die Voraussetzungen, die Installation und die bekannten Grenzen
 stehen im [README](../README_de.md). Jede Seite gibt es auf Englisch
 (`<name>.md`) und Deutsch (`<name>_de.md`); alle Diagramme sind auf Englisch beschriftet.
@@ -51,6 +52,7 @@ stehen im [README](../README_de.md). Jede Seite gibt es auf Englisch
 | [ADR 0001](adr/0001-inference-llama-cpp-2_de.md) | Inferenz mit llama-cpp-2 |
 | [ADR 0002](adr/0002-json-contract_de.md) | Einheitlicher JSON-Contract |
 | [ADR 0003](adr/0003-vault-search-via-md-mcp_de.md) | Vault-Suche über md-mcp |
+| [ADR 0004](adr/0004-diagram-gen-standalone-binary_de.md) | diagram-gen als eigenständiges Binary |
 | [Änderungen](../CHANGELOG_de.md) | Alle nennenswerten Änderungen je Version |
 
 ## Projektstatus

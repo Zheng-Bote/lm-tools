@@ -7,8 +7,9 @@ explanations are here. Details on commands, models, and security are in the link
 
 ## 1. Introduction and Goals
 
-`lm-tools` is a collection of eight command-line tools in Rust; seven of them work
-with local GGUF language models, and `lm-vault` searches an indexed Markdown vault.
+`lm-tools` is a collection of nine command-line tools in Rust; seven of them work
+with local GGUF language models, `lm-vault` searches an indexed Markdown vault, and
+`diagram-gen` draws Gantt and swimlane diagrams.
 The tools cover texts, logs, SQLite databases,
 Git/GitHub, model management, prompt routing, websites, and vault search. They are primarily intended for macOS
 (Apple Silicon, Metal), secondarily for Linux (CPU); German and English are
@@ -23,7 +24,8 @@ The most important requirements:
   GitHub via `git` and `gh`; map prompts to an agent locally.
 - Search an indexed Markdown vault and load the chapters of the hits (`lm-vault`,
   without a GGUF model).
-- Unified machine-readable output via JSON contract `lm-tools/v1`.
+- Create Gantt and swimlane diagrams offline as SVG (`diagram-gen`, without a model).
+- Unified machine-readable output via JSON contract `lm-tools/v1` (except `diagram-gen`).
 
 Important quality goals are security at the trust boundaries (read-only
 database access, address protection during web retrieval, verified downloads), correctness of
@@ -93,8 +95,9 @@ The D2 diagram shows channels and data types compactly; the Structurizr diagram 
 person, system in scope, and external systems with their relationships and technologies. The
 participants and relationships are the same in both representations.
 
-- **System in scope:** `lm-tools` with the eight tools `lm-text`, `lm-log`, `lm-db`,
-  `lm-git`, `lm-models`, `lm-route`, `lm-web`, and `lm-vault`.
+- **System in scope:** `lm-tools` with the tools `lm-text`, `lm-log`, `lm-db`,
+  `lm-git`, `lm-models`, `lm-route`, `lm-web`, and `lm-vault`. `diagram-gen` also belongs to it, but only reads
+  and writes local files and is therefore not shown in the diagrams.
 - **Users:** a human at the command line or a script that calls the programs.
 - **Local files:** GGUF models in the model directory, SQLite databases (read-only),
   and log files. `lm-models` writes downloaded models into the model directory.
@@ -119,16 +122,19 @@ Details of website security are under
 - **Shared core, thin tools.** `lm-core` contains hardware detection,
   model catalog, selection, inference, chunking, languages, and JSON contract. `lm-cli`
   bundles options, input, model loading, error handling, and output. The eight
-  tool crates implement only their subcommands and tasks.
+  `lm-*` tool crates implement only their subcommands and tasks.
 - **Vault via an external server.** `lm-vault` loads no model. The `md-mcp` server
   searches and delivers the documents and opens the index read-only; `lm-vault` picks
   the matching chapters from them.
+- **Diagrams without the core.** `diagram-gen` depends on no other crate of the workspace,
+  so its binary contains no llama.cpp. It replaces a Python program and keeps its options,
+  exit codes, and output (ADR 0004).
 - **Local inference behind a trait.** The `Generator` trait separates the tasks from
   `llama-cpp-2`; `LlamaEngine` is the implementation. Tasks are testable with a
   replacement generator without a model. The pinned version of the library is only
   in `crates/lm-core/src/engine.rs`.
 - **One external format.** Every call with `--json` writes exactly one envelope
-  `lm-tools/v1`; new tools define only their `data` (ADR 0002).
+  `lm-tools/v1`; new `lm-*` tools define only their `data` (ADR 0002).
 - **Security at the boundaries.** `lm-db` opens read-only and allows only read
   statements; `lm-web` checks addresses before every connection and uses a
   checking proxy for Chromium; `lm-models` checks file names, sizes, and SHA-256; prompts treat
@@ -142,7 +148,7 @@ The building blocks and dependencies:
 
 ![Crates and dependencies](architecture/01-crates-and-dependencies.svg)
 
-- The tool crates depend on `lm-cli` and, except for `lm-vault`, directly on `lm-core`; `lm-cli` depends
+- The `lm-*` tool crates depend on `lm-cli` and, except for `lm-vault`, directly on `lm-core`; `lm-cli` depends
   on `lm-core`. The shared crates are green, runtime dependencies dashed.
 - `lm-core` uses `llama-cpp-2` for inference; only this crate includes the
   C++ library. `lm-db` uses `rusqlite`, `lm-web` uses `chromiumoxide`,
@@ -152,6 +158,8 @@ The building blocks and dependencies:
   have their own task or interface modules; `lm-db` encapsulates the database and
   SQL translation; `lm-vault` contains the MCP client, the search, and the chapter
   mapping. All use the same `Cli` framework from `lm-cli`.
+- `diagram-gen` stands alone and is not shown in the diagram. It uses only `clap`,
+  `serde_json`, and `tempfile`.
 - Diagrams 02 and 03 in §6 show the flows; the exact options are in
   [Commands](reference/commands.md), the model rules in [Models](reference/models.md).
 
@@ -173,6 +181,7 @@ The building blocks and dependencies:
 | `lm-route` | Routing matrix (`matrix`) and assignment via `lm-core::tasks::classify` |
 | `lm-web` | Address check (`address`), HTTP (`http`), Chromium (`browser`), checking proxy (`proxy`), extraction (`extract`), questions (`ask`) |
 | `lm-vault` | MCP client (`mcp`), search and hit loading (`vault`), chapter mapping (`chapter`) |
+| `diagram-gen` | JSON and pipe syntax (`parser`), dates and durations (`date`), rendering (`gantt`, `swimlane`, `svg`) |
 
 The load, main content, Markdown flow in `lm-web` comes from the project
 Zheng-Bote/mcp-web-fetcher; the `md-mcp` server used by `lm-vault` comes
@@ -222,7 +231,7 @@ from the project Zheng-Bote/md_indexer-searcher.
 ## 7. Deployment View
 
 `lm-tools` is a local command-line collection, not a server and not a container. The
-eight programs are built from the workspace and installed to `~/.local/bin` (or
+nine programs are built from the workspace and installed to `~/.local/bin` (or
 another `cargo install --root`). There is no database migration and no
 deployment process.
 
@@ -254,7 +263,7 @@ Neither workflow builds or tests the project; see
 
 ## 8. Crosscutting Concepts
 
-**JSON Contract and Errors.** All tools use `lm-core::contract` via `lm-cli`.
+**JSON Contract and Errors.** All tools except `diagram-gen` use `lm-core::contract` via `lm-cli`.
 The envelope has fixed fields, `data` is an object per command. Error codes and
 exit codes are stable; parameter errors with `--json` also follow the contract. The
 complete description is under [JSON Contract](reference/json-contract.md) and in
@@ -305,6 +314,7 @@ rationale in [Model Selection](explanation/model-selection.md).
 | [ADR 0001](adr/0001-inference-llama-cpp-2.md) | accepted, 2026-12-25 | Inference with `llama-cpp-2`, GGUF, on macOS with `metal`, JSON via grammars; version pinned exactly, only `engine.rs` knows the API |
 | [ADR 0002](adr/0002-json-contract.md) | accepted, 2026-12-25 | Unified JSON envelope `lm-tools/v1` for all tools, fixed error codes and exit codes, `data` per command |
 | [ADR 0003](adr/0003-vault-search-via-md-mcp.md) | accepted, 2026-12-26 | `lm-vault` starts `md-mcp` as a child process and uses its search via MCP over stdio; own small client, no new dependency |
+| [ADR 0004](adr/0004-diagram-gen-standalone-binary.md) | accepted, 2026-12-27 | `diagram-gen` as a standalone crate without `lm-core`; SVGs byte-identical to the Python version, exempt from ADR 0002 |
 
 Further decisions follow from code and constraints: no server, shared
 crates `lm-core` and `lm-cli`, local files instead of a database service, read-only
