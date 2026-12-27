@@ -1,0 +1,6 @@
+# type: swimlane
+# lanes: A, B, C
+A | s1 | Start | 1d | -> s2
+B | s2 | Check | 2d | focal | -> s3:OK!focal, -> s4
+C | s3 | Done
+C | s4 | Archiv

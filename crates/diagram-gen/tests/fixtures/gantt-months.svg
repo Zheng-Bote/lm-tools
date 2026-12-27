@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 944 312" width="944" height="312" role="img" aria-labelledby="gantt-title gantt-desc">
+  <title id="gantt-title">2026</title>
+  <desc id="gantt-desc">Gantt chart &apos;2026&apos; with 3 item(s) from 2026-01-31 to 2026-11-30.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#4f5d75"/></marker>
+    <marker id="arrow-accent" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#bf4520"/></marker>
+  </defs>
+  <rect x="0" y="0" width="944" height="312" fill="#f5f5f5"/>
+  <text x="24" y="24" font-family="'Geist Mono', ui-monospace, 'SFMono-Regular', Menlo, monospace" font-size="8" letter-spacing="0.16em" fill="#5a6580">GANTT</text>
+  <text x="24" y="44" font-family="'Geist', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="18" font-weight="700" fill="#2d3142">2026</text>
+  <line x1="24" y1="76" x2="904" y2="76" stroke="#bfc0c0" stroke-width="1"/>
+  <line x1="226.2" y1="76" x2="226.2" y2="248" stroke="rgba(45,49,66,0.14)" stroke-width="1"/>
+  <text x="226.2" y="70" font-family="'Geist Mono', ui-monospace, 'SFMono-Regular', Menlo, monospace" font-size="8" fill="#5a6580">2026-02</text>
+  <line x1="288.9" y1="76" x2="288.9" y2="248" stroke="rgba(45,49,66,0.14)" stroke-width="1"/>
+  <text x="288.9" y="70" font-family="'Geist Mono', ui-monospace, 'SFMono-Regular', Menlo, monospace" font-size="8" fill="#5a6580">2026-03</text>
+  <line x1="358.2" y1="76" x2="358.2" y2="248" stroke="rgba(45,49,66,0.14)" stroke-width="1"/>
+  <text x="358.2" y="70" font-family="'Geist Mono', ui-monospace, 'SFMono-Regular', Menlo, monospace" font-size="8" fill="#5a6580">2026-04</text>
+  <line x1="425.3" y1="76" x2="425.3" y2="248" stroke="rgba(45,49,66,0.14)" stroke-width="1"/>
+  <text x="425.3" y="70" font-family="'Geist Mono', ui-monospace, 'SFMono-Regular', Menlo, monospace" font-size="8" fill="#5a6580">2026-05</text>
+  <line x1="494.7" y1="76" x2="494.7" y2="248" stroke="rgba(45,49,66,0.14)" stroke-width="1"/>
+  <text x="494.7" y="70" font-family="'Geist Mono', ui-monospace, 'SFMono-Regular', Menlo, monospace" font-size="8" fill="#5a6580">2026-06</text>
+  <line x1="561.8" y1="76" x2="561.8" y2="248" stroke="rgba(45,49,66,0.14)" stroke-width="1"/>
+  <text x="561.8" y="70" font-family="'Geist Mono', ui-monospace, 'SFMono-Regular', Menlo, monospace" font-size="8" fill="#5a6580">2026-07</text>
+  <line x1="631.1" y1="76" x2="631.1" y2="248" stroke="rgba(45,49,66,0.14)" stroke-width="1"/>
+  <text x="631.1" y="70" font-family="'Geist Mono', ui-monospace, 'SFMono-Regular', Menlo, monospace" font-size="8" fill="#5a6580">2026-08</text>
+  <line x1="700.4" y1="76" x2="700.4" y2="248" stroke="rgba(45,49,66,0.14)" stroke-width="1"/>
+  <text x="700.4" y="70" font-family="'Geist Mono', ui-monospace, 'SFMono-Regular', Menlo, monospace" font-size="8" fill="#5a6580">2026-09</text>
+  <line x1="767.6" y1="76" x2="767.6" y2="248" stroke="rgba(45,49,66,0.14)" stroke-width="1"/>
+  <text x="767.6" y="70" font-family="'Geist Mono', ui-monospace, 'SFMono-Regular', Menlo, monospace" font-size="8" fill="#5a6580">2026-10</text>
+  <line x1="836.9" y1="76" x2="836.9" y2="248" stroke="rgba(45,49,66,0.14)" stroke-width="1"/>
+  <text x="836.9" y="70" font-family="'Geist Mono', ui-monospace, 'SFMono-Regular', Menlo, monospace" font-size="8" fill="#5a6580">2026-11</text>
+  <rect x="16" y="84" width="896" height="96" rx="6" fill="rgba(45,49,66,0.025)" stroke="rgba(45,49,66,0.14)" stroke-width="0.8"/>
+  <text x="24" y="96" font-family="'Geist Mono', ui-monospace, 'SFMono-Regular', Menlo, monospace" font-size="7.5" letter-spacing="0.14em" fill="#5a6580">A</text>
+  <rect x="16" y="192" width="896" height="56" rx="6" fill="rgba(45,49,66,0.025)" stroke="rgba(45,49,66,0.14)" stroke-width="0.8"/>
+  <text x="24" y="204" font-family="'Geist Mono', ui-monospace, 'SFMono-Regular', Menlo, monospace" font-size="7.5" letter-spacing="0.14em" fill="#5a6580">B</text>
+  <text x="24" y="124" font-family="'Geist', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11" font-weight="600" fill="#2d3142">Monatsende</text>
+  <rect x="224.0" y="108" width="62.6" height="24" rx="4" fill="rgba(79,93,117,0.15)" stroke="#4f5d75" stroke-width="1"/>
+  <text x="231.0" y="123" font-family="'Geist Mono', ui-monospace, 'SFMono-Regular', Menlo, monospace" font-size="8.5" fill="#2d3142">1m</text>
+  <text x="24" y="164" font-family="'Geist', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11" font-weight="600" fill="#bf4520">Aufbau</text>
+  <rect x="320.2" y="148" width="478.7" height="24" rx="4" fill="rgba(191,69,32,0.12)" stroke="#bf4520" stroke-width="1"/>
+  <text x="327.2" y="163" font-family="'Geist Mono', ui-monospace, 'SFMono-Regular', Menlo, monospace" font-size="8.5" fill="#bf4520">7m</text>
+  <text x="24" y="232" font-family="'Geist', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11" font-weight="600" fill="#2d3142">Abnahme</text>
+  <polygon points="901.8,221.0 908.8,228.0 901.8,235.0 894.8,228.0" fill="#2d3142" stroke="#f5f5f5" stroke-width="1"/>
+  <text x="839.2" y="231.0" font-family="'Geist Mono', ui-monospace, 'SFMono-Regular', Menlo, monospace" font-size="8" fill="#5a6580">2026-11-30</text>
+  <line x1="24" y1="272" x2="904" y2="272" stroke="rgba(45,49,66,0.14)" stroke-width="1"/>
+  <rect x="24.0" y="280" width="18" height="10" rx="2" fill="rgba(79,93,117,0.15)" stroke="#4f5d75" stroke-width="1"/>
+  <text x="48.0" y="288" font-family="'Geist Mono', ui-monospace, 'SFMono-Regular', Menlo, monospace" font-size="8" fill="#5a6580">Task</text>
+  <rect x="102.0" y="280" width="18" height="10" rx="2" fill="rgba(191,69,32,0.12)" stroke="#bf4520" stroke-width="1"/>
+  <text x="126.0" y="288" font-family="'Geist Mono', ui-monospace, 'SFMono-Regular', Menlo, monospace" font-size="8" fill="#5a6580">Focal</text>
+  <polygon points="190.0,280 196.0,285 190.0,290 184.0,285" fill="#2d3142"/>
+  <text x="202.0" y="288" font-family="'Geist Mono', ui-monospace, 'SFMono-Regular', Menlo, monospace" font-size="8" fill="#5a6580">Milestone</text>
+</svg>

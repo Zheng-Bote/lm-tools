@@ -1,0 +1,4 @@
+# type: gantt
+2026-12-28 | 3d | Planung
+2026-12-31 | 1w | Umsetzung | focal
+2027-01-07 | 0d | Freigabe
