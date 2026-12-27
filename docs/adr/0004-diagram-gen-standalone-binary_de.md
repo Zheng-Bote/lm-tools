@@ -57,8 +57,8 @@ Crate `lm-cli` hängt aber von `lm-core` ab, und `lm-core` bindet `llama-cpp-2` 
   vom Betrachter ab.
 - Mit der Python-Version erzeugte Referenz-SVGs liegen als Testdaten bei. Zahlenformat,
   Textlänge in Unicode-Zeichen und Monatsarithmetik brauchen eigene Tests.
-- Bis `agent-kit` auf das Binary umstellt, gibt es zwei Versionen. Änderungen an der
-  Ausgabe müssen so lange in beiden erfolgen. Die Umstellung ist eine eigene Änderung in
-  `agent-kit`.
+- `agent-kit` behält seine Python-Version. Werden beide in dasselbe Verzeichnis
+  installiert, überschreibt das Binary das Skript. Änderungen an der Ausgabe müssen in
+  beiden Versionen erfolgen.
 - Nach `lm-vault` ist es das zweite Werkzeug in `lm-tools` ohne lokales Sprachmodell und
   das erste außerhalb des JSON-Contracts. README, Referenz und arc42 müssen das nennen.

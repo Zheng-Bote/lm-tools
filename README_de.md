@@ -32,15 +32,15 @@ Dienste. Weitere Diagramme und Quellen: [docs/architecture/README_de.md](docs/ar
 Für Apple Silicon ab macOS 14 enthält das Release die fertigen Programme:
 
 ```sh
-curl -LO https://github.com/Zheng-Bote/lm-tools/releases/download/v0.2.0/lm-tools-v0.2.0-macos-arm64.tar.gz
-tar xzf lm-tools-v0.2.0-macos-arm64.tar.gz
+curl -LO https://github.com/Zheng-Bote/lm-tools/releases/download/v0.3.0/lm-tools-v0.3.0-macos-arm64.tar.gz
+tar xzf lm-tools-v0.3.0-macos-arm64.tar.gz
 mkdir -p ~/.local/bin
-cp lm-tools-v0.2.0-macos-arm64/bin/* ~/.local/bin/
+cp lm-tools-v0.3.0-macos-arm64/bin/* ~/.local/bin/
 ```
 
 Die Programme sind nicht mit einem Apple-Zertifikat signiert. Wer das Archiv mit dem Browser
-lädt, bei dem sperrt macOS sie; `xattr -d com.apple.quarantine ~/.local/bin/lm-*` hebt die Sperre
-auf. Prüfsummen und SBOMs hängen am [Release](https://github.com/Zheng-Bote/lm-tools/releases).
+lädt, bei dem sperrt macOS sie; `xattr -d com.apple.quarantine ~/.local/bin/{lm-*,diagram-gen}` hebt
+die Sperre auf. Prüfsummen und SBOMs hängen am [Release](https://github.com/Zheng-Bote/lm-tools/releases).
 
 ### Aus dem Quellcode
 
@@ -53,6 +53,11 @@ done
 Die Programme liegen danach in `~/.local/bin`; der Ordner muss im `PATH` sein. Ohne
 `--root ~/.local` landen sie in `~/.cargo/bin`. Zum Aktualisieren denselben Befehl erneut
 ausführen, zum Entfernen `cargo uninstall --root ~/.local lm-text`.
+
+`agent-kit` installiert ein Python-Programm, das ebenfalls `diagram-gen` heißt. Beide erzeugen
+dieselben SVGs, verwendet wird das zuletzt installierte. Das Kopieren aus dem Archiv
+überschreibt das Python-Programm; `cargo install` braucht dafür `--force`. `./install.sh --apply`
+in `agent-kit` stellt das Python-Programm wieder her.
 
 ## Schnellstart
 

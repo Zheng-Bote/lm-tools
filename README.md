@@ -32,14 +32,15 @@ services. More diagrams and sources: [docs/architecture/README.md](docs/architec
 For Apple Silicon with macOS 14 or later, the release contains the finished programs:
 
 ```sh
-curl -LO https://github.com/Zheng-Bote/lm-tools/releases/download/v0.2.0/lm-tools-v0.2.0-macos-arm64.tar.gz
-tar xzf lm-tools-v0.2.0-macos-arm64.tar.gz
+curl -LO https://github.com/Zheng-Bote/lm-tools/releases/download/v0.3.0/lm-tools-v0.3.0-macos-arm64.tar.gz
+tar xzf lm-tools-v0.3.0-macos-arm64.tar.gz
 mkdir -p ~/.local/bin
-cp lm-tools-v0.2.0-macos-arm64/bin/* ~/.local/bin/
+cp lm-tools-v0.3.0-macos-arm64/bin/* ~/.local/bin/
 ```
 
 The programs are not signed with an Apple certificate. If you download the archive with a
-browser, macOS blocks them; `xattr -d com.apple.quarantine ~/.local/bin/lm-*` removes the block.
+browser, macOS blocks them; `xattr -d com.apple.quarantine ~/.local/bin/{lm-*,diagram-gen}` removes
+the block.
 Checksums and SBOMs are attached to the [release](https://github.com/Zheng-Bote/lm-tools/releases).
 
 ### From source
@@ -53,6 +54,11 @@ done
 The programs are then in `~/.local/bin`; this folder must be in `PATH`. Without
 `--root ~/.local`, they end up in `~/.cargo/bin`. To update, run the same command
 again; to remove, use `cargo uninstall --root ~/.local lm-text`.
+
+`agent-kit` installs a Python program that is also called `diagram-gen`. Both create the same
+SVGs, and the one installed last is used. Copying from the archive overwrites the Python
+program; `cargo install` needs `--force` for that. `./install.sh --apply` in `agent-kit` puts
+the Python program back.
 
 ## Quick Start
 
