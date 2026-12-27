@@ -7,6 +7,10 @@ CLI tools in Rust that work with local language models. Primarily for macOS
 share the `lm-cli` and `lm-core` crates; only `diagram-gen` stands alone and needs no
 model. The architecture is in [docs/arc42.md](docs/arc42.md).
 
+> [!TIP]
+> use the lm-tools with [ZeroClaw](https://github.com/zeroclaw-labs/zeroclaw).\
+> ZeroClaw is an agent runtime — a single Rust binary you configure and run. It talks to LLM providers (Anthropic, OpenAI, Ollama, and ~20 others), reaches the world through 30+ channels (Discord, Telegram, Matrix, email, voice, webhooks, your own CLI), and acts through tools (shell, browser, HTTP, hardware, custom MCP servers). Everything runs on your machine, with your keys, in your workspace.
+
 ## Architecture
 
 ![Architecture](docs/diagrams/architecture.svg)
