@@ -1,0 +1,13 @@
+{
+  "type": "swimlane",
+  "title": "Release-Freigabe",
+  "subtitle": "Fan-out, Fan-in & Watermarks",
+  "lanes": ["Produkt", "Größe & Qualität im Engineering", "Betrieb", "Leer"],
+  "steps": [
+    {"id": "s1", "lane": "Produkt", "text": "Scope <v1> freigeben", "next": ["s2", "s3", {"to": "s4", "label": "Überspringen", "focal": true}]},
+    {"id": "s2", "lane": "Größe & Qualität im Engineering", "text": "Build", "duration": "2w", "next": [{"to": "s4", "label": "RC1"}]},
+    {"id": "s3", "lane": "Größe & Qualität im Engineering", "text": "Sehr ausführliche Prüfung aller Schnittstellen", "duration": "3d", "next": ["s4", "s4"]},
+    {"id": "s4", "lane": "Betrieb", "text": "Deploy", "duration": "1d", "focal": true, "next": ["s5"]},
+    {"id": "s5", "lane": "Betrieb", "text": "Fertig"}
+  ]
+}

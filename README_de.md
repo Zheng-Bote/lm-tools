@@ -4,8 +4,8 @@
 
 CLI-Werkzeuge in Rust, die mit lokalen Sprachmodellen arbeiten. Primär für macOS
 (Apple Silicon, Metal), sekundär für Linux (CPU). Deutsch und Englisch. Die Werkzeuge
-teilen sich die Crates `lm-cli` und `lm-core`; die Architektur steht in
-[docs/arc42_de.md](docs/arc42_de.md).
+teilen sich die Crates `lm-cli` und `lm-core`; nur `diagram-gen` steht für sich und braucht
+kein Modell. Die Architektur steht in [docs/arc42_de.md](docs/arc42_de.md).
 
 ## Architektur
 
@@ -45,7 +45,7 @@ auf. Prüfsummen und SBOMs hängen am [Release](https://github.com/Zheng-Bote/lm
 ### Aus dem Quellcode
 
 ```sh
-for tool in lm-text lm-log lm-db lm-git lm-models lm-route lm-web lm-vault; do
+for tool in lm-text lm-log lm-db lm-git lm-models lm-route lm-web lm-vault diagram-gen; do
   cargo install --locked --root ~/.local --path crates/$tool
 done
 ```
@@ -80,9 +80,10 @@ Modellverzeichnis muss existieren. Ein vollständiger Ablauf steht im
 | `lm-route` | Prompts anhand einer Matrix einem Agenten zuordnen; empfiehlt nur und führt nichts aus |
 | `lm-web` | Webseiten als Markdown laden, zusammenfassen und befragen |
 | `lm-vault` | Indexierten Markdown-Vault über den Server `md-mcp` durchsuchen und die Kapitel der Treffer laden |
+| `diagram-gen` | Gantt- und Swimlane-Diagramme offline als SVG-Dateien erzeugen; ohne Modell, ohne JSON-Contract |
 
-Anleitungen je Werkzeug: [How-to Guides](docs/README_de.md#how-to-guides). Die Ausgabe mit
-`--json` und die `data`-Felder je Befehl stehen im
+Anleitungen: [How-to Guides](docs/README_de.md#how-to-guides). Außer bei `diagram-gen` stehen die Ausgabe mit
+`--json` und die `data`-Felder je Befehl im
 [JSON-Contract](docs/reference/json-contract_de.md).
 
 ## Bekannte Grenzen
@@ -108,7 +109,8 @@ Anleitungen je Werkzeug: [How-to Guides](docs/README_de.md#how-to-guides). Die A
 - [arc42](docs/arc42_de.md), [Architekturdiagramme](docs/architecture/README_de.md)
 - [ADR 0001: Inferenz mit llama-cpp-2](docs/adr/0001-inference-llama-cpp-2_de.md),
   [ADR 0002: JSON-Contract](docs/adr/0002-json-contract_de.md),
-  [ADR 0003: Vault-Suche über md-mcp](docs/adr/0003-vault-search-via-md-mcp_de.md)
+  [ADR 0003: Vault-Suche über md-mcp](docs/adr/0003-vault-search-via-md-mcp_de.md),
+  [ADR 0004: diagram-gen als eigenständiges Binary](docs/adr/0004-diagram-gen-standalone-binary_de.md)
 - [JSON-Schema](docs/contract/envelope.v1.schema.json),
   [Änderungen](CHANGELOG_de.md)
 

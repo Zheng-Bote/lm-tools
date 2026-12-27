@@ -4,8 +4,8 @@
 
 CLI tools in Rust that work with local language models. Primarily for macOS
 (Apple Silicon, Metal), secondarily for Linux (CPU). German and English. The tools
-share the `lm-cli` and `lm-core` crates; the architecture is in
-[docs/arc42.md](docs/arc42.md).
+share the `lm-cli` and `lm-core` crates; only `diagram-gen` stands alone and needs no
+model. The architecture is in [docs/arc42.md](docs/arc42.md).
 
 ## Architecture
 
@@ -45,7 +45,7 @@ Checksums and SBOMs are attached to the [release](https://github.com/Zheng-Bote/
 ### From source
 
 ```sh
-for tool in lm-text lm-log lm-db lm-git lm-models lm-route lm-web lm-vault; do
+for tool in lm-text lm-log lm-db lm-git lm-models lm-route lm-web lm-vault diagram-gen; do
   cargo install --locked --root ~/.local --path crates/$tool
 done
 ```
@@ -80,8 +80,9 @@ directory must exist. A complete walkthrough is in the
 | `lm-route` | Map prompts to an agent based on a matrix; recommends only and executes nothing |
 | `lm-web` | Load websites as Markdown, summarize them, and ask them questions |
 | `lm-vault` | Search an indexed Markdown vault via the `md-mcp` server and load the chapters of the hits |
+| `diagram-gen` | Create Gantt and swimlane diagrams offline as SVG files; no model, no JSON contract |
 
-Guides per tool: [How-to Guides](docs/README.md#how-to-guides). Output with
+Guides: [How-to Guides](docs/README.md#how-to-guides). Except for `diagram-gen`, output with
 `--json` and the `data` fields per command are in the
 [JSON Contract](docs/reference/json-contract.md).
 
@@ -108,7 +109,8 @@ Guides per tool: [How-to Guides](docs/README.md#how-to-guides). Output with
 - [arc42](docs/arc42.md), [Architecture Diagrams](docs/architecture/README.md)
 - [ADR 0001: Inference with llama-cpp-2](docs/adr/0001-inference-llama-cpp-2.md),
   [ADR 0002: JSON Contract](docs/adr/0002-json-contract.md),
-  [ADR 0003: Vault Search via md-mcp](docs/adr/0003-vault-search-via-md-mcp.md)
+  [ADR 0003: Vault Search via md-mcp](docs/adr/0003-vault-search-via-md-mcp.md),
+  [ADR 0004: diagram-gen as a Standalone Binary](docs/adr/0004-diagram-gen-standalone-binary.md)
 - [JSON Schema](docs/contract/envelope.v1.schema.json),
   [Changes](CHANGELOG.md)
 

@@ -2,8 +2,9 @@
 
 > [English](json-contract.md) | Deutsch
 
-Mit `--json` schreibt jeder Aufruf genau ein JSON-Objekt auf stdout, auch bei Fehlern und
-falschen Parametern. Die Regel steht in [ADR 0002](../adr/0002-json-contract_de.md), das
+Mit `--json` schreibt jeder Aufruf eines `lm-*`-Werkzeugs genau ein JSON-Objekt auf stdout, auch bei Fehlern und
+falschen Parametern. Ausgenommen ist `diagram-gen`
+([ADR 0004](../adr/0004-diagram-gen-standalone-binary_de.md)). Die Regel steht in [ADR 0002](../adr/0002-json-contract_de.md), das
 Schema in [`docs/contract/envelope.v1.schema.json`](../contract/envelope.v1.schema.json).
 Der Code liegt in `crates/lm-core/src/contract.rs`.
 

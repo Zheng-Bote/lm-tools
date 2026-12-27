@@ -2,13 +2,13 @@
 
 > English | [Deutsch](commands_de.md)
 
-All eight tools are standalone programs. They share the global options and
-also have a `help` helper (`--help` / `-h`). They output the version (`--version` / `-V`)
+All nine tools are standalone programs. All except [`diagram-gen`](#diagram-gen) share the global
+options and also have a `help` helper (`--help` / `-h`). They output the version (`--version` / `-V`)
 in plain text, even with `--json`.
 
 ## Common Options
 
-Every tool accepts these options before or after the subcommand:
+Every tool except `diagram-gen` accepts these options before or after the subcommand:
 
 | Option | Value | Meaning |
 | :--- | :--- | :--- |
@@ -226,3 +226,57 @@ exit code 2. Details and the notices when loading chapters are in
 [Search the Vault](../how-to/search-vault.md).
 
 The output formats and exit codes are in the [JSON Contract](json-contract.md).
+
+## diagram-gen
+
+`diagram-gen` creates Gantt and swimlane diagrams as SVG files. It has no subcommands, needs
+no model, and does not follow the JSON contract
+([ADR 0004](../adr/0004-diagram-gen-standalone-binary.md)). The same input always yields the
+same file.
+
+| Option | Meaning | Default |
+| :--- | :--- | :--- |
+| `--input`, `-i <FILE>` | Read this file; either this or `--stdin` is required | – |
+| `--stdin` | Read the input from `stdin` | – |
+| `--format <auto\|json\|pipe>` | Input format; `auto` recognizes JSON by the leading `{` | `--format auto` |
+| `--type <gantt\|swimlane>` | Diagram type; overrides the type in the input | – |
+| `--today <YYYY-MM-DD>` | Mark this day in a Gantt chart; overrides the date in the input | – |
+| `--out`, `-o <FILE.svg>` | Write this file atomically; either this or `--stdout` is required | – |
+| `--stdout` | Write the SVG to `stdout` | – |
+| `--check` | Write nothing, only compare the file from `--out` with the input | – |
+| `--json` | Print the status as JSON with `file`, `type`, `status` (`written`, `ok`, `drift`), and `bytes` or `reason` | – |
+
+Exit codes: `0` success, `1` with `--check` if the file is missing or outdated, `2` error.
+
+The pipe syntax describes one task or one step per line:
+
+```sh
+diagram-gen --stdin --out plan.svg <<'EOF'
+# type: gantt
+# title: CRM Migration
+2026-01-12 | 2w | Discovery | phase=Setup | focal
+2026-01-26 | 1m | Migration | phase=Build
+2026-03-05 | 0d | Go-Live   | phase=Launch | milestone
+EOF
+
+diagram-gen --stdin --out flow.svg <<'EOF'
+# type: swimlane
+# title: Release
+# lanes: Product, Engineering
+Product     | s1 | Approve scope | 1d | -> s2:Spec
+Engineering | s2 | Build & test  | 2w | -> s3:RC1!focal
+Product     | s3 | Sign off      | 1d
+EOF
+```
+
+- **Gantt:** `start | duration | text`, then optionally `phase=…`, `focal`, `milestone`. Durations
+  are calendar days (`d`), weeks (`w`), or calendar months (`m`, at most the last day of the
+  month); `0d` is a milestone.
+- **Swimlane:** `lane | id | text`, then optionally a duration, `focal`, and transitions
+  `-> target[:label][!focal]`, separated by commas. The flow must not contain a cycle.
+- **Header lines:** `# type:`, `# title:`, `# subtitle:`, `# today:`, and `# lanes:`.
+
+In JSON, the header fields have the same names. A Gantt chart has a list `tasks` with `start`,
+`duration`, `text`, `phase`, `focal`, and `milestone`; a swimlane has a list `steps` with `id`,
+`lane`, `text`, `duration`, `focal`, and `next`. `next` contains target ids or objects with
+`to`, `label`, and `focal`.

@@ -1,0 +1,9 @@
+{
+  "type": "gantt",
+  "title": 2026,
+  "tasks": [
+    {"start": "2026-01-31", "duration": "1m", "text": "Monatsende", "phase": "A"},
+    {"start": "2026-03-15", "duration": "7m", "text": "Aufbau", "phase": "A", "focal": true},
+    {"start": "2026-11-30", "text": "Abnahme", "phase": "B", "milestone": true}
+  ]
+}

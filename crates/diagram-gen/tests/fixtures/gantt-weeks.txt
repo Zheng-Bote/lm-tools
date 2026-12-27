@@ -1,0 +1,7 @@
+# type: gantt
+# title: Rollout <Alpha> & Prüfung
+# subtitle: Phase "Eins", it's fine
+# today: 2026-01-20
+2026-01-12 | 2w | Analyse & Konzept | phase=Straße | focal
+2026-01-26 | 1m | Übergabe der größten Datenbank an das Betriebsteam in München | phase=Build
+2026-02-10 | 0d | Go-Live | milestone

@@ -7,6 +7,13 @@ All notable changes to `lm-tools`. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- `diagram-gen` creates Gantt and swimlane diagrams offline as SVG files from JSON or a pipe
+  syntax. It replaces the Python program of the same name from `agent-kit`: the options, exit
+  codes, and SVGs are the same, the messages are in English. It needs neither a model nor
+  Python and does not follow the JSON contract (ADR 0004).
+
 ## [0.2.0] - 2026-12-26
 
 ### Added
