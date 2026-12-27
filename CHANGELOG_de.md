@@ -7,10 +7,12 @@ Alle nennenswerten Änderungen an `lm-tools`. Das Format folgt
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-27
+
 ### Added
 
 - `diagram-gen` erzeugt Gantt- und Swimlane-Diagramme offline als SVG-Dateien aus JSON oder
-  einer Pipe-Kurzsyntax. Es ersetzt das gleichnamige Python-Programm aus `agent-kit`:
+  einer Pipe-Kurzsyntax. Es kann das gleichnamige Python-Programm aus `agent-kit` ersetzen:
   Optionen, Exit-Codes und SVGs sind gleich, die Meldungen englisch. Es braucht weder ein
   Modell noch Python und folgt nicht dem JSON-Contract (ADR 0004).
 
@@ -88,6 +90,7 @@ Erstes Release.
   einen Prüf-Proxy für Chromium; Prüfung von Download-Namen und Prüfsummen in
   `lm-models`.
 
-[Unreleased]: https://github.com/Zheng-Bote/lm-tools/compare/v0.2.0...HEAD
+[Unreleased]: https://github.com/Zheng-Bote/lm-tools/compare/v0.3.0...HEAD
+[0.3.0]: https://github.com/Zheng-Bote/lm-tools/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/Zheng-Bote/lm-tools/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/Zheng-Bote/lm-tools/releases/tag/v0.1.0

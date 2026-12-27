@@ -53,7 +53,7 @@ needs neither a model nor inference.
 - The SVGs still name fonts and do not embed them. Their appearance depends on the viewer.
 - Reference SVGs created with the Python version are stored as test data. Number
   formatting, text length in Unicode characters, and month arithmetic need their own tests.
-- Until `agent-kit` switches to the binary, two versions exist. During this time, changes
-  to the output must be made in both. The switch is a separate change in `agent-kit`.
+- `agent-kit` keeps its Python version. Where both are installed in the same directory, the
+  binary overwrites the script. Changes to the output must be made in both versions.
 - After `lm-vault`, this is the second tool in `lm-tools` without a local language model,
   and the first one outside the JSON contract. README, reference, and arc42 must say so.
