@@ -53,8 +53,8 @@ prerequisites, installation, and known limitations are in the
 | [ADR 0002](adr/0002-json-contract.md) | Unified JSON contract |
 | [ADR 0003](adr/0003-vault-search-via-md-mcp.md) | Vault search via md-mcp |
 | [ADR 0004](adr/0004-diagram-gen-standalone-binary.md) | diagram-gen as a standalone binary |
-| [ADR 0005](adr/0005-lm-audit-policy-scanner.md) | Local policy scanner `lm-audit` (proposed) |
-| [ADR 0006](adr/0006-lm-vault-local-synthesis.md) | Local synthesis in `lm-vault` (proposed) |
+| [ADR 0005](adr/0005-lm-audit-policy-scanner.md) | Local policy scanner `lm-audit` |
+| [ADR 0006](adr/0006-lm-vault-local-synthesis.md) | Local synthesis in `lm-vault` |
 | [Changes](../CHANGELOG.md) | All notable changes per version |
 
 ## Project Status

@@ -33,7 +33,7 @@
 
 ## Geklärte Entscheidungen
 
-- **Modell in `lm-vault` (Option a):** `lm-vault` erhält `ask` und `models`; [ADR 0006](../../docs/adr/0006-lm-vault-local-synthesis.md) (DE + EN, Status `proposed`, erweitert [ADR 0003](../../docs/adr/0003-vault-search-via-md-mcp.md)) ist vor Implementierungsstart menschlich freizugeben (`search` und `retrieve` bleiben weiterhin komplett modellfrei).
+- **Modell in `lm-vault` (Option a):** `lm-vault` erhält `ask` und `models`; [ADR 0006](../../docs/adr/0006-lm-vault-local-synthesis.md) (DE + EN, Status `accepted`, erweitert [ADR 0003](../../docs/adr/0003-vault-search-via-md-mcp.md)) ist freigegeben (`search` und `retrieve` bleiben weiterhin komplett modellfrei).
 - **Ollama-freier Fallback (`--fts`):** `lm-vault ask --fts <QUESTION>` nutzt `vault_search` (FTS5) statt `vault_retrieve` und ermöglicht damit Vault-Q&A auch ohne laufendes Ollama.
 
 ## Technischer Plan (Kompakt)
@@ -49,6 +49,6 @@
 
 - [x] Schichten: `lm-vault` → `lm-cli` → `lm-core`, `lm-web` → `lm-cli` → `lm-core` (keine Querabhängigkeit)
 - [x] Keine neue Third-Party-Dependency
-- [ ] **Vor Implementierung:** [ADR 0006](../../docs/adr/0006-lm-vault-local-synthesis.md) (DE + EN, Erweiterung von ADR 0003) menschlich auf `accepted`/`angenommen` setzen
+- [x] [ADR 0006](../../docs/adr/0006-lm-vault-local-synthesis.md) (DE + EN, Erweiterung von ADR 0003) akzeptiert (2026-12-28)
 - [x] `md-mcp` bleibt read-only und wird ohne Shell gestartet
 - [x] Kein `unsafe`, kein `.unwrap()` im Produktivcode

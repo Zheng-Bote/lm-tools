@@ -2,7 +2,7 @@
 
 Voraussetzung: [ADR 0006](../../docs/adr/0006-lm-vault-local-synthesis.md) (DE + EN, Erweiterung von [ADR 0003](../../docs/adr/0003-vault-search-via-md-mcp.md)) menschlich akzeptiert; Issue & Branch `feat/lm-vault-ask` angelegt.
 
-- [ ] **T0** Entwurf [ADR 0006](../../docs/adr/0006-lm-vault-local-synthesis.md) (`_de.md`) prüfen und menschlich auf `accepted`/`angenommen` setzen.
+- [x] **T0** Entwurf [ADR 0006](../../docs/adr/0006-lm-vault-local-synthesis.md) (`_de.md`) prüfen und menschlich auf `accepted`/`angenommen` setzen.
 
 - [ ] **T1** Verbatim-Quote-Synthese aus `lm-web` nach `lm-core` extrahieren (R2, R5) — `crates/lm-core/src/tasks/ask.rs`, Export in `crates/lm-core/src/tasks/mod.rs`, Refactoring von `crates/lm-web/src/ask.rs` auf den gemeinsamen Task. Sicherstellen, dass alle bestehenden `lm-web`-Unit- und CLI-Tests unverändert grün bleiben.
 - [ ] **T2** Multi-Source-Zuordnung für verifizierte Zitate in `lm-core::tasks::ask` ergänzen (R2, R3, R4) — `crates/lm-core/src/tasks/ask.rs`: Unterstützung für benannte Abschnitte (`Source`), sodass jedes verifizierte Zitat eindeutig seiner Quelle zugeordnet werden kann. Unit-Tests mit `Fake`-Generator: gültige Zitate aus mehreren Kapiteln, erfundenes Zitat → verworfen + `discarded: true`, leere Antwort → `found: false`.

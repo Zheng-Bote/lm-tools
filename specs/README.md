@@ -29,8 +29,8 @@ Alle Specs und Tasks halten die bestehenden Projektregeln ein:
 
 | # | Slug | Ziel | Betroffene Crates | Abhängigkeiten / Vorbedingungen | Status |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| 6 | [006-lm-audit-policy-scanner](006-lm-audit-policy-scanner/spec.md) ([Tasks](006-lm-audit-policy-scanner/tasks.md)) | Zweistufiger lokaler Policy-/Compliance-Scanner (`crates/lm-audit`) | neu `lm-audit`, `lm-core` | [ADR 0005](../docs/adr/0005-lm-audit-policy-scanner.md) (`proposed`) vor Umsetzung freigeben | Geklärt (ADR vorgeschlagen) |
-| 7 | [007-lm-vault-ask](007-lm-vault-ask/spec.md) ([Tasks](007-lm-vault-ask/tasks.md)) | Quellen-geerdete Synthese über Vault-Kapitel mit Zitatprüfung | `lm-core`, `lm-vault` | [ADR 0006](../docs/adr/0006-lm-vault-local-synthesis.md) (`proposed`, erweitert [ADR 0003](../docs/adr/0003-vault-search-via-md-mcp.md)) vor Umsetzung freigeben | Geklärt (ADR vorgeschlagen) |
+| 6 | [006-lm-audit-policy-scanner](006-lm-audit-policy-scanner/spec.md) ([Tasks](006-lm-audit-policy-scanner/tasks.md)) | Zweistufiger lokaler Policy-/Compliance-Scanner (`crates/lm-audit`) | neu `lm-audit`, `lm-core` | [ADR 0005](../docs/adr/0005-lm-audit-policy-scanner.md) (`accepted`) | Freigegeben |
+| 7 | [007-lm-vault-ask](007-lm-vault-ask/spec.md) ([Tasks](007-lm-vault-ask/tasks.md)) | Quellen-geerdete Synthese über Vault-Kapitel mit Zitatprüfung | `lm-core`, `lm-vault` | [ADR 0006](../docs/adr/0006-lm-vault-local-synthesis.md) (`accepted`, erweitert [ADR 0003](../docs/adr/0003-vault-search-via-md-mcp.md)) | Freigegeben |
 | 8 | [008-prompt-eval-regression](008-prompt-eval-regression/spec.md) ([Tasks](008-prompt-eval-regression/tasks.md)) | Strukturierte Prompt-Evaluierung & Golden-Dataset-Regressionstests | `lm-cli` (Tests) | profitiert von `001`–`004` | Geklärt |
 
 ## Empfohlene Umsetzungsreihenfolge

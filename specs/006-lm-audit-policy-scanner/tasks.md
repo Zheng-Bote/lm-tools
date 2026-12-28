@@ -2,7 +2,7 @@
 
 Voraussetzung: [ADR 0005](../../docs/adr/0005-lm-audit-policy-scanner.md) (DE + EN) menschlich akzeptiert; Issue & Branch `feat/lm-audit` angelegt.
 
-- [ ] **T0** Entwurf [ADR 0005](../../docs/adr/0005-lm-audit-policy-scanner.md) (`_de.md`) prüfen und menschlich auf `accepted`/`angenommen` setzen.
+- [x] **T0** Entwurf [ADR 0005](../../docs/adr/0005-lm-audit-policy-scanner.md) (`_de.md`) prüfen und menschlich auf `accepted`/`angenommen` setzen.
 - [ ] **T1** Crate-Grundgerüst anlegen (R7) — `crates/lm-audit/Cargo.toml`, `crates/lm-audit/src/main.rs`: Workspace-Dependencies (`clap`, `lm-cli`, `lm-core`, `regex`, `serde`, `serde_json`, `toml`), `[lints] workspace = true`.
 - [ ] **T2** TOML-Policy-Parser & eingebaute Standard-Policies implementieren (R1, R2) — `crates/lm-audit/src/policy.rs`, `crates/lm-audit/src/policies.toml`: `Severity`, `Rule`, `#[serde(deny_unknown_fields)]`, Duplikat-ID-Check, Regex-Validierung, Limits. Unit-Tests für valide/invalide Policies und Standard-Policies.
 - [ ] **T3** Deterministischen Phase-1-Scanner implementieren (R3, R6) — `crates/lm-audit/src/scan.rs`: Zeilen-Scan, `mitigations`-Ausschluss, Binärdatei- und Größen-Guard, sicheres Verzeichnis-Traversal (Symlinks überspringen, Tiefenlimit). Unit-Tests für Treffer, entschärfte Zeilen, Binärdateien, große Dateien, verschachtelte Ordner.

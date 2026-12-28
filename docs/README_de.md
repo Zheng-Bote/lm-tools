@@ -53,8 +53,8 @@ stehen im [README](../README_de.md). Jede Seite gibt es auf Englisch
 | [ADR 0002](adr/0002-json-contract_de.md) | Einheitlicher JSON-Contract |
 | [ADR 0003](adr/0003-vault-search-via-md-mcp_de.md) | Vault-Suche über md-mcp |
 | [ADR 0004](adr/0004-diagram-gen-standalone-binary_de.md) | diagram-gen als eigenständiges Binary |
-| [ADR 0005](adr/0005-lm-audit-policy-scanner_de.md) | Lokaler Policy-Scanner `lm-audit` (vorgeschlagen) |
-| [ADR 0006](adr/0006-lm-vault-local-synthesis_de.md) | Lokale Synthese in `lm-vault` (vorgeschlagen) |
+| [ADR 0005](adr/0005-lm-audit-policy-scanner_de.md) | Lokaler Policy-Scanner `lm-audit` |
+| [ADR 0006](adr/0006-lm-vault-local-synthesis_de.md) | Lokale Synthese in `lm-vault` |
 | [Änderungen](../CHANGELOG_de.md) | Alle nennenswerten Änderungen je Version |
 
 ## Projektstatus

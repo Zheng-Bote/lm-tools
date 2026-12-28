@@ -2,7 +2,7 @@
 
 > English | [Deutsch](0005-lm-audit-policy-scanner_de.md)
 
-Status: proposed, 2026-12-28
+Status: accepted, 2026-12-28
 
 ## Context
 

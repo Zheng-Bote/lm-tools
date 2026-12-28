@@ -31,7 +31,7 @@ Abgrenzung zu bestehenden CI-Scannern (`trivy`, `cargo-audit`, `cargo-deny`): Di
 
 ## Geklärte Entscheidungen
 
-- **Architekturform:** Eigenes zehntes Workspace-Crate `crates/lm-audit` ([ADR 0005](../../docs/adr/0005-lm-audit-policy-scanner.md), Status `proposed`, vor Code-Start menschlich freigeben).
+- **Architekturform:** Eigenes zehntes Workspace-Crate `crates/lm-audit` ([ADR 0005](../../docs/adr/0005-lm-audit-policy-scanner.md), Status `accepted`).
 - **Verzeichnis-Traversal:** Eigenes zyklen- und tiefenbegrenztes `std::fs::read_dir`-Traversal ohne neue Third-Party-Dependency (Symlinks werden standardmäßig übersprungen).
 - **Exit-Code-Semantik (R5):** Strikt kompatibel zu [ADR 0002](../../docs/adr/0002-json-contract.md): Findings liefern `status: "ok"` und Exit-Code `0`; maschinelle Gate-Entscheidungen nutzen `data.summary` (z. B. via `jq`). Filterung über optionales `--min-severity`.
 
@@ -48,5 +48,5 @@ Abgrenzung zu bestehenden CI-Scannern (`trivy`, `cargo-audit`, `cargo-deny`): Di
 
 - [x] Schichten: `lm-audit` → `lm-cli` → `lm-core`, keine Querabhängigkeit zu anderen Tools
 - [x] Keine neue Third-Party-Dependency (bei `std::fs`-Traversal)
-- [ ] **Vor Implementierung:** [ADR 0005](../../docs/adr/0005-lm-audit-policy-scanner.md) (DE + EN) menschlich auf `accepted`/`angenommen` setzen
+- [x] [ADR 0005](../../docs/adr/0005-lm-audit-policy-scanner.md) (DE + EN) akzeptiert (2026-12-28)
 - [x] Kein `unsafe`, kein `.unwrap()`, rein lesender Zugriff

@@ -2,7 +2,7 @@
 
 > [English](0006-lm-vault-local-synthesis.md) | Deutsch
 
-Status: vorgeschlagen, 2026-12-28
+Status: angenommen, 2026-12-28
 
 Erweitert: [ADR 0003](0003-vault-search-via-md-mcp_de.md)
 
