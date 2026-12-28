@@ -1291,6 +1291,20 @@ dependencies = [
 ]
 
 [[package]]
+name = "lm-audit"
+version = "0.3.0"
+dependencies = [
+ "clap",
+ "lm-cli",
+ "lm-core",
+ "regex",
+ "serde",
+ "serde_json",
+ "tempfile",
+ "toml",
+]
+
+[[package]]
 name = "lm-cli"
 version = "0.3.0"
 dependencies = [

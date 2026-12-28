@@ -1,0 +1,43 @@
+[[rule]]
+id = "SEC-WEAK-HASH"
+severity = "high"
+description = "Weak cryptographic hash function (MD5 or SHA-1) used"
+patterns = ["(?i)\\b(?:md5|sha1|sha-1)\\b"]
+mitigations = ["(?i)\\b(?:sha256|sha384|sha512|blake3|checksum_compat)\\b"]
+reference = "OWASP A02 / PCI-DSS 3.4"
+hint = "Use SHA-256 or stronger for cryptographic hashing."
+
+[[rule]]
+id = "SEC-INSECURE-HTTP"
+severity = "medium"
+description = "Unencrypted HTTP URL detected"
+patterns = ["(?i)http://[^\\s\"']+"]
+mitigations = ["(?i)http://(?:localhost|127\\.0\\.0\\.1|\\[::1\\]|example\\.com|example\\.org)"]
+reference = "OWASP A02 / PCI-DSS 4.1"
+hint = "Use https:// (TLS 1.2+) for network traffic."
+
+[[rule]]
+id = "SEC-SENSITIVE-LOG"
+severity = "high"
+description = "Potential sensitive data (credentials or card/patient identifiers) written to logs"
+patterns = ["(?i)(?:log|logger|println|eprintln|console\\.log|print)\\b.*\\b(?:password|passwd|secret|api_key|card_number|credit_card|ssn|medical_record)\\b"]
+mitigations = ["(?i)\\b(?:redact|mask|masked|sanitize|placeholder|\\*\\*\\*\\*)\\b"]
+reference = "OWASP A09 / PCI-DSS 3.3"
+hint = "Mask or omit sensitive values before logging."
+
+[[rule]]
+id = "SEC-PRIVATE-KEY"
+severity = "critical"
+description = "Private key header detected in source or configuration"
+patterns = ["-----BEGIN\\s+(?:RSA\\s+|EC\\s+|OPENSSH\\s+|DSA\\s+)?PRIVATE\\s+KEY-----"]
+reference = "OWASP A02"
+hint = "Remove embedded private keys and load credentials from a secret store."
+
+[[rule]]
+id = "SEC-DYNAMIC-EXEC"
+severity = "high"
+description = "Dynamic code evaluation (eval/exec) detected"
+patterns = ["(?i)\\b(?:eval|exec)\\s*\\("]
+mitigations = ["(?i)regex|command::new|sqlite|execute_batch"]
+reference = "OWASP A03"
+hint = "Avoid dynamic code execution on untrusted input."

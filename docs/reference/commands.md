@@ -2,7 +2,7 @@
 
 > English | [Deutsch](commands_de.md)
 
-All nine tools are standalone programs. All except [`diagram-gen`](#diagram-gen) share the global
+All ten tools are standalone programs. All except [`diagram-gen`](#diagram-gen) share the global
 options and also have a `help` helper (`--help` / `-h`). They output the version (`--version` / `-V`)
 in plain text, even with `--json`.
 
@@ -237,6 +237,23 @@ exit code 2. Details and the notices when loading chapters are in
 [Search the Vault](../how-to/search-vault.md).
 
 The output formats and exit codes are in the [JSON Contract](json-contract.md).
+
+## lm-audit
+
+`lm-audit` scans files, directories, or stdin read-only against declarative TOML policies
+([ADR 0005](../adr/0005-lm-audit-policy-scanner.md)). `rules` and `scan` need no model;
+`review` runs Phase 1 first and then invokes the local model for semantic checks.
+
+| Command | Arguments and Own Options | Default |
+| :--- | :--- | :--- |
+| `rules` | `--policy <FILE>` (environment `LM_POLICIES`) | built-in policies |
+| `scan` | `[PATHS...]`, `--stdin`, `--policy <FILE>`, `--min-severity <critical\|high\|medium\|low>` | built-in policies, `--min-severity low` |
+| `review` | `[FILE]`, `--policy <FILE>`, `--min-severity <critical\|high\|medium\|low>`, `--to <de\|en>` | built-in policies, `--min-severity low`, `--to de` |
+| `models` | – | – |
+
+Findings are normal successful scan results (`status: "ok"`, exit code `0`); scripts
+evaluate `data.summary`. Directory scans skip symlinks, binary files, files larger than
+2 MiB, and `.git`, `target`, `node_modules`, and `.sbom`.
 
 ## diagram-gen
 

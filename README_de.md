@@ -45,7 +45,7 @@ die Sperre auf. Prüfsummen und SBOMs hängen am [Release](https://github.com/Zh
 ### Aus dem Quellcode
 
 ```sh
-for tool in lm-text lm-log lm-db lm-git lm-models lm-route lm-web lm-vault diagram-gen; do
+for tool in lm-text lm-log lm-db lm-git lm-models lm-route lm-web lm-vault lm-audit diagram-gen; do
   cargo install --locked --root ~/.local --path crates/$tool
 done
 ```
@@ -85,6 +85,7 @@ Modellverzeichnis muss existieren. Ein vollständiger Ablauf steht im
 | `lm-route` | Prompts anhand einer Matrix einem Agenten zuordnen; empfiehlt nur und führt nichts aus |
 | `lm-web` | Webseiten als Markdown laden, zusammenfassen und befragen |
 | `lm-vault` | Indexierten Markdown-Vault über den Server `md-mcp` durchsuchen und die Kapitel der Treffer laden |
+| `lm-audit` | Dateien oder Code lokal gegen TOML-Policies prüfen und optional semantisch bewerten |
 | `diagram-gen` | Gantt- und Swimlane-Diagramme offline als SVG-Dateien erzeugen; ohne Modell, ohne JSON-Contract |
 
 Anleitungen: [How-to Guides](docs/README_de.md#how-to-guides). Außer bei `diagram-gen` stehen die Ausgabe mit
@@ -115,7 +116,8 @@ Anleitungen: [How-to Guides](docs/README_de.md#how-to-guides). Außer bei `diagr
 - [ADR 0001: Inferenz mit llama-cpp-2](docs/adr/0001-inference-llama-cpp-2_de.md),
   [ADR 0002: JSON-Contract](docs/adr/0002-json-contract_de.md),
   [ADR 0003: Vault-Suche über md-mcp](docs/adr/0003-vault-search-via-md-mcp_de.md),
-  [ADR 0004: diagram-gen als eigenständiges Binary](docs/adr/0004-diagram-gen-standalone-binary_de.md)
+  [ADR 0004: diagram-gen als eigenständiges Binary](docs/adr/0004-diagram-gen-standalone-binary_de.md),
+  [ADR 0005: Lokaler Policy-Scanner lm-audit](docs/adr/0005-lm-audit-policy-scanner_de.md)
 - [JSON-Schema](docs/contract/envelope.v1.schema.json),
   [Änderungen](CHANGELOG_de.md)
 

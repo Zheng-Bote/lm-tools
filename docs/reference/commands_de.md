@@ -2,7 +2,7 @@
 
 > [English](commands.md) | Deutsch
 
-Alle neun Werkzeuge sind eigenständige Programme. Alle außer [`diagram-gen`](#diagram-gen)
+Alle zehn Werkzeuge sind eigenständige Programme. Alle außer [`diagram-gen`](#diagram-gen)
 teilen die globalen Optionen und haben zusätzlich eine `help`-Unterhilfe (`--help` / `-h`). Die Version (`--version` / `-V`)
 geben sie im Klartext aus, auch mit `--json`.
 
@@ -239,6 +239,24 @@ wird mit Parameterfehler und Exit-Code 2 abgelehnt. Einzelheiten und die Hinweis
 Kapitelladen stehen in [Vault durchsuchen](../how-to/search-vault_de.md).
 
 Die Ausgabeformate und Exit-Codes stehen im [JSON-Contract](json-contract_de.md).
+
+## lm-audit
+
+`lm-audit` prüft Dateien, Verzeichnisse oder stdin rein lesend gegen deklarative
+TOML-Policies ([ADR 0005](../adr/0005-lm-audit-policy-scanner_de.md)). `rules` und `scan`
+brauchen kein Modell; `review` führt zuerst Phase 1 aus und prüft anschließend semantisch
+mit dem lokalen Modell.
+
+| Befehl | Argumente und eigene Optionen | Standard |
+| :--- | :--- | :--- |
+| `rules` | `--policy <FILE>` (Umgebung `LM_POLICIES`) | eingebaute Policies |
+| `scan` | `[PATHS...]`, `--stdin`, `--policy <FILE>`, `--min-severity <critical\|high\|medium\|low>` | eingebaute Policies, `--min-severity low` |
+| `review` | `[FILE]`, `--policy <FILE>`, `--min-severity <critical\|high\|medium\|low>`, `--to <de\|en>` | eingebaute Policies, `--min-severity low`, `--to de` |
+| `models` | – | – |
+
+Gefundene Policy-Verstöße sind reguläre Ergebnisse (`status: "ok"`, Exit-Code `0`);
+Skripte werten `data.summary` aus. Verzeichnis-Scans überspringen Symlinks, Binärdateien,
+Dateien über 2 MiB sowie `.git`, `target`, `node_modules` und `.sbom`.
 
 ## diagram-gen
 
