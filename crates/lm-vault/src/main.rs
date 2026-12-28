@@ -1,11 +1,13 @@
 //! `lm-vault`: Markdown-Vault über den MCP-Server `md-mcp` durchsuchen und Kapitel laden.
 
+mod ask;
 mod chapter;
 mod mcp;
 mod vault;
 
+use ask::CitedQuote;
 use clap::{Args, Parser, Subcommand};
-use lm_cli::{ErrorCode, Failure, Options, Output, Report, Tool};
+use lm_cli::{ErrorCode, Failure, LanguageArg, Options, Output, Report, Tool, load_engine};
 use mcp::Client;
 use serde_json::json;
 use std::ffi::OsString;
@@ -76,6 +78,34 @@ enum Command {
         #[command(flatten)]
         load: Load,
     },
+    /// Answer a question from matching vault chapters with verified citations
+    Ask {
+        /// Question about the vault
+        question: String,
+        /// Use full-text search (FTS5) instead of hybrid retrieve, without Ollama
+        #[arg(long, conflicts_with_all = ["scope_path", "scope_tag", "mode"])]
+        fts: bool,
+        /// Search only in this folder or pattern, repeatable
+        #[arg(long, value_name = "PATH")]
+        scope_path: Vec<String>,
+        /// Only documents with this tag, repeatable
+        #[arg(long, value_name = "TAG")]
+        scope_tag: Vec<String>,
+        /// Answer mode from the prompt collection of md-indexer
+        #[arg(long, value_name = "ID")]
+        mode: Option<String>,
+        /// Maximum number of hits
+        #[arg(long, default_value_t = 20, value_parser = clap::value_parser!(u8).range(1..=100))]
+        limit: u8,
+        /// Load longer chapters without their subsections
+        #[arg(long, value_name = "CHARS", default_value_t = 100_000)]
+        max_chars: usize,
+        /// Language of the answer
+        #[arg(long, default_value_t = LanguageArg::De)]
+        to: LanguageArg,
+    },
+    /// Show hardware, models found, and the selection
+    Models,
 }
 
 #[derive(Args)]
@@ -115,13 +145,71 @@ impl lm_cli::Cli for Cli {
         match self.command {
             Command::Search { .. } => "search",
             Command::Retrieve { .. } => "retrieve",
+            Command::Ask { .. } => "ask",
+            Command::Models => "models",
         }
     }
 
     fn run(&self, report: &mut Report) -> Result<Output, Failure> {
+        match &self.command {
+            Command::Models => return lm_cli::models(&self.options),
+            Command::Ask {
+                question,
+                fts,
+                scope_path,
+                scope_tag,
+                mode,
+                limit,
+                max_chars,
+                to,
+            } => {
+                if question.trim().is_empty() {
+                    return Err(Failure::new(ErrorCode::Usage, "the question is empty"));
+                }
+                let mut client = self.server.connect(self.options.verbose)?;
+                let limit = usize::from(*limit);
+                let mut hits = if *fts {
+                    vault::search(&mut client, question, limit)?
+                } else {
+                    vault::retrieve(
+                        &mut client,
+                        question,
+                        scope_path,
+                        scope_tag,
+                        mode.as_deref(),
+                    )?
+                };
+                hits.truncate(limit);
+                if hits.is_empty() {
+                    return Ok(ask_output(question, None, &[], &hits));
+                }
+                let chapters = vault::load(&mut client, &hits, *max_chars, &mut report.warnings)?;
+                if chapters.is_empty() {
+                    return Ok(ask_output(question, None, &[], &hits));
+                }
+                let engine = load_engine(&self.options, report)?;
+                let answer = ask::run(&engine, &chapters, question, (*to).into())?;
+                if answer.discarded {
+                    report
+                        .warnings
+                        .push("answers without a supporting quote were discarded".to_owned());
+                }
+                return Ok(ask_output(
+                    question,
+                    answer.text.as_deref(),
+                    &answer.quotes,
+                    &hits,
+                ));
+            }
+            Command::Search { .. } | Command::Retrieve { .. } => {}
+        }
+
         let (query, load) = match &self.command {
             Command::Search { query, load } => (query, load),
             Command::Retrieve { question, load, .. } => (question, load),
+            Command::Ask { .. } | Command::Models => {
+                return Err(Failure::new(ErrorCode::Internal, "unexpected command"));
+            }
         };
         if query.trim().is_empty() {
             return Err(Failure::new(ErrorCode::Usage, "the search query is empty"));
@@ -141,6 +229,9 @@ impl lm_cli::Cli for Cli {
                 mode,
                 ..
             } => vault::retrieve(&mut client, query, scope_path, scope_tag, mode.as_deref())?,
+            Command::Ask { .. } | Command::Models => {
+                return Err(Failure::new(ErrorCode::Internal, "unexpected command"));
+            }
         };
         hits.truncate(limit);
 
@@ -249,6 +340,41 @@ fn markdown(query: &str, hits: &[Hit], chapters: &[Loaded]) -> String {
 
 fn one_line(text: &str) -> String {
     text.split_whitespace().collect::<Vec<_>>().join(" ")
+}
+
+fn ask_output(
+    question: &str,
+    answer: Option<&str>,
+    quotes: &[CitedQuote],
+    sources: &[Hit],
+) -> Output {
+    let text = match answer {
+        Some(answer) => {
+            let mut out = format!("{answer}\n\nSources:");
+            for cited in quotes {
+                let heading = cited
+                    .heading
+                    .as_deref()
+                    .map(|h| format!(" ({})", one_line(h)))
+                    .unwrap_or_default();
+                let _ = writeln!(out, "\n- Hit {}: `{}`{heading}", cited.result, cited.path);
+                let quote = cited.quote.replace('\n', "\n  > ");
+                let _ = write!(out, "  > {quote}");
+            }
+            out
+        }
+        None => "The vault says nothing about this.".to_owned(),
+    };
+    Output {
+        text,
+        data: json!({
+            "question": question,
+            "found": answer.is_some(),
+            "answer": answer,
+            "quotes": quotes,
+            "sources": sources,
+        }),
+    }
 }
 
 fn parent(path: &Path) -> &Path {

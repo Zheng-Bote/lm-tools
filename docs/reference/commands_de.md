@@ -25,8 +25,7 @@ der Hinweis „Reading from stdin, end with Ctrl-D“ („Lese von stdin, Ende m
 auf stderr. `--lang <LANGUAGE>` (`de`, `en`) legt die Sprache der Eingabe fest, die sonst
 erkannt wird. Es gibt sie nur bei `lm-text` und `lm-web` (außer `models`), `lm-git issue` und
 `lm-route route`, jeweils hinter dem Unterbefehl; andere Befehle lehnen sie mit Parameterfehler und Exit-Code 2 ab.
-Die Sprache von Berichten, Entwürfen und Übersetzungen steuert `--to`. Der Befehl
-`models` ist bei allen Werkzeugen außer `lm-models` und `lm-vault` vorhanden und zeigt
+Die Sprache von Berichten, Entwürfen und Übersetzungen steuert `--to`. Der Befehl `models` ist bei allen Werkzeugen außer `lm-models` vorhanden und zeigt
 Hardware, gefundene Modelle und Auswahl; er braucht kein Modell. Befehle, die fremden Text
 an ein Modell übergeben (`lm-text`-Aufgaben, `lm-web summarize` und `ask`, `lm-log report`,
 `lm-route route` sowie `lm-git issue`), prüfen die Eingabe auf typische
@@ -201,14 +200,18 @@ stehen in [Webseiten auswerten](../how-to/analyze-web-pages_de.md) und
 ## lm-vault
 
 `lm-vault` durchsucht einen von `md-indexer` indexierten Markdown-Vault über den
-externen Server `md-mcp`. Er braucht kein GGUF-Modell; `search` ist die schnelle
-Volltextsuche, `retrieve` die hybride Suche, die für die Vektoren Ollama braucht. Der
-Server öffnet den Index nur lesend.
+externen Server `md-mcp`. `search` (schnelle Volltextsuche) und `retrieve` (hybride Suche,
+braucht Ollama für die Vektoren) benötigen kein GGUF-Modell; `ask` lädt die Trefferkapitel
+und beantwortet eine Frage lokal mit geprüften Wortlaut-Zitaten
+([ADR 0006](../adr/0006-lm-vault-local-synthesis_de.md)). Der Server öffnet den Index nur
+lesend.
 
 | Befehl | Argumente und eigene Optionen | Standard |
 | :--- | :--- | :--- |
 | `search` | `<QUERY>`, die folgenden Lade-Optionen | – |
 | `retrieve` | `<QUESTION>`, `--scope-path <PATH>` (mehrfach), `--scope-tag <TAG>` (mehrfach), `--mode <ID>`, die folgenden Lade-Optionen | – |
+| `ask` | `<QUESTION>`, `--fts` (schließt `--scope-path`/`--scope-tag`/`--mode` aus), `--scope-path <PATH>`, `--scope-tag <TAG>`, `--mode <ID>`, `--limit <LIMIT>`, `--max-chars <CHARS>`, `--to <de\|en>` | `--limit 20`, `--max-chars 100000`, `--to de` |
+| `models` | – | – |
 
 Die beiden Befehle teilen diese Lade-Optionen:
 

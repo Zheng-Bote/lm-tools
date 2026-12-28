@@ -137,3 +137,40 @@ fn server_failures_are_external() {
     assert!(message(&["search", "haengt", "--timeout", "1"]).contains("--timeout"));
     assert!(message(&["search", "a", "--server", "/gibt/es/nicht"]).contains("does not start"));
 }
+
+#[test]
+fn ask_handles_zero_hits_without_model_and_enforces_fts_conflicts() {
+    // 0 Treffer bei `--fts` endet mit `found: false` ohne Modell-Laden.
+    let output = Command::new(env!("CARGO_BIN_EXE_lm-vault"))
+        .env_remove("LM_VAULT")
+        .env_remove("LM_MODELS_DIR")
+        .args(["--server", SERVER, "ask", "nichts", "--fts", "--json"])
+        .output()
+        .unwrap();
+    assert_eq!(output.status.code(), Some(0));
+    let val: Value = serde_json::from_slice(&output.stdout).unwrap();
+    assert_eq!(val["status"], "ok");
+    assert_eq!(val["command"], "ask");
+    assert_eq!(val["data"]["found"], false);
+    assert!(val["data"]["answer"].is_null());
+    assert!(val["data"]["quotes"].as_array().unwrap().is_empty());
+    assert!(val["meta"]["model"].is_null());
+
+    // `--fts` schließt `--scope-path`, `--scope-tag` und `--mode` aus (Exit 2).
+    assert_eq!(
+        json(&["ask", "fazit", "--fts", "--scope-path", "docs/**"]).1,
+        2
+    );
+    assert_eq!(json(&["ask", " "]).1, 2);
+
+    // Serverfehler bleiben `external` (Exit 6).
+    let (err, code) = json(&["ask", "C++", "--fts"]);
+    assert_eq!((code, err["error"]["code"].as_str()), (6, Some("external")));
+
+    // `models` steht zur Verfügung.
+    let dir = tempfile::tempdir().unwrap();
+    let (models, code) = json(&["models", "--models-dir", dir.path().to_str().unwrap()]);
+    assert_eq!(code, 0);
+    assert_eq!(models["status"], "ok");
+    assert_eq!(models["command"], "models");
+}
