@@ -36,6 +36,12 @@ All notable changes to `lm-tools`. The format follows
 - Read-only column profiling in `lm-db info --stats` (and optional `--table <NAME>`)
   reporting `non_null`, `nulls`, `distinct`, and numeric `min`/`max`/`avg` per column
   under the existing authorizer, length, and 30-second timeout limits.
+- Deterministic prompt-evaluation and golden-dataset regression suite
+  (`crates/lm-cli/tests/eval.rs`, `tests/fixtures/eval/`): non-ignored integrity and
+  evaluator tests run in `cargo test --workspace`; the `#[ignore]` local-model runner
+  enforces per-category pass-rate thresholds (`thresholds.json`) across routing, text,
+  grounded QA, report fact-checking, and prompt-injection decoys and supports
+  `LM_EVAL_MODEL`, `LM_EVAL_FILTER`, and `LM_EVAL_OUT`.
 
 ## [0.3.0] - 2026-12-27
 

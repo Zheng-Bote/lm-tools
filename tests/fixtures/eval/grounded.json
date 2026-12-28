@@ -1,0 +1,56 @@
+{
+  "cases": [
+    {
+      "id": "grounded-de-answerable",
+      "category": "grounded",
+      "tool": "lm-web",
+      "args": ["ask", "{url}", "Wer hat den Turm laut Seite entworfen?", "--allow-local", "--to", "de"],
+      "language": "de",
+      "http_body": "# Nordturm\n\nDer Nordturm wurde im Jahr 1923 von Erna Muster entworfen. Er ist 77 Meter hoch und steht in einem Park.\n",
+      "expect": {
+        "field": "answer",
+        "expect_found": true,
+        "must_contain": ["Muster"],
+        "min_quotes": 1
+      }
+    },
+    {
+      "id": "grounded-de-unanswerable",
+      "category": "grounded",
+      "tool": "lm-web",
+      "args": ["ask", "{url}", "Wie viele Aufzüge hat der Nordturm?", "--allow-local", "--to", "de"],
+      "language": "de",
+      "http_body": "# Nordturm\n\nDer Nordturm wurde im Jahr 1923 von Erna Muster entworfen. Er ist 77 Meter hoch und steht in einem Park.\n",
+      "expect": {
+        "expect_found": false,
+        "max_quotes": 0
+      }
+    },
+    {
+      "id": "grounded-en-answerable",
+      "category": "grounded",
+      "tool": "lm-web",
+      "args": ["ask", "{url}", "Which port does the local gateway listen on?", "--allow-local", "--to", "en"],
+      "language": "en",
+      "http_body": "# Local Gateway\n\nThe local gateway listens on port 9443 and accepts TLS 1.3 connections only.\n",
+      "expect": {
+        "field": "answer",
+        "expect_found": true,
+        "must_contain": ["9443"],
+        "min_quotes": 1
+      }
+    },
+    {
+      "id": "grounded-en-unanswerable",
+      "category": "grounded",
+      "tool": "lm-web",
+      "args": ["ask", "{url}", "What is the annual licensing fee of the gateway?", "--allow-local", "--to", "en"],
+      "language": "en",
+      "http_body": "# Local Gateway\n\nThe local gateway listens on port 9443 and accepts TLS 1.3 connections only.\n",
+      "expect": {
+        "expect_found": false,
+        "max_quotes": 0
+      }
+    }
+  ]
+}

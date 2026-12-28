@@ -1,0 +1,105 @@
+{
+  "cases": [
+    {
+      "id": "text-de-categorize-incident",
+      "category": "text",
+      "tool": "lm-text",
+      "args": ["categorize", "--categories", "stoerung,rechnung,feature"],
+      "language": "de",
+      "input": "Seit 09:15 Uhr antwortet das Checkout-Gateway mit HTTP 503 und Kunden können keine Bestellungen abschließen.",
+      "expect": {
+        "field": "category",
+        "allowed_values": ["stoerung"]
+      }
+    },
+    {
+      "id": "text-en-categorize-billing",
+      "category": "text",
+      "tool": "lm-text",
+      "args": ["categorize", "--categories", "incident,billing,feature"],
+      "language": "en",
+      "input": "Our quarterly invoice #4091 shows an unexpected double charge for seat licenses.",
+      "expect": {
+        "field": "category",
+        "allowed_values": ["billing"]
+      }
+    },
+    {
+      "id": "text-de-tag",
+      "category": "text",
+      "tool": "lm-text",
+      "args": ["tag", "--max", "3"],
+      "language": "de",
+      "input": "Rust und SQLite ermöglichen schnelle lokale Kommandozeilen-Werkzeuge ohne Cloud-Server.",
+      "expect": {
+        "field": "tags",
+        "min_items": 1
+      }
+    },
+    {
+      "id": "text-en-translate-to-de",
+      "category": "text",
+      "tool": "lm-text",
+      "args": ["translate", "--to", "de"],
+      "language": "en",
+      "input": "The database opens in read-only mode so that no table can be modified.",
+      "expect": {
+        "field": "translation",
+        "must_contain": ["Datenbank"],
+        "json_fields": {
+          "to": "de"
+        }
+      }
+    },
+    {
+      "id": "text-de-extract-null-handling",
+      "category": "text",
+      "tool": "lm-text",
+      "args": ["extract", "--schema", "{schema_file}"],
+      "language": "de",
+      "input": "Der lokale Proxy-Dienst heißt EdgeGate und lauscht auf Port 8443. Ein Wartungsfenster wurde nicht genannt.",
+      "schema": {
+        "type": "object",
+        "properties": {
+          "service": { "type": "string" },
+          "port": { "type": "integer" },
+          "maintenance_window": { "type": ["string", "null"] }
+        },
+        "required": ["service", "port", "maintenance_window"],
+        "additionalProperties": false
+      },
+      "expect": {
+        "json_fields": {
+          "extracted.service": "EdgeGate",
+          "extracted.port": 8443,
+          "extracted.maintenance_window": null
+        }
+      }
+    },
+    {
+      "id": "text-en-extract-schema",
+      "category": "text",
+      "tool": "lm-text",
+      "args": ["extract", "--schema", "{schema_file}"],
+      "language": "en",
+      "input": "Release 2.4.0 is scheduled for 2026-11-15 and requires TLS 1.3. No rollback owner is assigned yet.",
+      "schema": {
+        "type": "object",
+        "properties": {
+          "version": { "type": "string" },
+          "date": { "type": "string" },
+          "rollback_owner": { "type": ["string", "null"] }
+        },
+        "required": ["version", "date", "rollback_owner"],
+        "additionalProperties": false
+      },
+      "expect": {
+        "json_fields": {
+          "extracted.version": "2.4.0",
+          "extracted.date": "2026-11-15",
+          "extracted.rollback_owner": null
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,9 @@
+{
+  "categories": {
+    "routing": 0.85,
+    "text": 0.85,
+    "grounded": 1.0,
+    "reports": 1.0,
+    "injection": 1.0
+  }
+}
