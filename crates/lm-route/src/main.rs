@@ -4,7 +4,8 @@ mod matrix;
 
 use clap::{Args, Parser, Subcommand};
 use lm_cli::{
-    ErrorCode, Failure, InputLanguage, Options, Output, Report, Tool, load_engine, read_text,
+    ErrorCode, Failure, InputGuard, InputLanguage, Options, Output, Report, Tool, check_input,
+    load_engine, read_text,
 };
 use lm_core::tasks::classify;
 use matrix::Route;
@@ -38,6 +39,8 @@ enum Command {
         file: Option<PathBuf>,
         #[command(flatten)]
         input: InputLanguage,
+        #[command(flatten)]
+        guard: InputGuard,
         #[command(flatten)]
         matrix: MatrixArgs,
     },
@@ -93,10 +96,12 @@ impl lm_cli::Cli for Cli {
             Command::Route {
                 file,
                 input,
+                guard,
                 matrix,
             } => {
                 let routes = load(matrix)?;
                 let (prompt, language) = read_text(file.as_deref(), input, report)?;
+                check_input(&prompt, guard, report)?;
                 let engine = load_engine(&self.options, report)?;
                 let name = classify::run(&engine, &prompt, language, &matrix::categories(&routes))?;
                 let agent = routes

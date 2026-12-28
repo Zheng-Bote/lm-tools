@@ -5,7 +5,8 @@ mod report;
 
 use clap::{Parser, Subcommand};
 use lm_cli::{
-    ErrorCode, Failure, LanguageArg, Options, Output, Report, Tool, load_engine, read_bytes,
+    ErrorCode, Failure, InputGuard, LanguageArg, Options, Output, Report, Tool, check_input,
+    load_engine, read_bytes,
 };
 use parse::{Level, Stats};
 use serde_json::{Value, json};
@@ -40,6 +41,8 @@ enum Command {
         /// Maximum number of groups shown
         #[arg(long, default_value_t = 10)]
         top: usize,
+        #[command(flatten)]
+        guard: InputGuard,
         /// Language of the report
         #[arg(long, default_value_t = LanguageArg::De)]
         to: LanguageArg,
@@ -74,14 +77,19 @@ impl lm_cli::Cli for Cli {
         match &self.command {
             Command::Models => lm_cli::models(&self.options),
             Command::Stats { file, top } => {
-                let stats = analyze(file.as_deref(), report)?;
+                let stats = analyze(file.as_deref(), None, report)?;
                 Ok(Output {
                     text: render(&stats, *top),
                     data: data(stats, *top),
                 })
             }
-            Command::Report { file, top, to } => {
-                let stats = analyze(file.as_deref(), report)?;
+            Command::Report {
+                file,
+                top,
+                guard,
+                to,
+            } => {
+                let stats = analyze(file.as_deref(), Some(guard), report)?;
                 let engine = load_engine(&self.options, report)?;
                 let result = report::run(&engine, &stats.groups, (*to).into())?;
                 if result.groups_used < result.groups_relevant {
@@ -103,7 +111,11 @@ impl lm_cli::Cli for Cli {
     }
 }
 
-fn analyze(file: Option<&Path>, report: &mut Report) -> Result<Stats, Failure> {
+fn analyze(
+    file: Option<&Path>,
+    guard: Option<&InputGuard>,
+    report: &mut Report,
+) -> Result<Stats, Failure> {
     let bytes = read_bytes(file)?;
     // Logs enthalten öfter kaputte Zeichen; deswegen nicht abbrechen.
     let text = String::from_utf8_lossy(&bytes);
@@ -111,6 +123,9 @@ fn analyze(file: Option<&Path>, report: &mut Report) -> Result<Stats, Failure> {
         report
             .warnings
             .push("invalid UTF-8 characters were replaced".to_owned());
+    }
+    if let Some(guard) = guard {
+        check_input(&text, guard, report)?;
     }
     let stats = parse::analyze(&text);
     if stats.entries == 0 {

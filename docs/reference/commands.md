@@ -27,6 +27,10 @@ sets the language of the input, which is otherwise detected. It exists only for 
 other commands reject it with a usage error and exit code 2. The language of reports, drafts, and translations is
 controlled by `--to`. The `models` command is available in all tools except `lm-models` and
 `lm-vault` and shows hardware, found models, and selection; it does not need a model.
+Commands that pass untrusted external text to a model (`lm-text` tasks, `lm-web summarize`
+and `ask`, `lm-log report`, `lm-route route`, and `lm-git issue`) scan the input for
+common prompt-injection patterns and emit a warning on matches; passing `--strict-input`
+rejects matching inputs before loading a model (exit code 3).
 
 ## lm-text
 

@@ -24,7 +24,16 @@ Control characters in the user text remain ordinary text because the prompt toke
 separately. This prevents text fragments from breaking the chat template.
 
 This is **not a secure protection** against prompt injection. A text can still
-move the model to produce incorrect output. Therefore:
+move the model to produce incorrect output.
+
+As an additional defense-in-depth signal, commands that pass untrusted external text to a
+model (`lm-text`, `lm-web summarize`/`ask`, `lm-log report`, `lm-route route`, and
+`lm-git issue`) scan the input deterministically before inference for common English and
+German injection patterns (instruction overrides, role hijacking, delimiter/chat-template
+escapes, and explicit shell/tool hijacks). By default, the input is left unchanged and a
+notice is added to `warnings`; with `--strict-input`, matching inputs are rejected before
+loading a model (`input`, exit code 3). This regex heuristic is **not a guarantee**
+against obfuscated or novel prompt injections. Therefore:
 
 - Do not process output about third-party texts without verification.
 - With `lm-web ask`, every answer must cite passages that appear verbatim on the page.

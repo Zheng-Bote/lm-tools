@@ -8,8 +8,8 @@ mod repo;
 use clap::{Args, Parser, Subcommand};
 use draft::{Draft, Kind};
 use lm_cli::{
-    ErrorCode, Failure, InputLanguage, LanguageArg, Options, Output, Report, Tool, load_engine,
-    read_text,
+    ErrorCode, Failure, InputGuard, InputLanguage, LanguageArg, Options, Output, Report, Tool,
+    check_input, load_engine, read_text,
 };
 use lm_core::tasks::summarize;
 use repo::{Range, check_branch_name, current_branch, default_branch, gh, git};
@@ -77,6 +77,8 @@ enum Command {
         file: Option<PathBuf>,
         #[command(flatten)]
         input: InputLanguage,
+        #[command(flatten)]
+        guard: InputGuard,
         #[command(flatten)]
         publish: Publish,
         /// Language of the text
@@ -159,10 +161,12 @@ impl lm_cli::Cli for Cli {
             Command::Issue {
                 file,
                 input,
+                guard,
                 publish,
                 to,
             } => {
                 let (notes, _) = read_text(file.as_deref(), input, report)?;
+                check_input(&notes, guard, report)?;
                 let engine = load_engine(&self.options, report)?;
                 let draft = draft::write(&engine, Kind::Issue, &notes, (*to).into())?;
                 let url = send("issue", publish, &draft, &[])?;
