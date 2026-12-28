@@ -18,6 +18,8 @@
 - [ADR 0002: Unified JSON Contract](docs/adr/0002-json-contract.md): Status: accepted, 2026-12-25
 - [ADR 0003: Vault Search via the MCP Server md-mcp](docs/adr/0003-vault-search-via-md-mcp.md): Status: accepted, 2026-12-26
 - [ADR 0004: diagram-gen as a Standalone Rust Binary](docs/adr/0004-diagram-gen-standalone-binary.md): Status: accepted, 2026-12-27
+- [ADR 0005: Local Policy and Compliance Scanner lm-audit](docs/adr/0005-lm-audit-policy-scanner.md): Status: proposed, 2026-12-28
+- [ADR 0006: Local Grounded Synthesis in lm-vault (ask and models)](docs/adr/0006-lm-vault-local-synthesis.md): Status: proposed, 2026-12-28
 
 ## Architecture
 

@@ -1,0 +1,11 @@
+# Tasks 004: Erklärbares Routing (`--explain`) & Fast-Path in `lm-route`
+
+Voraussetzung: Issue & Branch `feat/lm-route-explain-fastpath` angelegt.
+
+- [ ] **T1** `classify::run_explained` in `lm-core` implementieren (R1, R2) — `crates/lm-core/src/tasks/classify.rs`: `Confidence`-Enum, `Classification`-Struct, JSON-Schema-Grammar mit `category`, `confidence`, `reason`; bestehendes `classify::run` bleibt unverändert. Unit-Tests mit `Fake`-Generator für gültige Ausgabe, unbekannte Kategorie, ungültige Konfidenz, Budget-Berechnung.
+- [ ] **T2** [P] Optionale `patterns` und Fast-Path-Matcher in `lm-route` implementieren (R4, R5, R7) — `crates/lm-route/Cargo.toml` (`regex.workspace = true`), `crates/lm-route/src/matrix.rs`: `patterns`-Feld mit Limits (max. 64/Route, max. 256 Zeichen), Regex-Validierung beim Parsen, `match_fast_path()` (eindeutiger Treffer vs. kein Treffer vs. Mehrdeutigkeit). Unit-Tests für valide/invalide Regexes, Eindeutigkeit, Konflikte und Limits.
+- [ ] **T3** CLI-Flags `--explain` und `--no-fast-path` in `lm-route` verdrahten (R1, R3, R5, R6) — `crates/lm-route/src/main.rs`: Fast-Path vor `load_engine()`, Plain-Text- und `--json`-Ausgabe mit `confidence`, `reason`, `source`; `lm-route matrix` gibt Pattern-Anzahl/Liste aus.
+- [ ] **T4** CLI-Integrationstests ohne Modell erweitern (R3, R4, R5, R6) — `crates/lm-route/tests/cli.rs`: Fast-Path routet ohne `LM_MODELS_DIR` (Exit 0, `meta.model: null`); Konflikt zweier Regeln fällt auf Modell-Pfad zurück (Exit 4 ohne Modell); kaputte Regex in `--matrix` scheitert mit Exit 3 (`input`) bei `route` und `matrix`; `--no-fast-path` umgeht Treffer.
+- [ ] **T5** [P] Modelltest für `--explain` ergänzen (R1, R2) — `crates/lm-route/tests/model.rs` (`#[ignore]`): prüft gültiges JSON mit `route`, `agent`, `confidence`, nicht-leerem `reason`.
+- [ ] **T6** Dokumentation aktualisieren (DE + EN) — `docs/reference/commands.md`, `docs/reference/commands_de.md`, `docs/reference/json-contract.md`, `docs/reference/json-contract_de.md`, How-to zu `lm-route`, `CHANGELOG.md`, `CHANGELOG_de.md`, danach `llms-gen --dir .`.
+- [ ] **T7** Verifikation & Gate — Alle Acceptance Criteria (R1–R7) prüfen, `dev-gate --pr` lokal grün ausführen.

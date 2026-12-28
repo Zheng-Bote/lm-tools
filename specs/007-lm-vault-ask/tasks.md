@@ -1,0 +1,14 @@
+# Tasks 007: Quellen-geerdete Synthese über Vault-Kapitel (`lm-vault ask`)
+
+Voraussetzung: [ADR 0006](../../docs/adr/0006-lm-vault-local-synthesis.md) (DE + EN, Erweiterung von [ADR 0003](../../docs/adr/0003-vault-search-via-md-mcp.md)) menschlich akzeptiert; Issue & Branch `feat/lm-vault-ask` angelegt.
+
+- [ ] **T0** Entwurf [ADR 0006](../../docs/adr/0006-lm-vault-local-synthesis.md) (`_de.md`) prüfen und menschlich auf `accepted`/`angenommen` setzen.
+
+- [ ] **T1** Verbatim-Quote-Synthese aus `lm-web` nach `lm-core` extrahieren (R2, R5) — `crates/lm-core/src/tasks/ask.rs`, Export in `crates/lm-core/src/tasks/mod.rs`, Refactoring von `crates/lm-web/src/ask.rs` auf den gemeinsamen Task. Sicherstellen, dass alle bestehenden `lm-web`-Unit- und CLI-Tests unverändert grün bleiben.
+- [ ] **T2** Multi-Source-Zuordnung für verifizierte Zitate in `lm-core::tasks::ask` ergänzen (R2, R3, R4) — `crates/lm-core/src/tasks/ask.rs`: Unterstützung für benannte Abschnitte (`Source`), sodass jedes verifizierte Zitat eindeutig seiner Quelle zugeordnet werden kann. Unit-Tests mit `Fake`-Generator: gültige Zitate aus mehreren Kapiteln, erfundenes Zitat → verworfen + `discarded: true`, leere Antwort → `found: false`.
+- [ ] **T3** `ask`-Ablauf in `lm-vault` implementieren (R1, R3, R4, R6) — `crates/lm-vault/Cargo.toml`, `crates/lm-vault/src/ask.rs`: Kapitel über `vault::retrieve` (oder `vault::search` bei `--fts`) + `vault::load` holen; bei 0 Kapiteln sofort `found: false` ohne `load_engine()`; sonst lokale Synthese + Warnung bei verworfenen Zitaten.
+- [ ] **T4** CLI-Subcommands `ask` (mit `--fts`, `--to`) und `models` in `lm-vault` verdrahten (R1, R6, R7) — `crates/lm-vault/src/main.rs`: Plain-Text-Ausgabe (Antwort + Quellenliste mit Pfad/Überschrift/Zitat) und `lm-tools/v1`-JSON-Ausgabe; `--fts` schließt `--scope-path`/`--scope-tag`/`--mode` aus.
+- [ ] **T5** [P] CLI-Integrationstests mit Fake-`md-mcp`-Server schreiben (R1, R4, R6, R7) — `crates/lm-vault/tests/cli.rs`: 0 Treffer → Exit 0 mit `found: false` ohne Modell (für `retrieve` und `--fts`); `--fts` + `--scope-path` → Exit 2 (`usage`); Serverfehler/Timeout → Exit 6 (`external`); `search`/`retrieve`/`models` funktionieren weiterhin ohne Modell.
+- [ ] **T6** [P] Modelltest mit Fake-`md-mcp` + echtem GGUF ergänzen (R2, R3) — `crates/lm-vault/tests/model.rs` (`#[ignore]`): beantwortbare Frage mit Zitatbeleg + nicht beantwortbare Frage (`found: false`).
+- [ ] **T7** Dokumentation & ADR aktualisieren (DE + EN) — `docs/adr/0006-lm-vault-local-synthesis*.md` (akzeptiert), `docs/arc42*.md`, `docs/reference/commands*.md`, `docs/reference/json-contract*.md`, `docs/how-to/search-vault*.md`, `docs/explanation/security*.md`, `CHANGELOG*.md`, danach `llms-gen --dir .`.
+- [ ] **T8** Verifikation & Gate — Alle Acceptance Criteria (R1–R7) prüfen, `dev-gate --pr` lokal grün ausführen.
