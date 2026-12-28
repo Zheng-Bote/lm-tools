@@ -7,7 +7,7 @@ use lm_cli::{
     ErrorCode, Failure, InputGuard, InputLanguage, Options, Output, Report, Tool, check_input,
     load_engine, read_text,
 };
-use lm_core::tasks::classify;
+use lm_core::tasks::classify::{self, Confidence};
 use matrix::Route;
 use serde_json::json;
 use std::fmt::Write as _;
@@ -43,6 +43,12 @@ enum Command {
         guard: InputGuard,
         #[command(flatten)]
         matrix: MatrixArgs,
+        /// Include confidence and a brief English explanation
+        #[arg(long)]
+        explain: bool,
+        /// Ignore optional regex fast-path rules and always invoke the model
+        #[arg(long)]
+        no_fast_path: bool,
     },
     /// Show the routing matrix, without a model
     Matrix {
@@ -87,6 +93,9 @@ impl lm_cli::Cli for Cli {
                         "{:<14} {:<10} {}",
                         route.name, route.agent, route.description
                     );
+                    if !route.patterns.is_empty() {
+                        let _ = writeln!(text, "  patterns: {}", route.patterns.join(", "));
+                    }
                 }
                 Ok(Output {
                     text,
@@ -98,23 +107,67 @@ impl lm_cli::Cli for Cli {
                 input,
                 guard,
                 matrix,
+                explain,
+                no_fast_path,
             } => {
                 let routes = load(matrix)?;
                 let (prompt, language) = read_text(file.as_deref(), input, report)?;
                 check_input(&prompt, guard, report)?;
+                if !*no_fast_path && let Some(matched) = matrix::match_fast_path(&routes, &prompt) {
+                    let reason = format!("matched rule pattern {:?}", matched.pattern);
+                    return Ok(route_output(
+                        &matched.route.name,
+                        &matched.route.agent,
+                        "rule",
+                        explain.then_some((Confidence::High, reason)),
+                    ));
+                }
                 let engine = load_engine(&self.options, report)?;
-                let name = classify::run(&engine, &prompt, language, &matrix::categories(&routes))?;
+                let categories = matrix::categories(&routes);
+                let (name, explanation) = if *explain {
+                    let result = classify::run_explained(&engine, &prompt, language, &categories)?;
+                    (result.category, Some((result.confidence, result.reason)))
+                } else {
+                    (
+                        classify::run(&engine, &prompt, language, &categories)?,
+                        None,
+                    )
+                };
                 let agent = routes
                     .iter()
                     .find(|route| route.name == name)
                     .map(|route| route.agent.clone())
                     .ok_or_else(|| Failure::new(ErrorCode::Internal, "route is missing"))?;
-                Ok(Output {
-                    text: format!("{agent} ({name})"),
-                    data: json!({ "route": name, "agent": agent }),
-                })
+                Ok(route_output(&name, &agent, "model", explanation))
             }
         }
+    }
+}
+
+fn route_output(
+    name: &str,
+    agent: &str,
+    source: &'static str,
+    explanation: Option<(Confidence, String)>,
+) -> Output {
+    match explanation {
+        Some((confidence, reason)) => Output {
+            text: format!(
+                "{agent} ({name}, {}, {source})\n{reason}",
+                confidence.as_str()
+            ),
+            data: json!({
+                "route": name,
+                "agent": agent,
+                "source": source,
+                "confidence": confidence,
+                "reason": reason,
+            }),
+        },
+        None => Output {
+            text: format!("{agent} ({name})"),
+            data: json!({ "route": name, "agent": agent, "source": source }),
+        },
     }
 }
 

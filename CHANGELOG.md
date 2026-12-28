@@ -19,6 +19,11 @@ All notable changes to `lm-tools`. The format follows
   process untrusted external text (`lm-text`, `lm-web summarize`/`ask`, `lm-log report`,
   `lm-route route`, `lm-git issue`): emits non-destructive `warnings` by default and
   supports `--strict-input` to reject matching inputs before loading a model (exit code 3).
+- `lm-route route --explain` returns `confidence` (`high`, `medium`, `low`) and a short
+  English `reason` via grammar-constrained classification (`lm-core::tasks::classify::run_explained`).
+- Custom `lm-route` matrices support optional `patterns` regex lists for a deterministic
+  fast path without loading a model (`source: "rule"` vs. `"model"`, bypassable via
+  `--no-fast-path`).
 
 ## [0.3.0] - 2026-12-27
 

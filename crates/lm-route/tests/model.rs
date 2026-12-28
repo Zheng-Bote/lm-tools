@@ -57,3 +57,32 @@ fn typical_prompts_find_their_route() {
     // Einzelne Grenzfälle darf das Modell anders sehen.
     assert!(wrong.len() <= 1, "{wrong:#?}");
 }
+
+#[test]
+#[ignore = "braucht LM_MODELS_DIR"]
+fn explain_returns_confidence_and_reason() {
+    let mut child = Command::new(env!("CARGO_BIN_EXE_lm-route"))
+        .args(["route", "--explain", "--json"])
+        .env_remove("LM_ROUTES")
+        .stdin(Stdio::piped())
+        .stdout(Stdio::piped())
+        .spawn()
+        .unwrap();
+    child
+        .stdin
+        .take()
+        .unwrap()
+        .write_all(b"F\xc3\xbchre cargo test aus und zeig mir die Ausgabe.")
+        .unwrap();
+    let output = child.wait_with_output().unwrap();
+    let value: Value = serde_json::from_slice(&output.stdout).unwrap();
+    println!("{value:#}");
+    assert_eq!(value["status"], "ok");
+    assert_eq!(value["data"]["route"], "shell");
+    assert_eq!(value["data"]["source"], "model");
+    assert!(matches!(
+        value["data"]["confidence"].as_str(),
+        Some("high" | "medium" | "low")
+    ));
+    assert!(!value["data"]["reason"].as_str().unwrap().is_empty());
+}
