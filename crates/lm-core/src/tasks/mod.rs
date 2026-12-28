@@ -1,5 +1,6 @@
 //! Gemeinsame Aufgaben. Sie kennen nur den Trait `Generator` und sind so ohne Modell testbar.
 
+pub mod ask;
 pub mod classify;
 pub mod extract;
 pub mod summarize;

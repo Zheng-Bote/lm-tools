@@ -25,8 +25,7 @@ Without a file argument, commands with an optional `[FILE]` read `stdin` (`lm-te
 sets the language of the input, which is otherwise detected. It exists only for `lm-text` and
 `lm-web` (except `models`), `lm-git issue`, and `lm-route route`, and follows the subcommand;
 other commands reject it with a usage error and exit code 2. The language of reports, drafts, and translations is
-controlled by `--to`. The `models` command is available in all tools except `lm-models` and
-`lm-vault` and shows hardware, found models, and selection; it does not need a model.
+controlled by `--to`. The `models` command is available in all tools except `lm-models` and shows hardware, found models, and selection; it does not need a model.
 Commands that pass untrusted external text to a model (`lm-text` tasks, `lm-web summarize`
 and `ask`, `lm-log report`, `lm-route route`, and `lm-git issue`) scan the input for
 common prompt-injection patterns and emit a warning on matches; passing `--strict-input`
@@ -199,14 +198,17 @@ are in [Analyze Web Pages](../how-to/analyze-web-pages.md) and
 ## lm-vault
 
 `lm-vault` searches a Markdown vault that `md-indexer` has indexed, via the external
-server `md-mcp`. It needs no GGUF model; `search` is the fast full-text search and
-`retrieve` the hybrid search, which needs Ollama for the vectors. The server opens the
-index read-only.
+server `md-mcp`. `search` (fast full-text search) and `retrieve` (hybrid search, needs
+Ollama) need no GGUF model; `ask` retrieves matching chapters and answers a question using
+a local GGUF model with verified verbatim citations ([ADR 0006](../adr/0006-lm-vault-local-synthesis.md)).
+The server opens the index read-only.
 
 | Command | Arguments and Own Options | Default |
 | :--- | :--- | :--- |
 | `search` | `<QUERY>`, the load options below | – |
 | `retrieve` | `<QUESTION>`, `--scope-path <PATH>` (multiple), `--scope-tag <TAG>` (multiple), `--mode <ID>`, the load options below | – |
+| `ask` | `<QUESTION>`, `--fts` (conflicts with `--scope-path`/`--scope-tag`/`--mode`), `--scope-path <PATH>`, `--scope-tag <TAG>`, `--mode <ID>`, `--limit <LIMIT>`, `--max-chars <CHARS>`, `--to <de\|en>` | `--limit 20`, `--max-chars 100000`, `--to de` |
+| `models` | – | – |
 
 The two commands share these load options:
 

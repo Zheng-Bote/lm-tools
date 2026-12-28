@@ -9,12 +9,14 @@ chapters of the hits. The options are under
 
 ## Prerequisites
 
-`lm-vault` needs no GGUF model. It reads the vault only through the external server
-`md-mcp` from
+`lm-vault search` and `lm-vault retrieve` need no GGUF model. `lm-vault ask` loads a
+local GGUF model on demand to synthesize a grounded answer from the loaded chapters
+(`lm-vault models` lists available models). `lm-vault` reads the vault only through
+the external server `md-mcp` from
 [md_indexer-searcher](https://github.com/Zheng-Bote/md_indexer-searcher): the server
 must be in `PATH`, and the vault must be indexed with `md-indexer`. The server opens
-the index read-only. `search` works without Ollama; `retrieve` needs Ollama for the
-vectors.
+the index read-only. `search` and `ask --fts` work without Ollama; `retrieve` and the
+default `ask` need Ollama for the vectors.
 
 Point `lm-vault` at the vault once, via the environment or per call:
 
@@ -83,6 +85,22 @@ Loading follows rules, and each effect is a notice:
 
 Without `--json`, notices appear on stderr as `note: …`; with `--json` they
 are in the `warnings` field.
+
+## Ask the Vault
+
+`ask` loads the chapters of the top hits (default `--limit 5`) and lets a local GGUF
+model answer the question strictly from those chapters, with word-for-word quotes
+mapped back to their source document and heading:
+
+```sh
+lm-vault ask 'How is the proxy configured?'
+lm-vault ask 'proxy timeout' --fts --to en
+lm-vault ask 'Which TLS version is required?' --scope-path docs/ --json
+```
+
+Use `--fts` when Ollama is unavailable (`--fts` cannot be combined with
+`--scope-path`, `--scope-tag`, or `--mode`). If the vault returns no hits or no
+chapters, `ask` answers immediately without loading a GGUF model.
 
 ## Save Rules
 
