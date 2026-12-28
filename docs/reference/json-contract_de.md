@@ -75,6 +75,9 @@ Die Exit-Codes gelten auch ohne `--json`.
 | `lm-route route` | `route`, `agent`, `source` (`rule` oder `model`); mit `--explain` dazu `confidence`, `reason` |
 | `lm-route matrix` | `routes` |
 | `lm-vault search`, `lm-vault retrieve` | `query`, `results`, `chapters` (`null`, wenn keine Kapitel geladen wurden), `output` (`null`, wenn keine Kapitel gespeichert wurden) |
+| `lm-audit rules` | `rules` |
+| `lm-audit scan` | `findings`, `summary` (`files_scanned`, `total`, `by_severity`) |
+| `lm-audit review` | `findings`, `semantic_findings`, `summary` |
 | `models` (alle außer `lm-models` und `lm-vault`) | `hardware`, `memory_budget_bytes`, `models`, `selected`, `hint` |
 
 ## Beispiele

@@ -9,6 +9,9 @@ All notable changes to `lm-tools`. The format follows
 
 ### Added
 
+- `lm-audit`: two-phase local policy and compliance scanner (ADR 0005) with declarative
+  TOML rules (`rules`, `scan` without a model, safe `std::fs` traversal) and optional
+  local GGUF semantic review (`review`).
 - `lm-text extract --schema <FILE>` extracts structured JSON matching a local JSON Schema
   file (≤ 64 KiB, no external `$ref`) via grammar-constrained local inference.
 - Deterministic number verification for `lm-log report` and `lm-db report`: numbers in

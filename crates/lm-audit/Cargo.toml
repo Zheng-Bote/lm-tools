@@ -1,0 +1,24 @@
+[package]
+name = "lm-audit"
+description = "Lokaler Policy- und Compliance-Scanner mit TOML-Regeln und optionalem semantischem Review"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+repository.workspace = true
+
+[dependencies]
+clap.workspace = true
+lm-cli.workspace = true
+lm-core.workspace = true
+regex.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+toml.workspace = true
+
+[dev-dependencies]
+lm-core = { workspace = true, features = ["testing"] }
+tempfile.workspace = true
+
+[lints]
+workspace = true

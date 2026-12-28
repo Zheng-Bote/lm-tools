@@ -50,7 +50,7 @@ Checksums and SBOMs are attached to the [release](https://github.com/Zheng-Bote/
 ### From source
 
 ```sh
-for tool in lm-text lm-log lm-db lm-git lm-models lm-route lm-web lm-vault diagram-gen; do
+for tool in lm-text lm-log lm-db lm-git lm-models lm-route lm-web lm-vault lm-audit diagram-gen; do
   cargo install --locked --root ~/.local --path crates/$tool
 done
 ```
@@ -90,6 +90,7 @@ directory must exist. A complete walkthrough is in the
 | `lm-route` | Map prompts to an agent based on a matrix; recommends only and executes nothing |
 | `lm-web` | Load websites as Markdown, summarize them, and ask them questions |
 | `lm-vault` | Search an indexed Markdown vault via the `md-mcp` server and load the chapters of the hits |
+| `lm-audit` | Scan files or code against local TOML policies and run optional local semantic reviews |
 | `diagram-gen` | Create Gantt and swimlane diagrams offline as SVG files; no model, no JSON contract |
 
 Guides: [How-to Guides](docs/README.md#how-to-guides). Except for `diagram-gen`, output with
@@ -120,7 +121,8 @@ Guides: [How-to Guides](docs/README.md#how-to-guides). Except for `diagram-gen`,
 - [ADR 0001: Inference with llama-cpp-2](docs/adr/0001-inference-llama-cpp-2.md),
   [ADR 0002: JSON Contract](docs/adr/0002-json-contract.md),
   [ADR 0003: Vault Search via md-mcp](docs/adr/0003-vault-search-via-md-mcp.md),
-  [ADR 0004: diagram-gen as a Standalone Binary](docs/adr/0004-diagram-gen-standalone-binary.md)
+  [ADR 0004: diagram-gen as a Standalone Binary](docs/adr/0004-diagram-gen-standalone-binary.md),
+  [ADR 0005: Local Policy Scanner lm-audit](docs/adr/0005-lm-audit-policy-scanner.md)
 - [JSON Schema](docs/contract/envelope.v1.schema.json),
   [Changes](CHANGELOG.md)
 

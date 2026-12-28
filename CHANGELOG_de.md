@@ -9,6 +9,9 @@ Alle nennenswerten Änderungen an `lm-tools`. Das Format folgt
 
 ### Added
 
+- `lm-audit`: zweistufiger lokaler Policy- und Compliance-Scanner (ADR 0005) mit
+  deklarativen TOML-Regeln (`rules`, `scan` ohne Modell, sicheres `std::fs`-Traversal)
+  und optionalem lokalem semantischem GGUF-Review (`review`).
 - `lm-text extract --schema <FILE>` extrahiert strukturierte JSON-Daten anhand einer
   lokalen JSON-Schema-Datei (≤ 64 KiB, ohne externe `$ref`-Verweise) über
   Grammar-gesteuerte lokale Inferenz.
