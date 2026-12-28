@@ -25,6 +25,11 @@ Alle nennenswerten Änderungen an `lm-tools`. Das Format folgt
 - Eigene `lm-route`-Matrizen unterstützen optionale `patterns`-Regex-Listen für einen
   deterministischen Fast-Path ohne Modell-Laden (`source: "rule"` vs. `"model"`, umgehbar
   mit `--no-fast-path`).
+- Deterministische Zeitfenster-Anomalie-Erkennung in `lm-log stats` und `lm-log report`
+  (`--bucket <SECONDS>`, Modified Z-Score mit Z-Score-Fallback, `data.anomalies`).
+- Lesende Spalten-Statistik in `lm-db info --stats` (und optional `--table <NAME>`) mit
+  `non_null`, `nulls`, `distinct` sowie numerischem `min`/`max`/`avg` je Spalte unter
+  aktivem Authorizer, Größen- und 30-Sekunden-Zeitlimit.
 
 ## [0.3.0] - 2026-12-27
 

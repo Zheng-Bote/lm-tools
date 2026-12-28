@@ -1,8 +1,10 @@
 //! `lm-log`: Logs auswerten und mit einem lokalen Modell zusammenfassen.
 
+mod anomaly;
 mod parse;
 mod report;
 
+use anomaly::DEFAULT_BUCKET_SECS;
 use clap::{Parser, Subcommand};
 use lm_cli::{
     ErrorCode, Failure, InputGuard, LanguageArg, Options, Output, Report, Tool, check_input,
@@ -33,6 +35,14 @@ enum Command {
         /// Maximum number of groups shown
         #[arg(long, default_value_t = 20)]
         top: usize,
+        /// Time bucket size in seconds for spike detection (60 to 86400)
+        #[arg(
+            long,
+            default_value_t = DEFAULT_BUCKET_SECS,
+            value_name = "SECONDS",
+            value_parser = clap::value_parser!(u64).range(60..=86_400)
+        )]
+        bucket: u64,
     },
     /// Analysis with a report on the problems
     Report {
@@ -41,6 +51,14 @@ enum Command {
         /// Maximum number of groups shown
         #[arg(long, default_value_t = 10)]
         top: usize,
+        /// Time bucket size in seconds for spike detection (60 to 86400)
+        #[arg(
+            long,
+            default_value_t = DEFAULT_BUCKET_SECS,
+            value_name = "SECONDS",
+            value_parser = clap::value_parser!(u64).range(60..=86_400)
+        )]
+        bucket: u64,
         #[command(flatten)]
         guard: InputGuard,
         /// Language of the report
@@ -76,8 +94,8 @@ impl lm_cli::Cli for Cli {
     fn run(&self, report: &mut Report) -> Result<Output, Failure> {
         match &self.command {
             Command::Models => lm_cli::models(&self.options),
-            Command::Stats { file, top } => {
-                let stats = analyze(file.as_deref(), None, report)?;
+            Command::Stats { file, top, bucket } => {
+                let stats = analyze(file.as_deref(), *bucket, None, report)?;
                 Ok(Output {
                     text: render(&stats, *top),
                     data: data(stats, *top),
@@ -86,12 +104,13 @@ impl lm_cli::Cli for Cli {
             Command::Report {
                 file,
                 top,
+                bucket,
                 guard,
                 to,
             } => {
-                let stats = analyze(file.as_deref(), Some(guard), report)?;
+                let stats = analyze(file.as_deref(), *bucket, Some(guard), report)?;
                 let engine = load_engine(&self.options, report)?;
-                let result = report::run(&engine, &stats.groups, (*to).into())?;
+                let result = report::run(&engine, &stats.groups, &stats.anomalies, (*to).into())?;
                 if result.groups_used < result.groups_relevant {
                     report.warnings.push(format!(
                         "the report covers only the {} most important of {} message groups",
@@ -113,6 +132,7 @@ impl lm_cli::Cli for Cli {
 
 fn analyze(
     file: Option<&Path>,
+    bucket: u64,
     guard: Option<&InputGuard>,
     report: &mut Report,
 ) -> Result<Stats, Failure> {
@@ -127,7 +147,7 @@ fn analyze(
     if let Some(guard) = guard {
         check_input(&text, guard, report)?;
     }
-    let stats = parse::analyze(&text);
+    let stats = parse::analyze_with_bucket(&text, bucket);
     if stats.entries == 0 {
         return Err(Failure::new(ErrorCode::Input, "no log entries found"));
     }
@@ -169,6 +189,16 @@ fn render(stats: &Stats, top: usize) -> String {
             group.template,
             group.first_line
         );
+    }
+    if !stats.anomalies.is_empty() {
+        let _ = writeln!(text, "\nAnomalies ({}):", stats.anomalies.len());
+        for anomaly in &stats.anomalies {
+            let _ = writeln!(
+                text,
+                "  {}  {:>4}x (baseline {:.2}, score {:.2})",
+                anomaly.bucket, anomaly.count, anomaly.baseline, anomaly.score
+            );
+        }
     }
     text
 }

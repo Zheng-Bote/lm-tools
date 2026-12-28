@@ -53,8 +53,8 @@ model.
 
 | Command | Arguments and Own Options | Default |
 | :--- | :--- | :--- |
-| `stats` | `[FILE]`, `--top <TOP>` | `--top 20` |
-| `report` | `[FILE]`, `--top <TOP>`, `--to <de\|en>` | `--top 10`, `--to de` |
+| `stats` | `[FILE]`, `--top <TOP>`, `--bucket <SECONDS>` (60 to 86400) | `--top 20`, `--bucket 60` |
+| `report` | `[FILE]`, `--top <TOP>`, `--bucket <SECONDS>` (60 to 86400), `--to <de\|en>` | `--top 10`, `--bucket 60`, `--to de` |
 | `models` | – | – |
 
 ## lm-db
@@ -64,7 +64,7 @@ model.
 
 | Command | Arguments and Own Options | Default |
 | :--- | :--- | :--- |
-| `info` | `<DATABASE>` | – |
+| `info` | `<DATABASE>`, `--stats`, `--table <NAME>` (requires `--stats`) | – |
 | `query` | `<DATABASE> <SQL>`, `--limit <LIMIT>` | `--limit 100` |
 | `ask` | `<DATABASE> <QUESTION>`, `--limit <LIMIT>`, `--dry-run` | `--limit 100` |
 | `report` | `<DATABASE> <SQL>`, `--limit <LIMIT>`, `--to <de\|en>` | `--limit 100`, `--to de` |

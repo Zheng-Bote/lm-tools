@@ -57,9 +57,9 @@ The exit codes also apply without `--json`.
 | `lm-text tag` | `tags` |
 | `lm-text categorize` | `category` |
 | `lm-text extract` | `extracted` |
-| `lm-log stats` | `lines`, `entries`, `first_timestamp`, `last_timestamp`, `levels`, `groups`, `groups_total` |
+| `lm-log stats` | `lines`, `entries`, `first_timestamp`, `last_timestamp`, `levels`, `groups`, `groups_total`, `anomalies` |
 | `lm-log report` | like `stats`, plus `report`, `unverified_numbers` |
-| `lm-db info` | `type`, `library_version`, `size_bytes`, `encoding`, `journal_mode`, `user_version`, `tables`, `views`, `indexes` |
+| `lm-db info` | `type`, `library_version`, `size_bytes`, `encoding`, `journal_mode`, `user_version`, `tables` (with `--stats` each column adds `stats`), `views`, `indexes` |
 | `lm-db query` | `sql`, `columns`, `rows`, `truncated` |
 | `lm-db ask` | `sql`, `columns`, `rows`, `truncated`; with `--dry-run` only `sql` |
 | `lm-db report` | like `query`, plus `report`, `unverified_numbers` |

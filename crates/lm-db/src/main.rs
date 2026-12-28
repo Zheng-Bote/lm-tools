@@ -24,7 +24,15 @@ struct Cli {
 #[derive(Subcommand)]
 enum Command {
     /// Show type, size, tables, columns, and indexes, without a model
-    Info { database: PathBuf },
+    Info {
+        database: PathBuf,
+        /// Compute read-only column statistics (non-null, nulls, distinct, min/max/avg)
+        #[arg(long)]
+        stats: bool,
+        /// Limit column statistics to a single table
+        #[arg(long, requires = "stats", value_name = "NAME")]
+        table: Option<String>,
+    },
     /// Run a SELECT query, without a model
     Query {
         database: PathBuf,
@@ -67,7 +75,10 @@ impl From<DbError> for Failure {
     fn from(error: DbError) -> Self {
         let code = match error {
             DbError::Timeout => ErrorCode::Internal,
-            DbError::Sqlite(_) | DbError::Io(_) | DbError::NotReadOnly => ErrorCode::Input,
+            DbError::Sqlite(_)
+            | DbError::Io(_)
+            | DbError::NotReadOnly
+            | DbError::UnknownTable(_) => ErrorCode::Input,
         };
         Self::new(code, format!("database: {error}"))
     }
@@ -96,8 +107,16 @@ impl lm_cli::Cli for Cli {
     fn run(&self, report: &mut Report) -> Result<Output, Failure> {
         match &self.command {
             Command::Models => lm_cli::models(&self.options),
-            Command::Info { database } => {
-                let info = database::info(database)?;
+            Command::Info {
+                database,
+                stats,
+                table,
+            } => {
+                let info = if *stats {
+                    database::info_with_stats(database, table.as_deref())?
+                } else {
+                    database::info(database)?
+                };
                 Ok(Output {
                     text: render_info(&info),
                     data: json!(info),
@@ -239,6 +258,16 @@ fn render_info(info: &Info) -> String {
                 ""
             };
             let _ = writeln!(text, "  {} {}{key}", column.name, column.r#type);
+            if let Some(stats) = &column.stats {
+                let mut line = format!(
+                    "    non_null={}, nulls={}, distinct={}",
+                    stats.non_null, stats.nulls, stats.distinct
+                );
+                if let (Some(min), Some(max), Some(avg)) = (stats.min, stats.max, stats.avg) {
+                    let _ = write!(line, ", min={min}, max={max}, avg={avg:.2}");
+                }
+                let _ = writeln!(text, "{line}");
+            }
         }
     }
     for (label, names) in [("Views", &info.views), ("Indexes", &info.indexes)] {

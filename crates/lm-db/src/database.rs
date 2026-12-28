@@ -23,6 +23,18 @@ pub enum DbError {
     NotReadOnly,
     #[error("the query was stopped after {} seconds", TIME_LIMIT.as_secs())]
     Timeout,
+    #[error("table {0:?} does not exist")]
+    UnknownTable(String),
+}
+
+#[derive(Debug, Serialize)]
+pub struct ColumnStats {
+    pub non_null: i64,
+    pub nulls: i64,
+    pub distinct: i64,
+    pub min: Option<f64>,
+    pub max: Option<f64>,
+    pub avg: Option<f64>,
 }
 
 #[derive(Debug, Serialize)]
@@ -30,6 +42,8 @@ pub struct Column {
     pub name: String,
     pub r#type: String,
     pub primary_key: bool,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub stats: Option<ColumnStats>,
 }
 
 #[derive(Debug, Serialize)]
@@ -100,6 +114,7 @@ pub fn info(path: &Path) -> Result<Info, DbError> {
                         name: row.get(0)?,
                         r#type: row.get(1)?,
                         primary_key: row.get::<_, i64>(2)? > 0,
+                        stats: None,
                     })
                 })?
                 .collect::<Result<_, _>>()?;
@@ -121,6 +136,66 @@ pub fn info(path: &Path) -> Result<Info, DbError> {
         views: names("view")?,
         indexes: names("index")?,
     })
+}
+
+/// Wie [`info`], berechnet aber zusätzlich deterministische Spalten-Statistiken
+/// unter aktivem Read-only-Authorizer, 64-MiB-Limit und gemeinsamem 30-Sekunden-Zeitlimit.
+pub fn info_with_stats(path: &Path, table_filter: Option<&str>) -> Result<Info, DbError> {
+    let mut info = info(path)?;
+    if let Some(wanted) = table_filter {
+        if !info.tables.iter().any(|table| table.name == wanted) {
+            return Err(DbError::UnknownTable(wanted.to_owned()));
+        }
+        info.tables.retain(|table| table.name == wanted);
+    }
+
+    let mut db = open(path)?;
+    db.set_limit(Limit::SQLITE_LIMIT_LENGTH, MAX_VALUE_BYTES)?;
+    db.authorizer(Some(|context: AuthContext<'_>| authorize(&context)))?;
+    let started = Instant::now();
+    db.progress_handler(10_000, Some(move || started.elapsed() > TIME_LIMIT))?;
+
+    for table in &mut info.tables {
+        let quoted_table = quote(&table.name);
+        for column in &mut table.columns {
+            let col = quote(&column.name);
+            let sql = format!(
+                "SELECT \
+                    COUNT({col}), \
+                    COUNT(DISTINCT {col}), \
+                    MIN(CASE WHEN typeof({col}) IN ('integer', 'real') THEN CAST({col} AS REAL) END), \
+                    MAX(CASE WHEN typeof({col}) IN ('integer', 'real') THEN CAST({col} AS REAL) END), \
+                    AVG(CASE WHEN typeof({col}) IN ('integer', 'real') THEN CAST({col} AS REAL) END) \
+                 FROM {quoted_table}"
+            );
+            let (non_null, distinct, min, max, avg): (
+                i64,
+                i64,
+                Option<f64>,
+                Option<f64>,
+                Option<f64>,
+            ) = db
+                .query_row(&sql, [], |row| {
+                    Ok((
+                        row.get(0)?,
+                        row.get(1)?,
+                        row.get(2)?,
+                        row.get(3)?,
+                        row.get(4)?,
+                    ))
+                })
+                .map_err(classify)?;
+            column.stats = Some(ColumnStats {
+                non_null,
+                nulls: table.rows.saturating_sub(non_null),
+                distinct,
+                min,
+                max,
+                avg,
+            });
+        }
+    }
+    Ok(info)
 }
 
 /// Die `CREATE`-Anweisungen, mit denen das Modell die Datenbank kennenlernt.
@@ -287,5 +362,47 @@ pub mod tests {
         let path = dir.path().join("fehlt.db");
         assert!(info(&path).is_err());
         assert!(!path.exists());
+    }
+
+    #[test]
+    fn info_with_stats_profiles_columns_and_supports_table_filter() {
+        let (_dir, path) = sample();
+        let profiled = info_with_stats(&path, None).unwrap();
+        let kunden = &profiled.tables[0];
+        // id: 1, 2, 3
+        let id_stats = kunden.columns[0].stats.as_ref().unwrap();
+        assert_eq!(
+            (id_stats.non_null, id_stats.nulls, id_stats.distinct),
+            (3, 0, 3)
+        );
+        assert_eq!(id_stats.min, Some(1.0));
+        assert_eq!(id_stats.max, Some(3.0));
+        assert_eq!(id_stats.avg, Some(2.0));
+        // ort: 'Berlin', NULL, 'Ulm' -> keine numerischen Werte
+        let ort_stats = kunden.columns[2].stats.as_ref().unwrap();
+        assert_eq!(
+            (ort_stats.non_null, ort_stats.nulls, ort_stats.distinct),
+            (2, 1, 2)
+        );
+        assert_eq!(
+            (ort_stats.min, ort_stats.max, ort_stats.avg),
+            (None, None, None)
+        );
+
+        // Tabelle mit Anführungszeichen im Namen und BLOB-Spalte funktioniert ebenfalls.
+        let weird = info_with_stats(&path, Some("selt\"sam")).unwrap();
+        assert_eq!(weird.tables.len(), 1);
+        let blob_stats = weird.tables[0].columns[0].stats.as_ref().unwrap();
+        assert_eq!(
+            (blob_stats.non_null, blob_stats.nulls, blob_stats.distinct),
+            (1, 0, 1)
+        );
+        assert!(blob_stats.min.is_none());
+
+        // Unbekannte Tabelle liefert UnknownTable.
+        assert!(matches!(
+            info_with_stats(&path, Some("fehlt")),
+            Err(DbError::UnknownTable(_))
+        ));
     }
 }

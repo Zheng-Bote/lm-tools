@@ -1,5 +1,6 @@
 //! Zerlegt Logs in Einträge und fasst gleichartige Meldungen zusammen.
 
+use crate::anomaly::{Anomaly, Collector};
 use regex::{Captures, Regex};
 use serde::Serialize;
 use std::collections::{BTreeMap, HashMap};
@@ -76,6 +77,8 @@ pub struct Stats {
     pub levels: BTreeMap<&'static str, usize>,
     /// Nach Schweregrad, dann nach Häufigkeit.
     pub groups: Vec<Group>,
+    /// Erkannte Fehler-Spikes in Zeitfenstern, nach Score absteigend.
+    pub anomalies: Vec<Anomaly>,
 }
 
 struct Patterns {
@@ -161,11 +164,17 @@ impl Patterns {
     }
 }
 
+#[cfg(test)]
 pub fn analyze(text: &str) -> Stats {
+    analyze_with_bucket(text, crate::anomaly::DEFAULT_BUCKET_SECS)
+}
+
+pub fn analyze_with_bucket(text: &str, bucket_secs: u64) -> Stats {
     let patterns = Patterns::new();
     let mut groups: HashMap<(Level, String), Group> = HashMap::new();
     let mut levels: BTreeMap<&'static str, usize> =
         Level::ALL.iter().map(|level| (level.name(), 0)).collect();
+    let mut collector = Collector::new(bucket_secs);
     let (mut lines, mut entries) = (0, 0);
     let (mut first, mut last) = (None, None);
 
@@ -175,12 +184,13 @@ pub fn analyze(text: &str) -> Stats {
             continue;
         }
         entries += 1;
+        let level = patterns.level(line);
         if let Some(found) = patterns.timestamp.find(line) {
             let found = found.as_str().to_owned();
+            collector.record(&found, level <= Level::Warning);
             first.get_or_insert_with(|| found.clone());
             last = Some(found);
         }
-        let level = patterns.level(line);
         *levels.entry(level.name()).or_default() += 1;
         let template = patterns.template(line);
         groups
@@ -204,6 +214,7 @@ pub fn analyze(text: &str) -> Stats {
         last_timestamp: last,
         levels,
         groups,
+        anomalies: collector.detect(),
     }
 }
 
