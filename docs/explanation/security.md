@@ -36,10 +36,12 @@ loading a model (`input`, exit code 3). This regex heuristic is **not a guarante
 against obfuscated or novel prompt injections. Therefore:
 
 - Do not process output about third-party texts without verification.
-- With `lm-web ask`, every answer must cite passages that appear verbatim on the page.
-  Quotes are checked against the page text; answers without a real quote are
-  discarded. If the model invented a quote, a warning appears. A real quote can also
-  not match the question; the passages are therefore also included in the output.
+- With `lm-web ask` and `lm-vault ask`, every answer must cite passages that appear
+  verbatim in the page or loaded vault chapters (shared `lm-core::tasks::ask`). Quotes
+  are checked against the source text; answers without a real quote are discarded. If the
+  model invented a quote, a warning appears. A real quote can still miss the question; the
+  passages (and in `lm-vault ask`, source path and heading) are therefore included in the
+  output.
 - With `lm-db ask`, the generated SQL is always in the output. The model can
   misunderstand the question. `--dry-run` shows only the SQL without executing it.
 - The report text from `lm-log report` and `lm-db report` is a model response. The prompt
@@ -143,7 +145,11 @@ the root of the repository file list (`/api/models/<repo>/tree/main`).
 input. Branch names are rejected before the call if they begin with `-`
 or fail `git check-ref-format --branch`; bases are resolved with `--end-of-options`.
 On GitHub, `lm-git` writes only with `--create`, `--update`, or `push`.
-`lm-route` only recommends and executes nothing. Platform, test, and CI status are under
+`lm-route` only recommends and executes nothing. `lm-audit` reads local files and TOML
+policies strictly read-only with bounded traversal (skipping symlinks, hidden/build
+directories such as `.git` and `target`, files with NUL bytes, and files over 2 MiB;
+hard limits of depth 32 and 10,000 files; linear-time Rust regexes without
+backreferences). Platform, test, and CI status are under
 [Known Limitations](../../README.md#known-limitations).
 
 The tools use no `unsafe` (workspace lint `unsafe_code = "forbid"`); the

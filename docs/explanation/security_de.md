@@ -36,10 +36,12 @@ Laden eines Modells abgelehnt (`input`, Exit-Code 3). Diese Regex-Heuristik ist 
 Garantie** gegen verschleierte oder neuartige Angriffe. Deshalb gilt:
 
 - Ausgaben zu fremden Texten nicht ungeprüft weiterverarbeiten.
-- Bei `lm-web ask` muss jede Antwort Textstellen zitieren, die wörtlich auf der Seite
-  stehen. Zitate werden gegen den Seitentext geprüft; Antworten ohne echtes Zitat werden
-  verworfen. Hat das Modell ein Zitat erfunden, erscheint eine Warnung. Auch ein echtes Zitat kann zur Frage nicht passen;
-  die Textstellen werden deshalb mit ausgegeben.
+- Bei `lm-web ask` und `lm-vault ask` muss jede Antwort Textstellen zitieren, die
+  wörtlich auf der Seite oder in den geladenen Vault-Kapiteln stehen (gemeinsames
+  `lm-core::tasks::ask`). Zitate werden gegen den Quelltext geprüft; Antworten ohne echtes
+  Zitat werden verworfen. Hat das Modell ein Zitat erfunden, erscheint eine Warnung. Auch
+  ein echtes Zitat kann zur Frage nicht passen; die Textstellen (bei `lm-vault ask` samt
+  Pfad und Überschrift) werden deshalb mit ausgegeben.
 - Bei `lm-db ask` steht das erzeugte SQL immer in der Ausgabe. Es kann die Frage falsch
   verstehen. `--dry-run` zeigt nur das SQL, ohne es auszuführen.
 - Der Berichtstext von `lm-log report` und `lm-db report` ist eine Modellantwort. Der Prompt
@@ -143,7 +145,11 @@ dem Wurzelverzeichnis der Repository-Dateiliste (`/api/models/<repo>/tree/main`)
 Eingabe wartet. Branch-Namen werden vor dem Aufruf abgelehnt, wenn sie mit `-` beginnen
 oder `git check-ref-format --branch` scheitern; Basen werden mit `--end-of-options`
 aufgelöst. Auf GitHub schreibt `lm-git` nur mit `--create`, `--update` oder `push`.
-`lm-route` empfiehlt nur und führt nichts aus. Plattform-, Test- und CI-Status stehen
+`lm-route` empfiehlt nur und führt nichts aus. `lm-audit` liest lokale Dateien und
+TOML-Policies strikt lesend mit begrenztem Traversal (überspringt Symlinks, versteckte
+und Build-Ordner wie `.git` und `target`, Dateien mit NUL-Bytes sowie Dateien über 2 MiB;
+feste Grenzen bei Tiefe 32 und 10.000 Dateien; lineare Rust-Regexes ohne
+Backreferences). Plattform-, Test- und CI-Status stehen
 unter [Bekannte Grenzen](../../README_de.md#bekannte-grenzen).
 
 Die Werkzeuge nutzen kein `unsafe` (Workspace-Lint `unsafe_code = "forbid"`); die

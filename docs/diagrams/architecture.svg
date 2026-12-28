@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1400 820" role="img" aria-labelledby="lm-title lm-desc">
   <title id="lm-title">lm-tools architecture overview</title>
-  <desc id="lm-desc">A user runs eight lm-tools CLI binaries. The tools use the shared lm-cli and lm-core crates, read local GGUF models and local data, download models from Hugging Face, manage GitHub through git and gh, and fetch websites over HTTP or Chromium. lm-vault starts the external md-mcp server over stdio to search a Markdown vault read-only; md-mcp uses Ollama for retrieve.</desc>
+  <desc id="lm-desc">A user runs nine lm-* CLI binaries. The tools use the shared lm-cli and lm-core crates, read local GGUF models and local data (SQLite, logs, files, TOML policies), download models from Hugging Face, manage GitHub through git and gh, and fetch websites over HTTP or Chromium. lm-vault starts the external md-mcp server over stdio to search a Markdown vault read-only and optionally synthesizes answers locally via lm-core; md-mcp uses Ollama for hybrid retrieve and ask.</desc>
   <defs>
     <marker id="arrow" markerWidth="8" markerHeight="8" refX="8" refY="4" orient="auto" markerUnits="userSpaceOnUse" overflow="visible">
       <path d="M0,0 L8,4 L0,8 Z" fill="#4f5d75"/>
@@ -87,7 +87,7 @@
   <text x="288" y="340" font-family="'Geist', system-ui, -apple-system, sans-serif" font-size="12" font-weight="600" fill="#2d3142">lm-tools CLI</text>
   <text x="288" y="370" font-family="'Geist Mono', ui-monospace, Menlo, monospace" font-size="9" fill="#4f5d75">lm-text · lm-log · lm-db · lm-git</text>
   <text x="288" y="386" font-family="'Geist Mono', ui-monospace, Menlo, monospace" font-size="9" fill="#4f5d75">lm-models · lm-route · lm-web</text>
-  <text x="288" y="402" font-family="'Geist Mono', ui-monospace, Menlo, monospace" font-size="9" fill="#4f5d75">lm-vault · no GGUF model</text>
+  <text x="288" y="402" font-family="'Geist Mono', ui-monospace, Menlo, monospace" font-size="9" fill="#4f5d75">lm-vault · lm-audit</text>
   <text x="288" y="438" font-family="'Geist Mono', ui-monospace, Menlo, monospace" font-size="8" fill="#5a6580">JSON envelope: lm-tools/v1</text>
 
   <!-- Shared crates (focal) -->
@@ -96,8 +96,8 @@
   <rect x="600" y="328" width="80" height="12" rx="2" fill="rgba(191,69,32,0.12)"/>
   <text x="606" y="337" font-family="'Geist Mono', ui-monospace, Menlo, monospace" font-size="7" letter-spacing="0.08em" fill="#bf4520">SHARED CRATES</text>
   <text x="608" y="376" font-family="'Geist', system-ui, -apple-system, sans-serif" font-size="12" font-weight="600" fill="#2d3142">lm-cli + lm-core</text>
-  <text x="608" y="398" font-family="'Geist Mono', ui-monospace, Menlo, monospace" font-size="9" fill="#4f5d75">lm-cli: CLI · JSON contract</text>
-  <text x="608" y="414" font-family="'Geist Mono', ui-monospace, Menlo, monospace" font-size="9" fill="#4f5d75">lm-core: select · engine</text>
+  <text x="608" y="398" font-family="'Geist Mono', ui-monospace, Menlo, monospace" font-size="9" fill="#4f5d75">lm-cli: CLI · guard · contract</text>
+  <text x="608" y="414" font-family="'Geist Mono', ui-monospace, Menlo, monospace" font-size="9" fill="#4f5d75">lm-core: engine · tasks · verify</text>
 
   <!-- Local GGUF models (store) -->
   <rect x="592" y="152" width="208" height="88" rx="6" fill="#f5f5f5"/>
@@ -113,7 +113,7 @@
   <rect x="600" y="528" width="40" height="12" rx="2" fill="rgba(45,49,66,0.06)"/>
   <text x="606" y="537" font-family="'Geist Mono', ui-monospace, Menlo, monospace" font-size="7" letter-spacing="0.08em" fill="#5a6580">STORE</text>
   <text x="608" y="568" font-family="'Geist', system-ui, -apple-system, sans-serif" font-size="12" font-weight="600" fill="#2d3142">Local data</text>
-  <text x="608" y="588" font-family="'Geist Mono', ui-monospace, Menlo, monospace" font-size="9" fill="#4f5d75">SQLite (read-only) · logs</text>
+  <text x="608" y="588" font-family="'Geist Mono', ui-monospace, Menlo, monospace" font-size="9" fill="#4f5d75">SQLite · logs · files · policies</text>
 
   <!-- Hugging Face (external) -->
   <rect x="1072" y="140" width="256" height="88" rx="6" fill="#f5f5f5"/>
