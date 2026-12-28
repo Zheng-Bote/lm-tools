@@ -5,6 +5,7 @@ pub mod catalog;
 pub mod chunk;
 pub mod contract;
 pub mod engine;
+pub mod guard;
 pub mod hardware;
 pub mod language;
 pub mod select;

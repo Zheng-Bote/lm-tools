@@ -13,8 +13,8 @@ use address::AddressError;
 use clap::{Args, Parser, Subcommand};
 use extract::Document;
 use lm_cli::{
-    ErrorCode, Failure, InputLanguage, Language, LanguageArg, Options, Output, Report, Tool,
-    load_engine,
+    ErrorCode, Failure, InputGuard, InputLanguage, Language, LanguageArg, Options, Output, Report,
+    Tool, check_input, load_engine,
 };
 use lm_core::tasks::summarize;
 use serde_json::json;
@@ -106,6 +106,8 @@ enum Command {
     Summarize {
         #[command(flatten)]
         source: Source,
+        #[command(flatten)]
+        guard: InputGuard,
         /// Language of the summary
         #[arg(long, default_value_t = LanguageArg::De)]
         to: LanguageArg,
@@ -116,6 +118,8 @@ enum Command {
         source: Source,
         /// Question about the page
         question: String,
+        #[command(flatten)]
+        guard: InputGuard,
         /// Language of the answer
         #[arg(long, default_value_t = LanguageArg::De)]
         to: LanguageArg,
@@ -164,8 +168,9 @@ impl lm_cli::Cli for Cli {
                     }),
                 })
             }
-            Command::Summarize { source, to } => {
+            Command::Summarize { source, guard, to } => {
                 let page = load(source, report)?;
+                check_input(&page.plain, guard, report)?;
                 let engine = load_engine(&self.options, report)?;
                 let summary = summarize::run(&engine, &page.plain, (*to).into())?;
                 Ok(Output {
@@ -176,11 +181,13 @@ impl lm_cli::Cli for Cli {
             Command::Ask {
                 source,
                 question,
+                guard,
                 to,
             } => {
                 let page = load(source, report)?;
-                let engine = load_engine(&self.options, report)?;
                 let text = format!("{}\n\n{}", page.title, page.plain);
+                check_input(&text, guard, report)?;
+                let engine = load_engine(&self.options, report)?;
                 let answer = ask::run(&engine, &text, question, (*to).into())?;
                 if answer.discarded {
                     report

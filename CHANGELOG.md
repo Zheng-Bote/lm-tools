@@ -15,6 +15,10 @@ All notable changes to `lm-tools`. The format follows
   generated reports are checked against the exact data passed to the model (handling DE/EN
   decimal and thousands formats); unverified numbers emit a warning and are listed under
   `data.unverified_numbers`.
+- Heuristic prompt-injection pre-scan (`lm-core::guard`) for model-backed commands that
+  process untrusted external text (`lm-text`, `lm-web summarize`/`ask`, `lm-log report`,
+  `lm-route route`, `lm-git issue`): emits non-destructive `warnings` by default and
+  supports `--strict-input` to reject matching inputs before loading a model (exit code 3).
 
 ## [0.3.0] - 2026-12-27
 

@@ -1304,6 +1304,7 @@ name = "lm-core"
 version = "0.3.0"
 dependencies = [
  "llama-cpp-2",
+ "regex",
  "serde",
  "serde_json",
  "sysinfo",

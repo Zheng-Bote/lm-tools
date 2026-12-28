@@ -4,8 +4,8 @@ mod tasks;
 
 use clap::{Args, Parser, Subcommand};
 use lm_cli::{
-    ErrorCode, Failure, InputLanguage, Language, LanguageArg, Options, Output, Report, Tool,
-    load_engine, read_text,
+    ErrorCode, Failure, InputGuard, InputLanguage, Language, LanguageArg, Options, Output, Report,
+    Tool, check_input, load_engine, read_text,
 };
 use lm_core::tasks::classify::{self, Category};
 use lm_core::tasks::extract::{self, MAX_SCHEMA_BYTES, Schema};
@@ -32,11 +32,15 @@ struct Input {
     file: Option<PathBuf>,
     #[command(flatten)]
     language: InputLanguage,
+    #[command(flatten)]
+    guard: InputGuard,
 }
 
 impl Input {
     fn read(&self, report: &mut Report) -> Result<(String, Language), Failure> {
-        read_text(self.file.as_deref(), &self.language, report)
+        let (text, language) = read_text(self.file.as_deref(), &self.language, report)?;
+        check_input(&text, &self.guard, report)?;
+        Ok((text, language))
     }
 }
 

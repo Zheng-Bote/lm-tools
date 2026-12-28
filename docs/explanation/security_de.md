@@ -24,7 +24,16 @@ Steuerzeichen im Nutzertext bleiben dabei gewöhnlicher Text, weil der Prompt di
 getrennt tokenisiert. Das verhindert, dass Textstücke die Chat-Vorlage aufbrechen.
 
 Das ist **kein sicherer Schutz** gegen Prompt-Injection. Ein Text kann das Modell
-weiterhin zu einer falschen Ausgabe bewegen. Deshalb gilt:
+weiterhin zu einer falschen Ausgabe bewegen.
+
+Als zusätzliches Defense-in-Depth-Signal prüfen Befehle, die fremde Texte an ein Modell
+übergeben (`lm-text`, `lm-web summarize`/`ask`, `lm-log report`, `lm-route route` und
+`lm-git issue`), die Eingabe vor der Inferenz deterministisch auf typische englische und
+deutsche Injection-Muster (Anweisungs-Overrides, Rollenwechsel, Delimiter-/Template-Tags
+und explizite Shell-/Werkzeug-Anweisungen). Im Standardmodus bleibt der Text unverändert
+und ein Hinweis erscheint in `warnings`; mit `--strict-input` wird die Eingabe vor dem
+Laden eines Modells abgelehnt (`input`, Exit-Code 3). Diese Regex-Heuristik ist **keine
+Garantie** gegen verschleierte oder neuartige Angriffe. Deshalb gilt:
 
 - Ausgaben zu fremden Texten nicht ungeprüft weiterverarbeiten.
 - Bei `lm-web ask` muss jede Antwort Textstellen zitieren, die wörtlich auf der Seite

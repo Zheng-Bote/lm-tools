@@ -27,7 +27,11 @@ erkannt wird. Es gibt sie nur bei `lm-text` und `lm-web` (außer `models`), `lm-
 `lm-route route`, jeweils hinter dem Unterbefehl; andere Befehle lehnen sie mit Parameterfehler und Exit-Code 2 ab.
 Die Sprache von Berichten, Entwürfen und Übersetzungen steuert `--to`. Der Befehl
 `models` ist bei allen Werkzeugen außer `lm-models` und `lm-vault` vorhanden und zeigt
-Hardware, gefundene Modelle und Auswahl; er braucht kein Modell.
+Hardware, gefundene Modelle und Auswahl; er braucht kein Modell. Befehle, die fremden Text
+an ein Modell übergeben (`lm-text`-Aufgaben, `lm-web summarize` und `ask`, `lm-log report`,
+`lm-route route` sowie `lm-git issue`), prüfen die Eingabe auf typische
+Prompt-Injection-Muster und geben bei Treffern eine Warnung aus; mit `--strict-input`
+lehnen sie verdächtige Eingaben vor dem Laden eines Modells ab (Exit-Code 3).
 
 ## lm-text
 
