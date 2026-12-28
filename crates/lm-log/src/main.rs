@@ -90,9 +90,13 @@ impl lm_cli::Cli for Cli {
                         result.groups_used, result.groups_relevant
                     ));
                 }
+                if let Some(warning) = lm_core::verify::warning(&result.unverified_numbers) {
+                    report.warnings.push(warning);
+                }
                 let text = format!("{}\n\n{}", result.text, render(&stats, *top));
                 let mut data = data(stats, *top);
                 data["report"] = json!(result.text);
+                data["unverified_numbers"] = json!(result.unverified_numbers);
                 Ok(Output { text, data })
             }
         }

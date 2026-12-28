@@ -34,8 +34,11 @@ weiterhin zu einer falschen Ausgabe bewegen. Deshalb gilt:
 - Bei `lm-db ask` steht das erzeugte SQL immer in der Ausgabe. Es kann die Frage falsch
   verstehen. `--dry-run` zeigt nur das SQL, ohne es auszuführen.
 - Der Berichtstext von `lm-log report` und `lm-db report` ist eine Modellantwort. Der Prompt
-  verlangt, nichts zu erfinden und keine Summen zu berechnen, geprüft wird das nicht.
-  Verlässlich sind nur die Zahlen der angehängten Auswertung und die Zeilen der Abfrage.
+  verlangt, nichts zu erfinden und keine Summen zu berechnen. Anschließend werden alle Zahlen
+  im Berichtstext deterministisch gegen die an das Modell übergebenen Daten geprüft;
+  unbelegte Zahlen erzeugen eine Warnung und erscheinen in `data.unverified_numbers`.
+  Nicht-numerische Aussagen werden nicht geprüft; verlässlich sind weiterhin nur die
+  angehängte Auswertung und die Zeilen der Abfrage.
 
 ## lm-db nur lesend
 

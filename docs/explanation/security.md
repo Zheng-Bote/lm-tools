@@ -34,8 +34,11 @@ move the model to produce incorrect output. Therefore:
 - With `lm-db ask`, the generated SQL is always in the output. The model can
   misunderstand the question. `--dry-run` shows only the SQL without executing it.
 - The report text from `lm-log report` and `lm-db report` is a model response. The prompt
-  requires not inventing anything and not calculating totals, but this is not verified.
-  Only the numbers of the attached evaluation and the rows of the query are reliable.
+  requires not inventing anything and not calculating totals. Afterward, all numbers in the
+  report text are checked deterministically against the input data passed to the model;
+  unverified numbers trigger a warning and appear in `data.unverified_numbers`. Non-numeric
+  claims and wording are not verified; only the attached statistics and query rows are
+  reliable.
 
 ## lm-db Read-Only
 

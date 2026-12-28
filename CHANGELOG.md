@@ -11,6 +11,10 @@ All notable changes to `lm-tools`. The format follows
 
 - `lm-text extract --schema <FILE>` extracts structured JSON matching a local JSON Schema
   file (≤ 64 KiB, no external `$ref`) via grammar-constrained local inference.
+- Deterministic number verification for `lm-log report` and `lm-db report`: numbers in
+  generated reports are checked against the exact data passed to the model (handling DE/EN
+  decimal and thousands formats); unverified numbers emit a warning and are listed under
+  `data.unverified_numbers`.
 
 ## [0.3.0] - 2026-12-27
 

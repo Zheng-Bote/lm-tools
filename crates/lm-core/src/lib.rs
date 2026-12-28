@@ -9,3 +9,4 @@ pub mod hardware;
 pub mod language;
 pub mod select;
 pub mod tasks;
+pub mod verify;

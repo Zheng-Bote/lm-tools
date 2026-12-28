@@ -4,6 +4,7 @@ use crate::parse::{Group, Level};
 use lm_core::engine::{Generator, Request};
 use lm_core::language::Language;
 use lm_core::tasks::{TaskError, input_budget};
+use lm_core::verify;
 
 const MAX_OUTPUT: usize = 1024;
 const MAX_EXAMPLE_CHARS: usize = 400;
@@ -14,6 +15,8 @@ pub struct Report {
     pub groups_used: usize,
     /// So viele hätte es sehen sollen.
     pub groups_relevant: usize,
+    /// Zahlen im Bericht, die in den übergebenen Gruppen nicht vorkommen.
+    pub unverified_numbers: Vec<String>,
 }
 
 /// Warnungen und Schwereres; gibt es davon nichts, alle Gruppen.
@@ -77,10 +80,12 @@ pub fn run(
     if text.is_empty() {
         return Err(TaskError::InvalidOutput("empty report".to_owned()));
     }
+    let unverified_numbers = verify::check_numbers(&text, &[&input], language).unverified;
     Ok(Report {
         text,
         groups_used: used,
         groups_relevant: relevant.len(),
+        unverified_numbers,
     })
 }
 
@@ -102,5 +107,17 @@ mod tests {
         assert_eq!(report.groups_relevant, 26);
         assert!(report.groups_used > 0 && report.groups_used < 26);
         assert!(!fake.seen.borrow()[0].contains("alles gut"));
+        assert!(report.unverified_numbers.is_empty());
+    }
+
+    #[test]
+    fn flags_invented_numbers_in_log_report() {
+        let stats = analyze("ERROR timeout\nERROR timeout\nWARN retry\n");
+        let fake = Fake::new(2048, |_| {
+            "2 Fehler in Zeile 1, insgesamt 3 Probleme und 99 Ausfälle.".to_owned()
+        });
+        let report = run(&fake, &stats.groups, Language::De).unwrap();
+        // `3` steht in Zeile 3 (`WARN retry`), `99` kommt nirgends vor.
+        assert_eq!(report.unverified_numbers, vec!["99"]);
     }
 }
