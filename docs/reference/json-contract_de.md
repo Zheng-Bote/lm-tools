@@ -57,11 +57,11 @@ Die Exit-Codes gelten auch ohne `--json`.
 | `lm-text categorize` | `category` |
 | `lm-text extract` | `extracted` |
 | `lm-log stats` | `lines`, `entries`, `first_timestamp`, `last_timestamp`, `levels`, `groups`, `groups_total` |
-| `lm-log report` | wie `stats`, dazu `report` |
+| `lm-log report` | wie `stats`, dazu `report`, `unverified_numbers` |
 | `lm-db info` | `type`, `library_version`, `size_bytes`, `encoding`, `journal_mode`, `user_version`, `tables`, `views`, `indexes` |
 | `lm-db query` | `sql`, `columns`, `rows`, `truncated` |
 | `lm-db ask` | `sql`, `columns`, `rows`, `truncated`; mit `--dry-run` nur `sql` |
-| `lm-db report` | wie `query`, dazu `report` |
+| `lm-db report` | wie `query`, dazu `report`, `unverified_numbers` |
 | `lm-git diff` | `summary`, `files` |
 | `lm-git commit-message`, `pr`, `issue` | `title`, `body`, `url` |
 | `lm-git branch-create`, `branch-delete` | `branch` |

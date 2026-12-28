@@ -4,6 +4,7 @@ use crate::database::Rows;
 use lm_core::engine::{Generator, Request};
 use lm_core::language::Language;
 use lm_core::tasks::{TaskError, generate_json, input_budget};
+use lm_core::verify;
 use serde::Deserialize;
 use serde_json::json;
 
@@ -61,6 +62,8 @@ pub struct Report {
     pub text: String,
     /// So viele Zeilen hat das Modell gesehen.
     pub rows_used: usize,
+    /// Zahlen im Bericht, die in den übergebenen Zeilen nicht vorkommen.
+    pub unverified_numbers: Vec<String>,
 }
 
 /// Beschreibt ein Abfrageergebnis.
@@ -108,7 +111,12 @@ pub fn report(
     if text.is_empty() {
         return Err(TaskError::InvalidOutput("empty report".to_owned()));
     }
-    Ok(Report { text, rows_used })
+    let unverified_numbers = verify::check_numbers(&text, &[&input], language).unverified;
+    Ok(Report {
+        text,
+        rows_used,
+        unverified_numbers,
+    })
 }
 
 #[cfg(test)]
@@ -149,5 +157,23 @@ mod tests {
         let fake = Fake::new(2048, |_| "Bericht".to_owned());
         let report = report(&fake, "SELECT x", &rows, Language::De).unwrap();
         assert!(report.rows_used > 0 && report.rows_used < 50);
+        assert!(report.unverified_numbers.is_empty());
+    }
+
+    #[test]
+    fn report_flags_invented_numbers_against_rows() {
+        let rows = Rows {
+            columns: vec!["name".to_owned(), "summe".to_owned()],
+            rows: vec![
+                vec![json!("Nord"), json!(1200.5)],
+                vec![json!("Süd"), json!(300)],
+            ],
+            truncated: false,
+        };
+        let fake = Fake::new(2048, |_| {
+            "Nord liegt bei 1.200,50 und Süd bei 300, gesamt 1.500,50.".to_owned()
+        });
+        let result = report(&fake, "SELECT name, summe FROM umsatz", &rows, Language::De).unwrap();
+        assert_eq!(result.unverified_numbers, vec!["1.500,50"]);
     }
 }

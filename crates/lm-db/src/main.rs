@@ -136,8 +136,12 @@ impl lm_cli::Cli for Cli {
                         rows.rows.len()
                     ));
                 }
+                if let Some(warning) = lm_core::verify::warning(&result.unverified_numbers) {
+                    report.warnings.push(warning);
+                }
                 let mut data = data(sql, &rows);
                 data["report"] = json!(result.text);
+                data["unverified_numbers"] = json!(result.unverified_numbers);
                 Ok(Output {
                     text: result.text,
                     data,
