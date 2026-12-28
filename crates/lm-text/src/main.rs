@@ -8,12 +8,15 @@ use lm_cli::{
     load_engine, read_text,
 };
 use lm_core::tasks::classify::{self, Category};
+use lm_core::tasks::extract::{self, MAX_SCHEMA_BYTES, Schema};
 use lm_core::tasks::summarize;
 use serde_json::json;
-use std::path::PathBuf;
+use std::fs::File;
+use std::io::Read as _;
+use std::path::{Path, PathBuf};
 use std::process::ExitCode;
 
-/// Summarize, translate, tag, and categorize texts locally
+/// Summarize, translate, tag, categorize, and extract structured data locally
 #[derive(Parser)]
 #[command(version)]
 struct Cli {
@@ -68,6 +71,21 @@ enum Command {
         #[arg(long, required = true, value_delimiter = ',')]
         categories: Vec<String>,
     },
+    /// Extract structured JSON matching a JSON schema
+    Extract {
+        #[command(flatten)]
+        input: Input,
+        /// File containing the JSON schema
+        #[arg(long, value_name = "FILE")]
+        schema: PathBuf,
+        /// Maximum number of output tokens
+        #[arg(
+            long,
+            default_value_t = 1024,
+            value_parser = clap::value_parser!(u16).range(64..=4096)
+        )]
+        max_tokens: u16,
+    },
     /// Show hardware, models found, and the selection
     Models,
 }
@@ -92,6 +110,7 @@ impl lm_cli::Cli for Cli {
             Command::Translate { .. } => "translate",
             Command::Tag { .. } => "tag",
             Command::Categorize { .. } => "categorize",
+            Command::Extract { .. } => "extract",
             Command::Models => "models",
         }
     }
@@ -146,6 +165,23 @@ impl lm_cli::Cli for Cli {
                     text: category,
                 })
             }
+            Command::Extract {
+                input,
+                schema,
+                max_tokens,
+            } => {
+                let schema = read_schema(schema)?;
+                let (text, language) = input.read(report)?;
+                let engine = load_engine(options, report)?;
+                let extracted =
+                    extract::run(&engine, &text, &schema, language, usize::from(*max_tokens))?;
+                let pretty = serde_json::to_string_pretty(&extracted)
+                    .map_err(|e| Failure::new(ErrorCode::Internal, e))?;
+                Ok(Output {
+                    data: json!({ "extracted": extracted }),
+                    text: pretty,
+                })
+            }
         }
     }
 }
@@ -164,4 +200,20 @@ fn categories_from(raw: &[String]) -> Result<Vec<Category>, Failure> {
         ));
     }
     Ok(categories.into_iter().map(Category::from).collect())
+}
+
+fn read_schema(path: &Path) -> Result<Schema, Failure> {
+    let error =
+        |message: String| Failure::new(ErrorCode::Input, format!("{}: {message}", path.display()));
+    let file = File::open(path).map_err(|e| error(e.to_string()))?;
+    let mut bytes = Vec::new();
+    // Ein Byte über das Limit lesen, damit übergroße Dateien keinen Speicher füllen.
+    file.take(
+        u64::try_from(MAX_SCHEMA_BYTES)
+            .unwrap_or(u64::MAX)
+            .saturating_add(1),
+    )
+    .read_to_end(&mut bytes)
+    .map_err(|e| error(e.to_string()))?;
+    Schema::parse(&bytes).map_err(|e| error(e.to_string()))
 }

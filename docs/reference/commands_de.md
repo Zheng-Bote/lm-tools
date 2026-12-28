@@ -31,8 +31,8 @@ Hardware, gefundene Modelle und Auswahl; er braucht kein Modell.
 
 ## lm-text
 
-`lm-text` fasst Texte zusammen, übersetzt sie, vergibt Schlagwörter und ordnet Kategorien
-zu.
+`lm-text` fasst Texte zusammen, übersetzt sie, vergibt Schlagwörter, ordnet Kategorien
+zu und extrahiert strukturierte Daten nach einem JSON-Schema.
 
 | Befehl | Argumente und eigene Optionen | Standard |
 | :--- | :--- | :--- |
@@ -40,6 +40,7 @@ zu.
 | `translate` | `[FILE]`, `--to <de\|en>` | Zielsprache ohne Angabe: die jeweils andere |
 | `tag` | `[FILE]`, `--max <MAX>` (1 bis 5) | `--max 5` |
 | `categorize` | `[FILE]`, `--categories <CATEGORIES>` (Pflicht, Komma-getrennt, mindestens zwei verschiedene) | – |
+| `extract` | `[FILE]`, `--schema <FILE>` (Pflicht, JSON-Objekt ≤ 64 KiB, kein externes `$ref`), `--max-tokens <N>` (64 bis 4096) | `--max-tokens 1024` |
 | `models` | – | – |
 
 ## lm-log

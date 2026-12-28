@@ -56,6 +56,7 @@ The exit codes also apply without `--json`.
 | `lm-text translate` | `translation`, `from`, `to` |
 | `lm-text tag` | `tags` |
 | `lm-text categorize` | `category` |
+| `lm-text extract` | `extracted` |
 | `lm-log stats` | `lines`, `entries`, `first_timestamp`, `last_timestamp`, `levels`, `groups`, `groups_total` |
 | `lm-log report` | like `stats`, plus `report` |
 | `lm-db info` | `type`, `library_version`, `size_bytes`, `encoding`, `journal_mode`, `user_version`, `tables`, `views`, `indexes` |

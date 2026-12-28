@@ -96,3 +96,29 @@ fn summarize_handles_text_beyond_context() {
     let result = run(&["summarize", "--lang", "de"], &text);
     assert!(!result["data"]["summary"].as_str().unwrap().is_empty());
 }
+
+#[test]
+#[ignore = "braucht LM_MODELS_DIR"]
+fn extract_matches_schema_and_uses_null_for_missing_fields() {
+    let dir = tempfile::tempdir().unwrap();
+    let schema = dir.path().join("rail.json");
+    std::fs::write(
+        &schema,
+        r#"{
+            "type": "object",
+            "properties": {
+                "delay_minutes": { "type": "integer" },
+                "detour": { "type": "string" },
+                "ticket_price_eur": { "type": ["number", "null"] }
+            },
+            "required": ["delay_minutes", "detour", "ticket_price_eur"],
+            "additionalProperties": false
+        }"#,
+    )
+    .unwrap();
+    let result = run(&["extract", "--schema", schema.to_str().unwrap()], DE);
+    let extracted = &result["data"]["extracted"];
+    assert_eq!(extracted["delay_minutes"], 45);
+    assert!(extracted["detour"].as_str().unwrap().contains("Uelzen"));
+    assert!(extracted["ticket_price_eur"].is_null());
+}

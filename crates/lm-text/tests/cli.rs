@@ -113,3 +113,118 @@ fn input_language_belongs_to_commands_that_read_text() {
         3,
     );
 }
+
+#[test]
+fn extract_validates_schema_before_loading_model() {
+    let dir = tempfile::tempdir().unwrap();
+    let models = dir.path().to_str().unwrap();
+    let text = dir.path().join("text.txt");
+    fs::write(&text, "Der Zug fährt heute nach Hamburg.").unwrap();
+    let text = text.to_str().unwrap();
+
+    let invalid = dir.path().join("invalid.json");
+    fs::write(&invalid, "{").unwrap();
+    let array = dir.path().join("array.json");
+    fs::write(&array, "[]").unwrap();
+    let external = dir.path().join("external.json");
+    fs::write(
+        &external,
+        r#"{"type":"object","properties":{"x":{"$ref":"https://example.com/x.json"}}}"#,
+    )
+    .unwrap();
+    let huge = dir.path().join("huge.json");
+    fs::write(&huge, vec![b' '; 64 * 1024 + 1]).unwrap();
+    let valid = dir.path().join("valid.json");
+    fs::write(
+        &valid,
+        r#"{"type":"object","properties":{"city":{"type":"string"}},"required":["city"]}"#,
+    )
+    .unwrap();
+
+    assert_error(&["extract", text, "--json"], "usage", 2);
+    assert_error(
+        &[
+            "extract",
+            text,
+            "--schema",
+            valid.to_str().unwrap(),
+            "--max-tokens",
+            "10",
+            "--json",
+        ],
+        "usage",
+        2,
+    );
+    assert_error(
+        &["extract", text, "--schema", "/gibt/es/nicht.json", "--json"],
+        "input",
+        3,
+    );
+    assert_error(
+        &[
+            "extract",
+            text,
+            "--schema",
+            invalid.to_str().unwrap(),
+            "--json",
+        ],
+        "input",
+        3,
+    );
+    assert_error(
+        &[
+            "extract",
+            text,
+            "--schema",
+            array.to_str().unwrap(),
+            "--json",
+        ],
+        "input",
+        3,
+    );
+    assert_error(
+        &[
+            "extract",
+            text,
+            "--schema",
+            external.to_str().unwrap(),
+            "--json",
+        ],
+        "input",
+        3,
+    );
+    assert_error(
+        &[
+            "extract",
+            text,
+            "--schema",
+            huge.to_str().unwrap(),
+            "--json",
+        ],
+        "input",
+        3,
+    );
+
+    let model = assert_error(
+        &[
+            "extract",
+            text,
+            "--schema",
+            valid.to_str().unwrap(),
+            "--models-dir",
+            models,
+            "--json",
+        ],
+        "model",
+        4,
+    );
+    assert_eq!(model["command"], "extract");
+    assert_eq!(model["meta"]["language"], "de");
+
+    let help = lm_text(&["extract", "--help"]);
+    assert!(help.status.success());
+    let stdout = String::from_utf8_lossy(&help.stdout);
+    assert!(stdout.contains("--schema"));
+    assert!(stdout.contains("--max-tokens"));
+    assert!(stdout.contains("--lang"));
+}

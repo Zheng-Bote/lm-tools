@@ -7,6 +7,12 @@ Alle nennenswerten Änderungen an `lm-tools`. Das Format folgt
 
 ## [Unreleased]
 
+### Added
+
+- `lm-text extract --schema <FILE>` extrahiert strukturierte JSON-Daten anhand einer
+  lokalen JSON-Schema-Datei (≤ 64 KiB, ohne externe `$ref`-Verweise) über
+  Grammar-gesteuerte lokale Inferenz.
+
 ## [0.3.0] - 2026-12-27
 
 ### Added
