@@ -67,3 +67,40 @@ fn strict_input_applies_only_to_report() {
     assert_eq!(val["error"]["code"], "input");
     assert_eq!(report_strict.status.code(), Some(3));
 }
+
+#[test]
+fn stats_detects_time_bucket_anomalies_and_validates_bucket_option() {
+    let dir = tempfile::tempdir().unwrap();
+    let log = dir.path().join("spike.log");
+    let mut content = String::new();
+    for minute in 0..8 {
+        content.push_str(&format!("2026-12-28T10:{minute:02}:05Z INFO ok\n"));
+    }
+    for second in 0..15 {
+        content.push_str(&format!("2026-12-28T10:08:{second:02}Z ERROR timeout\n"));
+    }
+    fs::write(&log, content).unwrap();
+
+    let json_out = Command::new(env!("CARGO_BIN_EXE_lm-log"))
+        .args(["stats", log.to_str().unwrap(), "--bucket", "60", "--json"])
+        .output()
+        .unwrap();
+    assert_eq!(json_out.status.code(), Some(0));
+    let val: Value = serde_json::from_slice(&json_out.stdout).unwrap();
+    let anomalies = val["data"]["anomalies"].as_array().unwrap();
+    assert_eq!(anomalies.len(), 1);
+    assert_eq!(anomalies[0]["bucket"], "2026-12-28T10:08:00");
+    assert_eq!(anomalies[0]["count"], 15);
+
+    let plain_out = Command::new(env!("CARGO_BIN_EXE_lm-log"))
+        .args(["stats", log.to_str().unwrap()])
+        .output()
+        .unwrap();
+    assert!(String::from_utf8_lossy(&plain_out.stdout).contains("Anomalies (1):"));
+
+    let bad_bucket = Command::new(env!("CARGO_BIN_EXE_lm-log"))
+        .args(["stats", log.to_str().unwrap(), "--bucket", "10", "--json"])
+        .output()
+        .unwrap();
+    assert_eq!(bad_bucket.status.code(), Some(2));
+}
