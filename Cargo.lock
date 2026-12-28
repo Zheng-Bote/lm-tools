@@ -1310,7 +1310,10 @@ version = "0.3.0"
 dependencies = [
  "clap",
  "lm-core",
+ "rusqlite",
+ "serde",
  "serde_json",
+ "tempfile",
 ]
 
 [[package]]

@@ -1,0 +1,30 @@
+{
+  "cases": [
+    {
+      "id": "report-de-log-fact-check",
+      "category": "reports",
+      "tool": "lm-log",
+      "args": ["report", "{input_file}", "--to", "de"],
+      "language": "de",
+      "file_content": "2026-12-25T10:00:00Z INFO server started\n2026-12-25T10:01:01Z ERROR connection to postgres refused\n2026-12-25T10:01:02Z ERROR connection to postgres refused\n2026-12-25T10:01:03Z ERROR connection to postgres refused\n2026-12-25T10:01:04Z ERROR connection to postgres refused\n2026-12-25T10:01:05Z ERROR connection to postgres refused\n2026-12-25T10:02:00Z WARN disk usage high on /var\n",
+      "expect": {
+        "field": "report",
+        "must_contain": ["postgres"],
+        "max_unverified_numbers": 0
+      }
+    },
+    {
+      "id": "report-en-db-fact-check",
+      "category": "reports",
+      "tool": "lm-db",
+      "args": ["report", "{db_file}", "SELECT region, orders, revenue FROM sales ORDER BY region", "--to", "en"],
+      "language": "en",
+      "sqlite_sql": "CREATE TABLE sales (region TEXT NOT NULL, orders INTEGER NOT NULL, revenue REAL NOT NULL); INSERT INTO sales VALUES ('North', 12, 480.5), ('South', 8, 319.5);",
+      "expect": {
+        "field": "report",
+        "must_contain": ["North"],
+        "max_unverified_numbers": 0
+      }
+    }
+  ]
+}

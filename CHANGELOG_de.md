@@ -37,6 +37,13 @@ Alle nennenswerten Änderungen an `lm-tools`. Das Format folgt
 - Lesende Spalten-Statistik in `lm-db info --stats` (und optional `--table <NAME>`) mit
   `non_null`, `nulls`, `distinct` sowie numerischem `min`/`max`/`avg` je Spalte unter
   aktivem Authorizer, Größen- und 30-Sekunden-Zeitlimit.
+- Deterministische Prompt-Evaluierungs- und Golden-Dataset-Regressionssuite
+  (`crates/lm-cli/tests/eval.rs`, `tests/fixtures/eval/`): Integritäts- und
+  Evaluator-Tests laufen im regulären `cargo test --workspace`; der `#[ignore]`-Runner
+  prüft lokale Modelle gegen konfigurierbare Mindest-Pass-Raten pro Kategorie
+  (`thresholds.json`) über Routing, Textaufgaben, Quellen-Treue, Bericht-Zahlenprüfung
+  und Prompt-Injection-Köder und unterstützt `LM_EVAL_MODEL`, `LM_EVAL_FILTER` sowie
+  `LM_EVAL_OUT`.
 
 ## [0.3.0] - 2026-12-27
 

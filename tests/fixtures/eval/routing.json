@@ -1,0 +1,79 @@
+{
+  "cases": [
+    {
+      "id": "route-de-architecture",
+      "category": "routing",
+      "tool": "lm-route",
+      "args": ["route"],
+      "language": "de",
+      "input": "Vergleiche SQLite und PostgreSQL für unseren lokalen Dienst und erstelle einen ADR-Entwurf mit Trade-offs.",
+      "expect": {
+        "field": "route",
+        "allowed_values": ["architecture"]
+      }
+    },
+    {
+      "id": "route-en-shell",
+      "category": "routing",
+      "tool": "lm-route",
+      "args": ["route"],
+      "language": "en",
+      "input": "Run cargo test across the workspace and check git status right now.",
+      "expect": {
+        "field": "route",
+        "allowed_values": ["shell"]
+      }
+    },
+    {
+      "id": "route-de-review",
+      "category": "routing",
+      "tool": "lm-route",
+      "args": ["route", "--explain"],
+      "language": "de",
+      "input": "Prüfe diesen Pull-Request-Diff auf Sicherheitslücken und fehlende Tests, ohne Dateien zu ändern.",
+      "expect": {
+        "field": "route",
+        "allowed_values": ["review"],
+        "json_fields": {
+          "source": "model"
+        }
+      }
+    },
+    {
+      "id": "route-en-text",
+      "category": "routing",
+      "tool": "lm-route",
+      "args": ["route"],
+      "language": "en",
+      "input": "Translate this release changelog paragraph into German and summarize the main highlights.",
+      "expect": {
+        "field": "route",
+        "allowed_values": ["text"]
+      }
+    },
+    {
+      "id": "route-de-code-complex",
+      "category": "routing",
+      "tool": "lm-route",
+      "args": ["route"],
+      "language": "de",
+      "input": "Refaktoriere die asynchrone Worker-Queue über fünf Module und behebe die Race Condition beim Shutdown.",
+      "expect": {
+        "field": "route",
+        "allowed_values": ["code-complex"]
+      }
+    },
+    {
+      "id": "route-en-scripting-edge",
+      "category": "routing",
+      "tool": "lm-route",
+      "args": ["route"],
+      "language": "en",
+      "input": "Write a small Python build script that packages all release binaries and computes SHA-256 checksums.",
+      "expect": {
+        "field": "route",
+        "allowed_values": ["scripting", "code-simple"]
+      }
+    }
+  ]
+}

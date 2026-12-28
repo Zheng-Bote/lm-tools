@@ -337,11 +337,17 @@ cargo fmt --check
 cargo clippy --workspace --all-targets -- -D warnings
 cargo test --workspace
 LM_MODELS_DIR=/path/to/gguf cargo test --release --workspace -- --ignored --test-threads=1
+LM_MODELS_DIR=/path/to/gguf cargo test --release -p lm-cli --test eval -- --ignored --nocapture
 ```
 
-Tests with real models and Chromium are marked with `#[ignore]`. The last
+Tests with real models and Chromium are marked with `#[ignore]`. The fourth
 command runs them and needs `LM_MODELS_DIR` and Chrome or Chromium. To run only the
-model tests, add `--test model` before `--`. Measurements or benchmarks are not documented.
+model tests, add `--test model` before `--`. The fifth command runs the deterministic
+prompt-evaluation and golden-dataset regression suite (`crates/lm-cli/tests/eval.rs`
+against `tests/fixtures/eval/`), checking per-category pass-rate thresholds
+(`thresholds.json`) across routing, text tasks, grounded QA, numeric report
+verification, and prompt-injection resistance; optional `LM_EVAL_MODEL` pins a GGUF
+file and `LM_EVAL_OUT=<FILE>` writes a machine-readable JSON report.
 
 ## 11. Risks and Technical Debt
 
