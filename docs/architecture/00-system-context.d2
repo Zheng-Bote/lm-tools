@@ -38,11 +38,11 @@ user: "User\nCLI and scripts" {
   class: external
 }
 
-lmtools: "lm-tools\neight CLI tools (incl. lm-vault)" {
+lmtools: "lm-tools\nnine lm-* CLI tools\n(incl. lm-vault, lm-audit)" {
   class: internal
 }
 
-files: "Local files\nGGUF models · SQLite · logs" {
+files: "Local files\nGGUF models · SQLite · logs · policies" {
   class: store
 }
 
@@ -66,15 +66,15 @@ mdmcp: "md-mcp\nexternal MCP server" {
   class: external
 }
 
-ollama: "Ollama\nlocal LLM server" {
+ollama: "Ollama\nlocal embedding server" {
   class: external
 }
 
 user -> lmtools: "runs"
-lmtools -> files: "reads and writes\n(SQLite read-only)"
+lmtools -> files: "reads and writes\n(SQLite and scans read-only)"
 lmtools -> hf: "downloads GGUF models from"
 lmtools -> github: "manages issues and PRs via"
 lmtools -> web: "fetches pages from"
 lmtools -> mdmcp: "starts and calls over stdio\n(JSON-RPC 2.0 · MCP)"
 mdmcp -> vault: "reads index read-only"
-mdmcp -> ollama: "uses for retrieve"
+mdmcp -> ollama: "uses for retrieve and ask"

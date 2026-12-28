@@ -2,9 +2,9 @@
 
 > English | [Deutsch](README_de.md)
 
-`lm-tools` are nine command-line tools in Rust; seven of them work with local GGUF
-models, `lm-vault` searches an indexed Markdown vault, and `diagram-gen` draws Gantt and
-swimlane diagrams. The overview,
+`lm-tools` are ten command-line tools in Rust; nine `lm-*` tools work with local GGUF
+models (plus model-free commands such as `lm-audit scan` and `lm-vault search`/`retrieve`),
+and `diagram-gen` stands alone to draw Gantt and swimlane diagrams. The overview,
 prerequisites, installation, and known limitations are in the
 [README](../README.md). Every page is available in English
 (`<name>.md`) and German (`<name>_de.md`); all diagrams are labeled in English.
@@ -20,10 +20,10 @@ prerequisites, installation, and known limitations are in the
 | Page | Content |
 | :--- | :--- |
 | [Manage Models](how-to/manage-models.md) | Catalog, downloads, custom directory, `--model` |
-| [Process Text](how-to/process-text.md) | Summarize, translate, tag, categorize, route |
-| [Analyze Logs and Databases](how-to/analyze-logs-and-databases.md) | `lm-log` and `lm-db` |
+| [Process Text](how-to/process-text.md) | Summarize, translate, tag, categorize, extract JSON, route |
+| [Analyze Logs and Databases](how-to/analyze-logs-and-databases.md) | `lm-log` (stats, anomalies, report) and `lm-db` (info/stats, query, ask, report) |
 | [Analyze Web Pages](how-to/analyze-web-pages.md) | `lm-web` with HTTP and Chromium |
-| [Search the Vault](how-to/search-vault.md) | `lm-vault` with `md-mcp`: full text, hybrid, chapters |
+| [Search the Vault](how-to/search-vault.md) | `lm-vault` with `md-mcp`: full text, hybrid, chapters, local `ask` |
 | [Git and GitHub](how-to/git-and-github.md) | `lm-git` for diffs, commits, issues, PRs, and branches |
 | [Use in Scripts](how-to/use-in-scripts.md) | JSON, exit codes, and `jq` |
 

@@ -8,13 +8,14 @@ auswertest. Die Optionen stehen unter [Befehle](../reference/commands_de.md#lm-l
 
 ## Logs zählen und gruppieren
 
-`lm-log stats` braucht kein Modell. Es zählt Zeilen und Einträge, erkennt Schweregrade und
+`lm-log stats` braucht kein Modell. Es zählt Zeilen und Einträge, erkennt Schweregrade,
 fasst gleichartige Meldungen zusammen (Zeitstempel, Zahlen, IDs, IPs und Hex-Werte werden
-als Platzhalter behandelt):
+als Platzhalter behandelt) und erkennt Fehler-/Warnspitzen pro Zeitfenster (`--bucket`,
+Standard 60 Sekunden):
 
 ```sh
 lm-log stats app.log
-lm-log stats app.log --top 5
+lm-log stats app.log --top 5 --bucket 300
 cat app.log | lm-log stats
 ```
 
@@ -33,8 +34,10 @@ lm-log report app.log --to en
 lm-log report app.log --top 5
 ```
 
-Der Text enthält den Bericht und darunter die Auswertung. Verlässlich sind die
-Zahlen der Auswertung; der Bericht darüber ist eine Modellantwort und wird nicht geprüft.
+Der Text enthält den Bericht und darunter die Auswertung. Alle Zahlen im Berichtstext
+werden deterministisch gegen die an das Modell übergebenen Daten geprüft; unbelegte
+Zahlen lösen eine Warnung aus und erscheinen in `data.unverified_numbers`. Nicht-numerische
+Aussagen bleiben ungeprüft; verlässlich ist nur die Auswertung darunter.
 
 ## Datenbank ansehen und abfragen
 
@@ -43,12 +46,16 @@ nur `SELECT` zu; Einzelheiten stehen unter [lm-db nur lesend](../explanation/sec
 
 ```sh
 lm-db info shop.db
+lm-db info shop.db --stats --table kunden
 lm-db query shop.db "SELECT * FROM kunden"
 lm-db query shop.db "SELECT * FROM kunden" --limit 20
 ```
 
 `info` zeigt Typ, Bibliotheksversion, Größe, Kodierung, Journal-Modus, `user_version`,
-Tabellen mit Zeilen und Spalten sowie Views und Indizes. `query` liefert Spalten und
+Tabellen mit Zeilen und Spalten sowie Views und Indizes. Mit `--stats` (optional auf
+eine Tabelle über `--table <NAME>` begrenzt) ergänzt `info` ohne Modell eine lesende
+Spalten-Statistik (`non_null`, `nulls`, `distinct` sowie numerisches `min`/`max`/`avg`).
+`query` liefert Spalten und
 Zeilen; gibt es mehr Zeilen als `--limit` (Standard 100), steht ein Hinweis in den
 Warnungen. BLOBs erscheinen als Platzhalter `<BLOB, N Bytes>`.
 

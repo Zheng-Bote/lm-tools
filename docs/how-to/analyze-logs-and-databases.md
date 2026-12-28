@@ -8,13 +8,14 @@ The options are under [Commands](../reference/commands.md#lm-log) and
 
 ## Count and Group Logs
 
-`lm-log stats` does not need a model. It counts lines and entries, detects severity levels, and
+`lm-log stats` does not need a model. It counts lines and entries, detects severity levels,
 groups similar messages (timestamps, numbers, IDs, IPs, and hex values are treated
-as placeholders):
+as placeholders), and detects error/warning spikes per time bucket (`--bucket`, default
+60 seconds):
 
 ```sh
 lm-log stats app.log
-lm-log stats app.log --top 5
+lm-log stats app.log --top 5 --bucket 300
 cat app.log | lm-log stats
 ```
 
@@ -33,8 +34,10 @@ lm-log report app.log --to en
 lm-log report app.log --top 5
 ```
 
-The text contains the report and below it the evaluation. The
-numbers in the evaluation are reliable; the report above them is a model response and is not verified.
+The text contains the report and below it the evaluation. The numbers in the report text
+are checked deterministically against the data passed to the model; any unverified numbers
+emit a warning and are listed in `data.unverified_numbers`. Non-numeric claims remain
+unverified; only the evaluation below is reliable.
 
 ## Inspect and Query a Database
 
@@ -43,12 +46,15 @@ only `SELECT`; details are under [lm-db Read-Only](../explanation/security.md#lm
 
 ```sh
 lm-db info shop.db
+lm-db info shop.db --stats --table kunden
 lm-db query shop.db "SELECT * FROM kunden"
 lm-db query shop.db "SELECT * FROM kunden" --limit 20
 ```
 
 `info` shows type, library version, size, encoding, journal mode, `user_version`,
-tables with rows and columns, and views and indexes. `query` returns columns and
+tables with rows and columns, and views and indexes. Passing `--stats` (optionally scoped
+with `--table <NAME>`) adds read-only per-column profiling (`non_null`, `nulls`,
+`distinct`, and numeric `min`/`max`/`avg`) without loading a model. `query` returns columns and
 rows; if there are more rows than `--limit` (default 100), a notice appears in the
 warnings. BLOBs appear as placeholder `<BLOB, N Bytes>`.
 

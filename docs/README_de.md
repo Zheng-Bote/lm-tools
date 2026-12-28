@@ -2,9 +2,10 @@
 
 > [English](README.md) | Deutsch
 
-`lm-tools` sind neun Kommandozeilenwerkzeuge in Rust; sieben davon arbeiten mit lokalen
-GGUF-Modellen, `lm-vault` durchsucht einen indexierten Markdown-Vault, und `diagram-gen`
-zeichnet Gantt- und Swimlane-Diagramme. Der
+`lm-tools` sind zehn Kommandozeilenwerkzeuge in Rust; neun `lm-*`-Werkzeuge arbeiten mit
+lokalen GGUF-Modellen (mit modellfreien Befehlen wie `lm-audit scan` und
+`lm-vault search`/`retrieve`), und `diagram-gen` steht für sich und zeichnet Gantt- und
+Swimlane-Diagramme. Der
 Überblick, die Voraussetzungen, die Installation und die bekannten Grenzen
 stehen im [README](../README_de.md). Jede Seite gibt es auf Englisch
 (`<name>.md`) und Deutsch (`<name>_de.md`); alle Diagramme sind auf Englisch beschriftet.
@@ -20,10 +21,10 @@ stehen im [README](../README_de.md). Jede Seite gibt es auf Englisch
 | Seite | Inhalt |
 | :--- | :--- |
 | [Modelle verwalten](how-to/manage-models_de.md) | Katalog, Downloads, eigenes Verzeichnis, `--model` |
-| [Texte bearbeiten](how-to/process-text_de.md) | Zusammenfassen, übersetzen, taggen, kategorisieren, routen |
-| [Logs und Datenbanken auswerten](how-to/analyze-logs-and-databases_de.md) | `lm-log` und `lm-db` |
+| [Texte bearbeiten](how-to/process-text_de.md) | Zusammenfassen, übersetzen, taggen, kategorisieren, JSON extrahieren, routen |
+| [Logs und Datenbanken auswerten](how-to/analyze-logs-and-databases_de.md) | `lm-log` (Statistik, Anomalien, Bericht) und `lm-db` (Info/Statistik, Abfrage, Bericht) |
 | [Webseiten auswerten](how-to/analyze-web-pages_de.md) | `lm-web` mit HTTP und Chromium |
-| [Vault durchsuchen](how-to/search-vault_de.md) | `lm-vault` mit `md-mcp`: Volltext, hybrid, Kapitel |
+| [Vault durchsuchen](how-to/search-vault_de.md) | `lm-vault` mit `md-mcp`: Volltext, hybrid, Kapitel, lokales `ask` |
 | [Git und GitHub](how-to/git-and-github_de.md) | `lm-git` für Diffs, Commits, Issues, PRs und Branches |
 | [In Skripten nutzen](how-to/use-in-scripts_de.md) | JSON, Exit-Codes und `jq` |
 

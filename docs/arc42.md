@@ -2,16 +2,17 @@
 
 > English | [Deutsch](arc42_de.md)
 
-State: 2026-12-25, commit `1f12121`. The diagrams are labeled in English; the
+State: 2026-12-28, commit `58faba2`. The diagrams are labeled in English; the
 explanations are here. Details on commands, models, and security are in the linked pages.
 
 ## 1. Introduction and Goals
 
-`lm-tools` is a collection of nine command-line tools in Rust; seven of them work
-with local GGUF language models, `lm-vault` searches an indexed Markdown vault, and
-`diagram-gen` draws Gantt and swimlane diagrams.
+`lm-tools` is a collection of ten command-line tools in Rust; nine `lm-*` tools work
+with local GGUF language models (with model-free commands where no inference is needed),
+and `diagram-gen` stands alone to draw Gantt and swimlane diagrams.
 The tools cover texts, logs, SQLite databases,
-Git/GitHub, model management, prompt routing, websites, and vault search. They are primarily intended for macOS
+Git/GitHub, model management, prompt routing, websites, Markdown vault search/synthesis,
+and local policy audits. They are primarily intended for macOS
 (Apple Silicon, Metal), secondarily for Linux (CPU); German and English are
 supported.
 
@@ -19,11 +20,16 @@ The most important requirements:
 
 - Model directory via parameter or environment, German and English, selection by
   hardware, RAM, and existing files, optional downloader.
-- Summarize, translate, tag (at most five), and categorize texts.
-- Count, group, and report logs; inspect, query, and describe SQLite read-only;
-  GitHub via `git` and `gh`; map prompts to an agent locally.
-- Search an indexed Markdown vault and load the chapters of the hits (`lm-vault`,
-  without a GGUF model).
+- Summarize, translate, tag (at most five), categorize, and extract schema-conforming
+  JSON from texts.
+- Count, group, detect time-bucket anomalies, and report logs with numeric fact checking;
+  inspect (with optional column profiling), query, and describe SQLite read-only;
+  GitHub via `git` and `gh`; map prompts to an agent locally (with optional regex fast
+  path and `--explain`).
+- Search an indexed Markdown vault, load the chapters of the hits, and synthesize
+  grounded answers with verbatim quotes (`lm-vault`, GGUF model loaded only for `ask`).
+- Scan files or code deterministically against local TOML policies and run optional
+  local semantic reviews (`lm-audit`).
 - Create Gantt and swimlane diagrams offline as SVG (`diagram-gen`, without a model).
 - Unified machine-readable output via JSON contract `lm-tools/v1` (except `diagram-gen`).
 
@@ -52,14 +58,17 @@ repository.
 - No service, no web interface, no OpenAPI interface. The interface is
   the command line and the JSON envelope in
   [docs/contract/envelope.v1.schema.json](contract/envelope.v1.schema.json).
-- The model list `crates/lm-core/src/models.toml` and the routing matrix
-  `crates/lm-route/src/routes.toml` are compiled in.
+- The model list `crates/lm-core/src/models.toml`, the routing matrix
+  `crates/lm-route/src/routes.toml`, and the default policy set
+  `crates/lm-audit/src/policies.toml` are compiled in.
 - Configuration via environment variables: `LM_MODELS_DIR`, `LM_ROUTES`, `LM_VAULT`,
-  `LM_MD_MCP`.
+  `LM_MD_MCP`, `LM_POLICIES`.
 - `lm-vault` needs the external server `md-mcp` from
   [md_indexer-searcher](https://github.com/Zheng-Bote/md_indexer-searcher) in `PATH`
-  and a vault indexed with `md-indexer`; the server opens the index read-only, and
-  `retrieve` needs Ollama for the vectors.
+  and a vault indexed with `md-indexer`; the server opens the index read-only.
+  `search` and `ask --fts` work without Ollama; `retrieve` and the default `ask` need
+  Ollama for the vectors. `ask` loads a local GGUF model on demand
+  ([ADR 0006](adr/0006-lm-vault-local-synthesis.md)).
 - `cargo-deny` allows an allowlist of permissive licenses; MPL-2.0 is registered as an exception
   only for `cssparser`, `cssparser-macros`, `dtoa-short`, and `selectors` (via `dom_smoothie` in
   `lm-web`).
@@ -95,12 +104,14 @@ The D2 diagram shows channels and data types compactly; the Structurizr diagram 
 person, system in scope, and external systems with their relationships and technologies. The
 participants and relationships are the same in both representations.
 
-- **System in scope:** `lm-tools` with the tools `lm-text`, `lm-log`, `lm-db`,
-  `lm-git`, `lm-models`, `lm-route`, `lm-web`, and `lm-vault`. `diagram-gen` also belongs to it, but only reads
-  and writes local files and is therefore not shown in the diagrams.
+- **System in scope:** `lm-tools` with the nine `lm-*` tools `lm-text`, `lm-log`,
+  `lm-db`, `lm-git`, `lm-models`, `lm-route`, `lm-web`, `lm-vault`, and `lm-audit`.
+  `diagram-gen` also belongs to it, but only reads and writes local files and is
+  therefore not shown in the diagrams.
 - **Users:** a human at the command line or a script that calls the programs.
 - **Local files:** GGUF models in the model directory, SQLite databases (read-only),
-  and log files. `lm-models` writes downloaded models into the model directory.
+  log files, scanned source/config files, and TOML policy files. `lm-models` writes
+  downloaded models into the model directory.
 - **Hugging Face:** only download source for catalog models, always via HTTPS.
 - **GitHub:** `lm-git` calls `git` and, for issues and pull requests, `gh` as child processes;
   writing happens only with `--create`, `--update`, or `push`.
@@ -108,8 +119,8 @@ participants and relationships are the same in both representations.
   Chromium, in protected mode always through a checking proxy.
 - **md-mcp:** external server from
   [md_indexer-searcher](https://github.com/Zheng-Bote/md_indexer-searcher), started as a
-  child process by `lm-vault`; it opens the Markdown vault read-only. `retrieve` uses
-  Ollama for the vectors.
+  child process by `lm-vault`; it opens the Markdown vault read-only. `retrieve` and
+  default `ask` use Ollama for the vectors; `search` and `ask --fts` work without Ollama.
 
 Technical interfaces: file paths and stdin/stdout/stderr, JSON on stdout, calls
 to `git` and `gh`, JSON-RPC 2.0 over stdio to `md-mcp`, HTTPS to Hugging Face,
@@ -120,12 +131,20 @@ Details of website security are under
 ## 4. Solution Strategy
 
 - **Shared core, thin tools.** `lm-core` contains hardware detection,
-  model catalog, selection, inference, chunking, languages, and JSON contract. `lm-cli`
-  bundles options, input, model loading, error handling, and output. The eight
-  `lm-*` tool crates implement only their subcommands and tasks.
-- **Vault via an external server.** `lm-vault` loads no model. The `md-mcp` server
-  searches and delivers the documents and opens the index read-only; `lm-vault` picks
-  the matching chapters from them.
+  model catalog, selection, inference, chunking, languages, shared tasks (`summarize`,
+  `classify`, `extract`, `ask`), prompt-injection pre-scan (`guard`), numeric report
+  verification (`verify`), and JSON contract. `lm-cli` bundles options, input, input
+  guard checks, model loading, error handling, and output. The nine `lm-*` tool crates
+  implement only their subcommands and tool-specific tasks.
+- **Vault via an external server plus optional local synthesis.** `lm-vault search` and
+  `retrieve` load no model; the `md-mcp` server searches and delivers documents read-only
+  and `lm-vault` extracts the matching chapters ([ADR 0003](adr/0003-vault-search-via-md-mcp.md)).
+  `lm-vault ask` loads a local GGUF model on demand via shared `lm-core::tasks::ask`
+  (returning immediately without a model on zero hits/chapters)
+  ([ADR 0006](adr/0006-lm-vault-local-synthesis.md)).
+- **Two-phase policy scanning.** `lm-audit` separates deterministic static scanning
+  (`rules`, `scan` without a model, safe bounded `std::fs` traversal) from optional local
+  GGUF semantic review (`review`) ([ADR 0005](adr/0005-lm-audit-policy-scanner.md)).
 - **Diagrams without the core.** `diagram-gen` depends on no other crate of the workspace,
   so its binary contains no llama.cpp. It replaces a Python program and keeps its options,
   exit codes, and output (ADR 0004).
@@ -148,16 +167,16 @@ The building blocks and dependencies:
 
 ![Crates and dependencies](architecture/01-crates-and-dependencies.svg)
 
-- The `lm-*` tool crates depend on `lm-cli` and, except for `lm-vault`, directly on `lm-core`; `lm-cli` depends
+- All nine `lm-*` tool crates depend on `lm-cli` and `lm-core`; `lm-cli` depends
   on `lm-core`. The shared crates are green, runtime dependencies dashed.
 - `lm-core` uses `llama-cpp-2` for inference; only this crate includes the
   C++ library. `lm-db` uses `rusqlite`, `lm-web` uses `chromiumoxide`,
   `dom_smoothie`/`htmd`, and `ureq`, `lm-models` uses `ureq`, `lm-git` calls `git` and
-  `gh` as processes, and `lm-vault` talks to the `md-mcp` server over stdio.
-- The tools `lm-text`, `lm-log`, `lm-git`, `lm-models`, `lm-route`, and `lm-web`
-  have their own task or interface modules; `lm-db` encapsulates the database and
-  SQL translation; `lm-vault` contains the MCP client, the search, and the chapter
-  mapping. All use the same `Cli` framework from `lm-cli`.
+  `gh` as processes, `lm-vault` talks to the `md-mcp` server over stdio, and `lm-audit`
+  traverses local files with bounded `std::fs` plus `regex`/`toml`.
+- Every `lm-*` tool crate implements its own subcommands and domain modules while
+  sharing the `Cli` framework from `lm-cli` and common inference/verification tasks from
+  `lm-core`.
 - `diagram-gen` stands alone and is not shown in the diagram. It uses only `clap`,
   `serde_json`, and `tempfile`.
 - Diagrams 02 and 03 in §6 show the flows; the exact options are in
@@ -170,17 +189,19 @@ The building blocks and dependencies:
 | `lm-core::hardware` | Detect RAM, cores, Metal/CPU; calculate memory budget; determine free space |
 | `lm-core::catalog`, `lm-core::select` | Built-in catalog, suitability, GGUF search, split files, model and quantization selection |
 | `lm-core::engine` | Chat template, prompt construction, context check, llama.cpp, JSON grammar, removing thinking block |
-| `lm-core::chunk`, `lm-core::tasks`, `lm-core::language` | Lossless splitting, budgets, summarizing, classifying, language detection |
+| `lm-core::chunk`, `lm-core::tasks`, `lm-core::language` | Lossless splitting, budgets, `summarize`, `classify` (incl. explained), `extract`, `ask`, language detection |
+| `lm-core::guard`, `lm-core::verify` | Deterministic prompt-injection pre-scan heuristics and DE/EN report number verification |
 | `lm-core::contract` | Envelope, error codes, exit codes, metadata |
-| `lm-cli` | Global options, `Cli` trait, execution, reading stdin/file, detecting language, loading model, `models` output |
-| `lm-text` | Tasks `tag` and `translate`; subcommands for texts |
-| `lm-log` | Log parsing (`parse`), grouping, report (`report`) |
-| `lm-db` | Read-only SQLite access (`database`), SQL translation and report (`ask`) |
+| `lm-cli` | Global options, `Cli` trait, execution, reading stdin/file, `InputGuard`/`check_input`, detecting language, loading model, `models` output, prompt-eval regression suite (`tests/eval.rs`) |
+| `lm-text` | Tasks `tag` and `translate`; subcommands for texts (`summarize`, `translate`, `tag`, `categorize`, `extract`) |
+| `lm-log` | Log parsing (`parse`), grouping, time-bucket anomaly detection (`anomaly`), verified report (`report`) |
+| `lm-db` | Read-only SQLite access and column profiling (`database`), SQL translation and verified report (`ask`) |
 | `lm-git` | Git/gh calls (`repo`), drafts for commit, PR, and issue (`draft`) |
 | `lm-models` | Catalog list, download selection, and Hugging Face access (`hub`) |
-| `lm-route` | Routing matrix (`matrix`) and assignment via `lm-core::tasks::classify` |
-| `lm-web` | Address check (`address`), HTTP (`http`), Chromium (`browser`), checking proxy (`proxy`), extraction (`extract`), questions (`ask`) |
-| `lm-vault` | MCP client (`mcp`), search and hit loading (`vault`), chapter mapping (`chapter`) |
+| `lm-route` | Routing matrix and optional regex fast path (`matrix`), assignment via `lm-core::tasks::classify` |
+| `lm-web` | Address check (`address`), HTTP (`http`), Chromium (`browser`), checking proxy (`proxy`), extraction (`extract`), thin `ask` wrapper |
+| `lm-vault` | MCP client (`mcp`), search and hit loading (`vault`), chapter mapping (`chapter`), grounded vault synthesis (`ask`) |
+| `lm-audit` | Policy loader (`policy`, compiled-in `policies.toml`), bounded static scanner (`scan`), local semantic review (`review`) |
 | `diagram-gen` | JSON and pipe syntax (`parser`), dates and durations (`date`), rendering (`gantt`, `swimlane`, `svg`) |
 
 The load, main content, Markdown flow in `lm-web` comes from the project
@@ -193,19 +214,23 @@ from the project Zheng-Bote/md_indexer-searcher.
 
 ![Text task flow](architecture/02-text-task-flow.svg)
 
-- Text tasks read a file or stdin. `lm-cli` checks UTF-8, rejects empty text, and
-  determines the language if `--lang` is missing.
+- Text tasks read a file or stdin. `lm-cli` checks UTF-8, rejects empty text, determines
+  the language if `--lang` is missing, and runs the deterministic prompt-injection
+  pre-scan (`lm-core::guard`, emitting `warnings` by default or rejecting on
+  `--strict-input` with exit code 3).
 - If a command does not need a model, it goes directly to output: `models` in all
-  tools except `lm-models` (`lm-vault` has no `models` command), `lm-models list` and `download`, `lm-log stats`, `lm-db info` and `query`,
-  `lm-web fetch`, `lm-route matrix`, `lm-vault search` and `retrieve`, and
-  `lm-git branch-create`, `branch-delete`,
-  `push`, and `pull`.
+  `lm-*` tools except `lm-models`, `lm-models list` and `download`, `lm-log stats`,
+  `lm-db info` and `query`, `lm-web fetch`, `lm-route matrix` (plus `route` when a
+  single custom regex `patterns` rule matches), `lm-vault search` and `retrieve` (plus
+  `ask` on zero hits/chapters), `lm-audit rules` and `scan`, and `lm-git branch-create`,
+  `branch-delete`, `push`, and `pull`.
 - Otherwise hardware is detected, the model directory is searched recursively, and the first
   matching catalog model within budget is selected; `--model` bypasses selection. Errors end in the
   error path with `error.code` and exit code.
 - The engine loads the model, checks the chat template, and sets the context size.
   Long texts are split losslessly or condensed, then the model generates the
-  response.
+  response. Post-checks verify verbatim quotes (`lm-web ask`, `lm-vault ask`) and
+  reported numbers (`lm-log report`, `lm-db report`) deterministically.
 - Every success and every error ends in one output path: plain text or a JSON object
   with `warnings`, `meta`, and exit code. Details: [JSON Contract](reference/json-contract.md).
 
@@ -231,7 +256,7 @@ from the project Zheng-Bote/md_indexer-searcher.
 ## 7. Deployment View
 
 `lm-tools` is a local command-line collection, not a server and not a container. The
-nine programs are built from the workspace and installed to `~/.local/bin` (or
+ten programs are built from the workspace and installed to `~/.local/bin` (or
 another `cargo install --root`). There is no database migration and no
 deployment process.
 
@@ -244,7 +269,8 @@ Runtime data is on the local machine:
 - the model directory from `--models-dir` or `LM_MODELS_DIR` with GGUF files;
 - downloaded models under `<model directory>/<lowercase catalog name>/`;
 - SQLite databases that `lm-db` opens read-only;
-- log files that `lm-log` reads; websites are not stored permanently;
+- log files that `lm-log` reads; source/config files and TOML policy files that `lm-audit`
+  reads read-only; websites are not stored permanently;
 - the Markdown vault that `lm-vault` reads through `md-mcp`, which opens the index
   read-only; `lm-vault` stores nothing of its own except the chapter file given with
   `--output`.
@@ -293,11 +319,15 @@ controlled by `--to`. The
 prompts are in English and name the desired language.
 
 **Security.** The trust boundaries and protection mechanisms are in
-[Security](explanation/security.md). In short: user text is treated as data but is not a
-secure protection against instructions in the text; `lm-db` is read-only; `lm-web` checks
-addresses before every connection; `lm-models` checks names, size, range, and SHA-256;
-`lm-git` calls programs without a shell; `lm-vault` reads the vault only through
-`md-mcp`, which opens the index read-only.
+[Security](explanation/security.md). In short: user text is treated as data and
+pre-scanned for common prompt-injection patterns (`lm-core::guard`, optional
+`--strict-input`), but this is not a guaranteed protection against adversarial input;
+`lm-db` is read-only; `lm-web` checks addresses before every connection; `lm-models`
+checks names, size, range, and SHA-256; `lm-git` calls programs without a shell;
+`lm-vault` reads the vault only through `md-mcp` read-only and verifies quotes verbatim
+in `ask`; `lm-audit` scans read-only with bounded traversal skipping symlinks and
+binary/oversized files; `lm-log report` and `lm-db report` verify reported numbers
+against the prompt input (`lm-core::verify`).
 
 **Diagnostics.** Errors and notices go to stderr without `--json`; see
 [JSON Contract](reference/json-contract.md#envelope). `--verbose` shows llama.cpp messages; without
@@ -315,6 +345,8 @@ rationale in [Model Selection](explanation/model-selection.md).
 | [ADR 0002](adr/0002-json-contract.md) | accepted, 2026-12-25 | Unified JSON envelope `lm-tools/v1` for all tools, fixed error codes and exit codes, `data` per command |
 | [ADR 0003](adr/0003-vault-search-via-md-mcp.md) | accepted, 2026-12-26 | `lm-vault` starts `md-mcp` as a child process and uses its search via MCP over stdio; own small client, no new dependency |
 | [ADR 0004](adr/0004-diagram-gen-standalone-binary.md) | accepted, 2026-12-27 | `diagram-gen` as a standalone crate without `lm-core`; SVGs byte-identical to the Python version, exempt from ADR 0002 |
+| [ADR 0005](adr/0005-lm-audit-policy-scanner.md) | accepted, 2026-12-28 | `lm-audit` as a standalone crate with declarative TOML policies, bounded `std::fs` static `scan`, and optional local GGUF `review` |
+| [ADR 0006](adr/0006-lm-vault-local-synthesis.md) | accepted, 2026-12-28 | `lm-vault ask` + `models` extending ADR 0003 with on-demand local synthesis via shared `lm-core::tasks::ask` and optional `--fts` without Ollama |
 
 Further decisions follow from code and constraints: no server, shared
 crates `lm-core` and `lm-cli`, local files instead of a database service, read-only
@@ -324,8 +356,8 @@ SQLite access, deferred PostgreSQL and multi-GPU.
 
 | Quality Goal | Implementation and Verification |
 | :--- | :--- |
-| Security | Read-only database access, address protection, checking proxy, download checksums, `unsafe` forbidden; tests for addresses, proxy, extraction, read-only SQLite, downloads |
-| Correctness | JSON contract tests, lossless splitting, verbatim quote checking in `lm-web ask`, model selection tests with replacement generator |
+| Security | Read-only database access, address protection, checking proxy, download checksums, `lm-core::guard` pre-scan (`--strict-input`), bounded read-only `lm-audit` traversal, `unsafe` forbidden; unit and CLI tests |
+| Correctness | JSON contract tests, lossless splitting, verbatim quote checking in `lm-web ask` and `lm-vault ask`, numeric report verification (`lm-core::verify`), model selection tests with replacement generator, deterministic prompt-eval regression suite (`tests/eval.rs`) |
 | Traceability | Clear error codes and exit codes, warnings, `meta`, `--verbose`; ADRs and arc42 |
 | Maintainability | Small tool crates, `Generator` trait, shared CLI, tests possible without a model |
 | Portability | Metal on macOS ARM64, CPU otherwise; platform status see [Known Limitations](../README.md#known-limitations) |
@@ -369,8 +401,9 @@ file and `LM_EVAL_OUT=<FILE>` writes a machine-readable JSON report.
   pages with login or bot protection do not work; long pages need about half a
   minute for `ask`. `--allow-local` deliberately disables address protection.
 - **External vault dependencies.** `lm-vault` needs the external server `md-mcp` in
-  `PATH` and a vault indexed with `md-indexer`; `retrieve` needs Ollama for the
-  vectors. Search quality depends on the index and the server.
+  `PATH` and a vault indexed with `md-indexer`; `retrieve` and default `ask` need
+  Ollama for the vectors (`search` and `ask --fts` work without Ollama). Search quality
+  depends on the index and the server.
 - **Small models.** Quality of summaries, tags, reports, and SQL queries
   depends on the local model; this is cushioned by rules and quotes, not
   guaranteed.

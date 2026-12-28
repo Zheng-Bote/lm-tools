@@ -22,8 +22,10 @@ Dienste. Weitere Diagramme und Quellen: [docs/architecture/README_de.md](docs/ar
   werden Chrome oder Chromium benötigt, für GitHub-Aktionen `git` und `gh`.
 - Für `lm-vault`: den Server `md-mcp` aus
   [md_indexer-searcher](https://github.com/Zheng-Bote/md_indexer-searcher) im `PATH`
-  und einen mit `md-indexer` indexierten Vault; `retrieve` braucht zusätzlich Ollama
-  für die Vektoren. Ein GGUF-Modell wird nicht benötigt.
+  und einen mit `md-indexer` indexierten Vault; `retrieve` und der Standard-Modus von
+  `ask` brauchen zusätzlich Ollama für die Vektoren (`search` und `ask --fts`
+  funktionieren ohne Ollama). `search` und `retrieve` brauchen kein GGUF-Modell; `ask`
+  lädt bei Bedarf ein lokales GGUF-Modell.
 
 ## Installation
 
@@ -77,14 +79,14 @@ Modellverzeichnis muss existieren. Ein vollständiger Ablauf steht im
 
 | Werkzeug | Aufgabe |
 | :--- | :--- |
-| `lm-text` | Texte zusammenfassen, übersetzen, verschlagworten, kategorisieren |
-| `lm-log` | Logs zählen und gruppieren, Bericht erzeugen |
-| `lm-db` | SQLite-Datenbanken lesend untersuchen, in SQL oder Alltagssprache abfragen, Ergebnis beschreiben |
+| `lm-text` | Texte zusammenfassen, übersetzen, verschlagworten, kategorisieren und schemakonformes JSON extrahieren |
+| `lm-log` | Logs zählen, gruppieren, Zeitfenster-Anomalien erkennen und zahlengeprüfte Berichte erzeugen |
+| `lm-db` | SQLite-Datenbanken lesend untersuchen (mit optionaler Spalten-Statistik), in SQL oder Alltagssprache abfragen, Ergebnisse beschreiben |
 | `lm-git` | Änderungen beschreiben, Commits, Issues und Pull Requests entwerfen, Branches und Remote verwalten |
 | `lm-models` | empfohlene Modelle auflisten und von Hugging Face herunterladen |
-| `lm-route` | Prompts anhand einer Matrix einem Agenten zuordnen; empfiehlt nur und führt nichts aus |
+| `lm-route` | Prompts anhand einer Matrix einem Agenten zuordnen (optional Regex-Fast-Path und `--explain`); empfiehlt nur |
 | `lm-web` | Webseiten als Markdown laden, zusammenfassen und befragen |
-| `lm-vault` | Indexierten Markdown-Vault über den Server `md-mcp` durchsuchen und die Kapitel der Treffer laden |
+| `lm-vault` | Indexierten Markdown-Vault über `md-mcp` durchsuchen, Kapitel laden und belegte Antworten erzeugen (`ask`) |
 | `lm-audit` | Dateien oder Code lokal gegen TOML-Policies prüfen und optional semantisch bewerten |
 | `diagram-gen` | Gantt- und Swimlane-Diagramme offline als SVG-Dateien erzeugen; ohne Modell, ohne JSON-Contract |
 
@@ -117,7 +119,8 @@ Anleitungen: [How-to Guides](docs/README_de.md#how-to-guides). Außer bei `diagr
   [ADR 0002: JSON-Contract](docs/adr/0002-json-contract_de.md),
   [ADR 0003: Vault-Suche über md-mcp](docs/adr/0003-vault-search-via-md-mcp_de.md),
   [ADR 0004: diagram-gen als eigenständiges Binary](docs/adr/0004-diagram-gen-standalone-binary_de.md),
-  [ADR 0005: Lokaler Policy-Scanner lm-audit](docs/adr/0005-lm-audit-policy-scanner_de.md)
+  [ADR 0005: Lokaler Policy-Scanner lm-audit](docs/adr/0005-lm-audit-policy-scanner_de.md),
+  [ADR 0006: Lokale Synthese in lm-vault](docs/adr/0006-lm-vault-local-synthesis_de.md)
 - [JSON-Schema](docs/contract/envelope.v1.schema.json),
   [Änderungen](CHANGELOG_de.md)
 
