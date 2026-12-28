@@ -3,8 +3,8 @@
 > [English](process-text.md) | Deutsch
 
 Diese Anleitung zeigt, wie du mit `lm-text` Texte zusammenfasst, übersetzt,
-verschlagwortest und kategorisierst. Die Optionen stehen unter
-[Befehle](../reference/commands_de.md#lm-text).
+verschlagwortest, kategorisierst und strukturierte Daten daraus extrahierst. Die Optionen
+stehen unter [Befehle](../reference/commands_de.md#lm-text).
 
 ## Zusammenfassen
 
@@ -55,6 +55,20 @@ Kategorien werden mit Komma getrennt und müssen mindestens zwei verschiedene se
 lm-text categorize mail.txt --categories Rechnung,Termin,Werbung
 lm-text categorize mail.txt --categories Rechnung,Termin,Werbung --lang de
 ```
+
+## Strukturierte Daten extrahieren
+
+`lm-text extract` extrahiert Felder passend zu einer JSON-Schema-Datei (höchstens 64 KiB,
+JSON-Objekt ohne externe `$ref`-Verweise). Ohne `--json` gibt der Befehl formatiertes JSON
+aus, mit `--json` steht das Ergebnis unter `data.extracted`:
+
+```sh
+lm-text extract rechnung.txt --schema /pfad/zu/schema.json
+cat rechnung.txt | lm-text extract --schema /pfad/zu/schema.json --json
+```
+
+Texte, die nicht in das verbleibende Kontextfenster passen, brechen mit einem
+Erzeugungsfehler ab, statt stillschweigend gekürzt zu werden.
 
 ## Prompt einem Agenten zuordnen
 

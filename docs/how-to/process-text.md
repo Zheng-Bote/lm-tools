@@ -3,7 +3,7 @@
 > English | [Deutsch](process-text_de.md)
 
 This guide shows how to use `lm-text` to summarize, translate,
-tag, and categorize texts. The options are under
+tag, categorize, and extract structured data from texts. The options are under
 [Commands](../reference/commands.md#lm-text).
 
 ## Summarize
@@ -55,6 +55,20 @@ categories are comma-separated and must include at least two different ones:
 lm-text categorize mail.txt --categories Rechnung,Termin,Werbung
 lm-text categorize mail.txt --categories Rechnung,Termin,Werbung --lang de
 ```
+
+## Extract Structured Data
+
+`lm-text extract` extracts fields matching a JSON schema file (at most 64 KiB, JSON
+object without external `$ref` links). Without `--json`, it prints formatted JSON; with
+`--json`, the value is under `data.extracted`:
+
+```sh
+lm-text extract invoice.txt --schema /path/to/schema.json
+cat invoice.txt | lm-text extract --schema /path/to/schema.json --json
+```
+
+Texts longer than the remaining model context fail with a generation error instead of
+being truncated silently.
 
 ## Route a Prompt to an Agent
 

@@ -30,7 +30,8 @@ controlled by `--to`. The `models` command is available in all tools except `lm-
 
 ## lm-text
 
-`lm-text` summarizes texts, translates them, assigns tags, and assigns categories.
+`lm-text` summarizes texts, translates them, assigns tags, assigns categories, and
+extracts structured JSON matching a schema.
 
 | Command | Arguments and Own Options | Default |
 | :--- | :--- | :--- |
@@ -38,6 +39,7 @@ controlled by `--to`. The `models` command is available in all tools except `lm-
 | `translate` | `[FILE]`, `--to <de\|en>` | Target language without value: the respective other |
 | `tag` | `[FILE]`, `--max <MAX>` (1 to 5) | `--max 5` |
 | `categorize` | `[FILE]`, `--categories <CATEGORIES>` (required, comma-separated, at least two different) | – |
+| `extract` | `[FILE]`, `--schema <FILE>` (required, JSON object ≤ 64 KiB, no external `$ref`), `--max-tokens <N>` (64 to 4096) | `--max-tokens 1024` |
 | `models` | – | – |
 
 ## lm-log
