@@ -104,14 +104,20 @@ führt nichts aus.
 
 | Befehl | Argumente und eigene Optionen | Standard |
 | :--- | :--- | :--- |
-| `route` | `[FILE]`, `--matrix <FILE>` (Umgebung `LM_ROUTES`) | eingebaute Matrix |
+| `route` | `[FILE]`, `--matrix <FILE>` (Umgebung `LM_ROUTES`), `--explain`, `--no-fast-path` | eingebaute Matrix |
 | `matrix` | `--matrix <FILE>` (Umgebung `LM_ROUTES`) | eingebaute Matrix |
 | `models` | – | – |
 
 Die Matrixdatei ist TOML mit `[[route]]`-Einträgen und den Feldern `name`, `description`
-und `agent`. Alle drei Felder werden getrimmt und dürfen nicht leer sein; unbekannte Felder
-sind ein Fehler, es braucht mindestens zwei Einträge und jeder `name` muss eindeutig sein.
-Die eingebaute Matrix enthält:
+und `agent` sowie einer optionalen Liste `patterns` aus Rust-Regulärausdrücken (höchstens
+64 je Route, je höchstens 256 Zeichen) für einen deterministischen Fast-Path ohne
+Modell-Laden. Trifft genau eine Route (und ist `--no-fast-path` nicht gesetzt), wird diese
+Route sofort zurückgegeben (`source: "rule"`); bei null oder mehreren Treffern entscheidet
+das Modell (`source: "model"`). Mit `--explain` liefert `route` zusätzlich `confidence`
+(`high`, `medium`, `low`) und eine kurze englische `reason`. Alle Pflichtfelder werden
+getrimmt und dürfen nicht leer sein; unbekannte Felder sind ein Fehler, es braucht
+mindestens zwei Einträge und jeder `name` muss eindeutig sein. Die eingebaute Matrix
+enthält keine `patterns`:
 
 | Name | Beschreibung | Agent |
 | :--- | :--- | :--- |

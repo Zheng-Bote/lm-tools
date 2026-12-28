@@ -103,14 +103,19 @@ executes nothing.
 
 | Command | Arguments and Own Options | Default |
 | :--- | :--- | :--- |
-| `route` | `[FILE]`, `--matrix <FILE>` (environment `LM_ROUTES`) | built-in matrix |
+| `route` | `[FILE]`, `--matrix <FILE>` (environment `LM_ROUTES`), `--explain`, `--no-fast-path` | built-in matrix |
 | `matrix` | `--matrix <FILE>` (environment `LM_ROUTES`) | built-in matrix |
 | `models` | – | – |
 
 The matrix file is TOML with `[[route]]` entries and the fields `name`, `description`,
-and `agent`. All three fields are trimmed and must not be empty; unknown fields
-are an error, at least two entries are required, and every `name` must be unique.
-The built-in matrix contains:
+and `agent`, plus an optional `patterns` list of Rust regular expressions (at most 64 per
+route, 256 characters each) for a deterministic fast path without loading a model. If
+exactly one route's `patterns` matches the prompt (and `--no-fast-path` is not set), that
+route is returned immediately (`source: "rule"`); if none or several match, the model
+decides (`source: "model"`). With `--explain`, `route` additionally returns `confidence`
+(`high`, `medium`, `low`) and a short English `reason`. All required fields are trimmed and
+must not be empty; unknown fields are an error, at least two entries are required, and every
+`name` must be unique. The built-in matrix contains no `patterns`:
 
 | Name | Description | Agent |
 | :--- | :--- | :--- |

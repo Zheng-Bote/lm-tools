@@ -1375,6 +1375,7 @@ dependencies = [
  "clap",
  "lm-cli",
  "lm-core",
+ "regex",
  "serde",
  "serde_json",
  "tempfile",

@@ -20,6 +20,11 @@ Alle nennenswerten Änderungen an `lm-tools`. Das Format folgt
   mit fremdem Text (`lm-text`, `lm-web summarize`/`ask`, `lm-log report`, `lm-route route`,
   `lm-git issue`): meldet im Standardmodus nicht-destruktive `warnings` und lehnt mit
   `--strict-input` verdächtige Eingaben vor dem Modell-Laden ab (Exit-Code 3).
+- `lm-route route --explain` liefert `confidence` (`high`, `medium`, `low`) und eine kurze
+  englische `reason` über Grammar-gesteuerte Klassifikation (`lm-core::tasks::classify::run_explained`).
+- Eigene `lm-route`-Matrizen unterstützen optionale `patterns`-Regex-Listen für einen
+  deterministischen Fast-Path ohne Modell-Laden (`source: "rule"` vs. `"model"`, umgehbar
+  mit `--no-fast-path`).
 
 ## [0.3.0] - 2026-12-27
 
